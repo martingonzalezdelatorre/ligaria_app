@@ -109,6 +109,10 @@ abstract class InscripcionRepositorio {
   Future<void> actualizarAdministracion(String inscripcionId, {String? estado, bool cambiarGrupo = false, String? grupoEquipoId});
   Future<List<AlumnoEntrenador>> misAlumnosEntrenador();
   Future<FichaEntrenador> fichaEntrenador(String inscripcionId);
+  // derechos del interesado (el permiso y el modo de supresión los decide el servidor)
+  Future<Map<String, dynamic>> exportarAlumno(String jugadorId);
+  /// Devuelve el modo aplicado: `ANONIMIZADO` (se conserva lo mínimo por plazo legal) o `ELIMINADO`.
+  Future<String> suprimirAlumno(String jugadorId);
 }
 
 final inscripcionRepositorioProvider = Provider<InscripcionRepositorio>((ref) => SupabaseInscripcionRepositorio());
@@ -206,6 +210,18 @@ class SupabaseInscripcionRepositorio implements InscripcionRepositorio {
       contactoNombre: contacto['nombre'] as String?, contactoTelefono: contacto['telefono'] as String?,
       contactoParentesco: contacto['parentesco'] as String?,
     );
+  }
+
+  @override
+  Future<Map<String, dynamic>> exportarAlumno(String jugadorId) async {
+    final r = await _c.functions.invoke('derechos-alumno', body: {'accion': 'EXPORTAR', 'jugador_id': jugadorId});
+    return (r.data as Map).cast<String, dynamic>();
+  }
+
+  @override
+  Future<String> suprimirAlumno(String jugadorId) async {
+    final r = await _c.functions.invoke('derechos-alumno', body: {'accion': 'SUPRIMIR', 'jugador_id': jugadorId});
+    return (r.data as Map)['modo'] as String;
   }
 
   @override

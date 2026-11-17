@@ -55,6 +55,11 @@ class FakeRepo implements InscripcionRepositorio {
   FichaEntrenador? ficha;
   final cambiosAdmin = <Map<String, dynamic>>[];
   bool falloAdmin = false;
+  // derechos
+  Map<String, dynamic> exportacion = {'formato': 'x'};
+  String modoSupresion = 'ELIMINADO';
+  bool falloDerechos = false;
+  final supresiones = <String>[];
 
   @override
   Future<ConfigFormulario> configuracion(String orgId) async => config;
@@ -85,6 +90,18 @@ class FakeRepo implements InscripcionRepositorio {
   Future<List<AlumnoEntrenador>> misAlumnosEntrenador() async => alumnos;
   @override
   Future<FichaEntrenador> fichaEntrenador(String inscripcionId) async => ficha!;
+  @override
+  Future<Map<String, dynamic>> exportarAlumno(String jugadorId) async {
+    if (falloDerechos) throw StateError('SIN_PERMISO');
+    return exportacion;
+  }
+
+  @override
+  Future<String> suprimirAlumno(String jugadorId) async {
+    if (falloDerechos) throw StateError('SIN_PERMISO');
+    supresiones.add(jugadorId);
+    return modoSupresion;
+  }
 }
 
 DateTime ahora() => DateTime(2026, 9, 1);

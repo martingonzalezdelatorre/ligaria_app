@@ -1,6 +1,7 @@
 // Pantallas por rol de la inscripción: tutor (editar las suyas), administración (gestionar) y entrenador (ficha mínima).
 // El filtrado real se hace en servidor (ver backend/.../roles_inscripcion.test.ts); aquí se comprueba lo que la app pide y muestra.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ligariaia/core/auth.dart';
@@ -139,6 +140,77 @@ void main() {
       await tester.tap(find.text('Baja').last);
       await tester.pumpAndSettle();
       expect(find.text('No se pudo actualizar la inscripción.'), findsOneWidget);
+    });
+  });
+
+  group('derechos del interesado', () {
+    testWidgets('el tutor exporta los datos de su alumno y puede copiarlos', (tester) async {
+      final repo = FakeRepo()
+        ..inscripciones = [resumen]
+        ..exportacion = {'formato': 'ligaria-exportacion-alumno/1', 'jugador_id': 'j1'};
+      await montar(tester, const InscripcionTab(), repo,
+          perts: const [Pertenencia(escuelaId: 'org1', escuela: 'Escuela A', rol: Rol.tutor, orgTipo: 'ESCUELA')]);
+      await tester.tap(find.byKey(const Key('exportar-i1')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('ligaria-exportacion-alumno/1'), findsOneWidget);
+      final copiado = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copiado.add((call.arguments as Map)['text'] as String);
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await tester.tap(find.byKey(const Key('exportacion-copiar')));
+      await tester.pumpAndSettle();
+      expect(find.text('Datos copiados. Guárdalos en un lugar seguro.'), findsOneWidget);
+      expect(copiado.single, contains('ligaria-exportacion-alumno/1'));
+    });
+
+    testWidgets('si el servidor deniega la exportación, avisa sin mostrar datos', (tester) async {
+      final repo = FakeRepo()
+        ..inscripciones = [resumen]
+        ..falloDerechos = true;
+      await montar(tester, const InscripcionTab(), repo,
+          perts: const [Pertenencia(escuelaId: 'org1', escuela: 'Escuela A', rol: Rol.tutor, orgTipo: 'ESCUELA')]);
+      await tester.tap(find.byKey(const Key('exportar-i1')));
+      await tester.pumpAndSettle();
+      expect(find.text('No se pudieron exportar los datos.'), findsOneWidget);
+      expect(find.byKey(const Key('exportacion-json')), findsNothing);
+    });
+
+    Future<FakeRepo> suprimir(WidgetTester tester, {String modo = 'ELIMINADO', bool confirmar = true}) async {
+      final repo = FakeRepo()
+        ..inscripciones = [resumen]
+        ..modoSupresion = modo;
+      final liga = MockLiga();
+      when(() => liga.equipos('org1')).thenAnswer((_) async => const []);
+      await montar(tester, const InscripcionesAdminTab(escuelaId: 'org1'), repo, liga: liga);
+      await tester.tap(find.byKey(const Key('mas-i1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Suprimir datos').last);
+      await tester.pumpAndSettle();
+      if (confirmar) {
+        await tester.tap(find.byKey(const Key('supresion-confirmar')));
+      } else {
+        await tester.tap(find.text('Cancelar'));
+      }
+      await tester.pumpAndSettle();
+      return repo;
+    }
+
+    testWidgets('administración: la supresión pide confirmación y informa del modo aplicado', (tester) async {
+      final repo = await suprimir(tester, modo: 'ANONIMIZADO');
+      expect(repo.supresiones, ['j1']);
+      expect(find.textContaining('Datos anonimizados'), findsOneWidget);
+    });
+
+    testWidgets('administración: eliminado por completo', (tester) async {
+      await suprimir(tester);
+      expect(find.text('Datos eliminados por completo.'), findsOneWidget);
+    });
+
+    testWidgets('administración: cancelar no suprime nada', (tester) async {
+      final repo = await suprimir(tester, confirmar: false);
+      expect(repo.supresiones, isEmpty);
     });
   });
 

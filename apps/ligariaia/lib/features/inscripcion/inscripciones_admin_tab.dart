@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/widgets.dart';
 import '../escuela/escuela_providers.dart';
+import 'derechos_alumno_ui.dart';
 import 'inscripcion_providers.dart';
 import 'inscripcion_repositorio.dart';
 import 'inscripcion_tab.dart' show etiquetaEstadoInscripcion;
@@ -54,6 +55,15 @@ class InscripcionesAdminTab extends ConsumerWidget {
                         onPressed: () => context.push('/inscripcion?org=${i.orgId}&inscripcion=${i.id}'),
                         icon: const Icon(Icons.open_in_new, size: 18),
                         label: const Text('Abrir'),
+                      ),
+                      PopupMenuButton<String>(
+                        key: Key('mas-${i.id}'),
+                        tooltip: 'Derechos del interesado',
+                        onSelected: (v) => v == 'exportar' ? mostrarExportacion(context, ref, i.jugadorId) : confirmarSupresion(context, ref, i),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'exportar', child: Text('Exportar datos')),
+                          PopupMenuItem(value: 'suprimir', child: Text('Suprimir datos')),
+                        ],
                       ),
                     ]),
                     Text('Temporada ${i.temporada}${i.nivel == null ? '' : ' · ${i.nivel!.toLowerCase()}'}', style: Theme.of(context).textTheme.bodySmall),

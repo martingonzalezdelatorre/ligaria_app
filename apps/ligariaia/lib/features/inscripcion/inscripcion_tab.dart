@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/auth.dart';
+import 'derechos_alumno_ui.dart';
 import 'inscripcion_providers.dart';
 import 'inscripcion_repositorio.dart';
 
@@ -47,7 +48,15 @@ class InscripcionTab extends ConsumerWidget {
             leading: const CircleAvatar(child: Icon(Icons.child_care)),
             title: Text(i.nombreCompleto),
             subtitle: Text('Temporada ${i.temporada} · ${etiquetaEstadoInscripcion(i.estado)}'),
-            trailing: const Icon(Icons.edit_outlined),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              IconButton(
+                key: Key('exportar-${i.id}'),
+                tooltip: 'Descargar los datos del alumno',
+                icon: const Icon(Icons.download_outlined),
+                onPressed: () => mostrarExportacion(context, ref, i.jugadorId),
+              ),
+              const Icon(Icons.edit_outlined),
+            ]),
             onTap: i.estado == 'BAJA' ? null : () => context.push('/inscripcion?org=${i.orgId}&inscripcion=${i.id}'),
           ),
       ],
