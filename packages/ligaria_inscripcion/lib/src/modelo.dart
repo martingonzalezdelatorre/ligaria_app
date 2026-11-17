@@ -88,6 +88,8 @@ class TutorDatos {
   String? email;
   String? direccion;
   bool esFirmantePrincipal = false;
+  bool esUsuarioActual =
+      false; // el tutor que está rellenando el formulario (su cuenta queda enlazada al alumno)
   String? restriccionesRecogida;
   TutorDatos();
 }
@@ -135,7 +137,11 @@ class PagoDatos {
   Set<Descuento> descuentos = {};
   PagoDatos();
 
-  bool get hayDatosFacturacion => [factRazonSocial, factNif, factDireccion].any((s) => (s ?? '').trim().isNotEmpty);
+  bool get hayDatosFacturacion => [
+    factRazonSocial,
+    factNif,
+    factDireccion,
+  ].any((s) => (s ?? '').trim().isNotEmpty);
 }
 
 class LicenciaSeguroDatos {
@@ -149,7 +155,8 @@ class LicenciaSeguroDatos {
 /// Casillas de consentimiento. NUNCA premarcadas: el estado inicial es «no aceptado» para todas.
 class ConsentimientosEstado {
   final Map<TipoConsentimiento, bool> aceptados;
-  ConsentimientosEstado.vacio() : aceptados = {for (final t in TipoConsentimiento.values) t: false};
+  ConsentimientosEstado.vacio()
+    : aceptados = {for (final t in TipoConsentimiento.values) t: false};
   bool operator [](TipoConsentimiento t) => aceptados[t] ?? false;
   void operator []=(TipoConsentimiento t, bool v) => aceptados[t] = v;
 }

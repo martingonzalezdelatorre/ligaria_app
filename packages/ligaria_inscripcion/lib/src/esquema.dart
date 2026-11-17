@@ -9,7 +9,8 @@ enum Severidad { error, aviso }
 /// (los mensajes y logs no pueden contener datos personales ni de salud).
 class Incidencia {
   final String campo;
-  final String codigo; // obligatorio | formato | condicional | recomendable | firmante_principal | num_tutores | consentimiento
+  final String
+  codigo; // obligatorio | formato | condicional | recomendable | firmante_principal | num_tutores | consentimiento
   final Severidad severidad;
   const Incidencia(this.campo, this.codigo, this.severidad);
 
@@ -20,25 +21,39 @@ class Incidencia {
 class ResultadoValidacion {
   final List<Incidencia> incidencias;
   ResultadoValidacion(this.incidencias);
-  List<Incidencia> get errores => incidencias.where((i) => i.severidad == Severidad.error).toList();
-  List<Incidencia> get avisos => incidencias.where((i) => i.severidad == Severidad.aviso).toList();
+  List<Incidencia> get errores =>
+      incidencias.where((i) => i.severidad == Severidad.error).toList();
+  List<Incidencia> get avisos =>
+      incidencias.where((i) => i.severidad == Severidad.aviso).toList();
   bool get valido => errores.isEmpty;
-  bool tiene(String campo, String codigo) => incidencias.any((i) => i.campo == campo && i.codigo == codigo);
+  bool tiene(String campo, String codigo) =>
+      incidencias.any((i) => i.campo == campo && i.codigo == codigo);
 }
 
 bool _vacio(String? s) => (s ?? '').trim().isEmpty;
 
 /// Valida la inscripción completa. `hoy` y `config` se inyectan (sin relojes ni estado global).
-ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime hoy, ConfigInscripcion config = const ConfigInscripcion()}) {
+ResultadoValidacion validarInscripcion(
+  DatosInscripcion d, {
+  required DateTime hoy,
+  ConfigInscripcion config = const ConfigInscripcion(),
+}) {
   final out = <Incidencia>[];
-  void err(String campo, String codigo) => out.add(Incidencia(campo, codigo, Severidad.error));
-  void aviso(String campo) => out.add(Incidencia(campo, 'recomendable', Severidad.aviso));
+  void err(String campo, String codigo) =>
+      out.add(Incidencia(campo, codigo, Severidad.error));
+  void aviso(String campo) =>
+      out.add(Incidencia(campo, 'recomendable', Severidad.aviso));
   void oblig(String campo, String? v) {
     if (_vacio(v)) err(campo, 'obligatorio');
   }
 
   // Obligatorio si [cond], recomendable (aviso) si no.
-  void obligSi(bool cond, String campo, bool vacio, {String codigo = 'condicional'}) {
+  void obligSi(
+    bool cond,
+    String campo,
+    bool vacio, {
+    String codigo = 'condicional',
+  }) {
     if (vacio) cond ? err(campo, codigo) : aviso(campo);
   }
 
@@ -53,25 +68,39 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   } else if (a.fechaNacimiento!.isAfter(hoy)) {
     err('alumno.fechaNacimiento', 'formato');
   }
-  obligSi(lic, 'alumno.documento', a.documentoTipo == null || _vacio(a.documentoNumero));
+  obligSi(
+    lic,
+    'alumno.documento',
+    a.documentoTipo == null || _vacio(a.documentoNumero),
+  );
   if (a.documentoTipo != null && !_vacio(a.documentoNumero)) {
     final ok = switch (a.documentoTipo!) {
-      DocumentoTipo.dni => RegExp(r'^\d').hasMatch(a.documentoNumero!.trim()) && validarDniNie(a.documentoNumero!),
-      DocumentoTipo.nie => RegExp(r'^[XYZxyz]').hasMatch(a.documentoNumero!.trim()) && validarDniNie(a.documentoNumero!),
+      DocumentoTipo.dni =>
+        RegExp(r'^\d').hasMatch(a.documentoNumero!.trim()) &&
+            validarDniNie(a.documentoNumero!),
+      DocumentoTipo.nie =>
+        RegExp(r'^[XYZxyz]').hasMatch(a.documentoNumero!.trim()) &&
+            validarDniNie(a.documentoNumero!),
       DocumentoTipo.pasaporte => validarPasaporte(a.documentoNumero!),
     };
     if (!ok) err('alumno.documento', 'formato');
   }
-  if (lic && _vacio(a.nacionalidad)) err('alumno.nacionalidad', 'condicional'); // opcional salvo licencia
+  if (lic && _vacio(a.nacionalidad)) {
+    err('alumno.nacionalidad', 'condicional'); // opcional salvo licencia
+  }
   obligSi(lic, 'alumno.direccion', _vacio(a.direccion));
   obligSi(lic, 'alumno.codigoPostal', _vacio(a.codigoPostal));
   obligSi(lic, 'alumno.localidad', _vacio(a.localidad));
-  if (!_vacio(a.codigoPostal) && !validarCodigoPostal(a.codigoPostal!)) err('alumno.codigoPostal', 'formato');
+  if (!_vacio(a.codigoPostal) && !validarCodigoPostal(a.codigoPostal!)) {
+    err('alumno.codigoPostal', 'formato');
+  }
 
   // ── Deportivos ──
   final p = d.deportivos;
   if (p.nivel == null) err('deportivos.nivel', 'obligatorio');
-  if (p.experienciaAnios == null || _vacio(p.experienciaClub)) aviso('deportivos.experienciaPrevia');
+  if (p.experienciaAnios == null || _vacio(p.experienciaClub)) {
+    aviso('deportivos.experienciaPrevia');
+  }
   if (p.franjas.isEmpty) err('deportivos.franjas', 'obligatorio');
   if (p.modalidad == null) {
     err('deportivos.modalidad', 'obligatorio');
@@ -82,7 +111,9 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   // ── Tutores ──
   if (d.tutores.isEmpty || d.tutores.length > 2) err('tutores', 'num_tutores');
   if (d.tutores.length == 1) aviso('tutores[1]'); // segundo tutor: recomendable
-  if (d.tutores.where((t) => t.esFirmantePrincipal).length != 1) err('tutores', 'firmante_principal');
+  if (d.tutores.where((t) => t.esFirmantePrincipal).length != 1) {
+    err('tutores', 'firmante_principal');
+  }
   final seFactura = d.pago.hayDatosFacturacion;
   for (var i = 0; i < d.tutores.length; i++) {
     final t = d.tutores[i];
@@ -112,7 +143,9 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
     }
     if (seFactura && _vacio(t.direccion)) err('$c.direccion', 'condicional');
     // Las restricciones de recogida solo existen con custodia compartida.
-    if (!_vacio(t.restriccionesRecogida) && !a.custodiaCompartida) err('$c.restriccionesRecogida', 'condicional');
+    if (!_vacio(t.restriccionesRecogida) && !a.custodiaCompartida) {
+      err('$c.restriccionesRecogida', 'condicional');
+    }
   }
 
   // ── Personas autorizadas ──
@@ -143,7 +176,10 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   }
   void lista(String campo, ListaSalud l) {
     if (l.ninguna && !_vacio(l.texto)) {
-      err(campo, 'condicional'); // «ninguna» y descripción a la vez: incoherente
+      err(
+        campo,
+        'condicional',
+      ); // «ninguna» y descripción a la vez: incoherente
     } else if (!l.ninguna && _vacio(l.texto)) {
       err(campo, 'obligatorio');
     }
@@ -153,7 +189,9 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   lista('salud.enfermedades', s.enfermedades);
   if (_vacio(s.medicacion)) aviso('salud.medicacion');
   if (_vacio(s.lesiones)) aviso('salud.lesiones');
-  if (!s.tieneCertificadoMedico || s.certificadoFecha == null) aviso('salud.certificadoMedico');
+  if (!s.tieneCertificadoMedico || s.certificadoFecha == null) {
+    aviso('salud.certificadoMedico');
+  }
   if (_vacio(s.tarjetaSanitariaOSeguro)) aviso('salud.tarjetaSanitariaOSeguro');
   if (!s.declaracionAptitud) aviso('salud.declaracionAptitud');
 
@@ -175,7 +213,9 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   // ── Licencia y seguro ──
   if (d.licencia.seguro == null) err('licencia.seguro', 'obligatorio');
   if (d.licencia.seguro == SeguroAccidentes.propio) {
-    if (_vacio(d.licencia.aseguradora)) err('licencia.aseguradora', 'condicional');
+    if (_vacio(d.licencia.aseguradora)) {
+      err('licencia.aseguradora', 'condicional');
+    }
     if (_vacio(d.licencia.poliza)) err('licencia.poliza', 'condicional');
   }
 
@@ -184,17 +224,21 @@ ResultadoValidacion validarInscripcion(DatosInscripcion d, {required DateTime ho
   for (final t in consentimientosObligatorios) {
     if (!c[t]) err('consentimientos.${t.name}', 'consentimiento');
   }
-  if ((a.puedeIrseSolo || d.autorizados.isNotEmpty) && !c[TipoConsentimiento.salidaRecogida]) {
+  if ((a.puedeIrseSolo || d.autorizados.isNotEmpty) &&
+      !c[TipoConsentimiento.salidaRecogida]) {
     err('consentimientos.salidaRecogida', 'consentimiento');
   }
   if (config.exencionActiva && !c[TipoConsentimiento.exencionResponsabilidad]) {
     err('consentimientos.exencionResponsabilidad', 'consentimiento');
   }
-  if (!c[TipoConsentimiento.atencionMedicaUrgencia]) aviso('consentimientos.atencionMedicaUrgencia');
+  if (!c[TipoConsentimiento.atencionMedicaUrgencia]) {
+    aviso('consentimientos.atencionMedicaUrgencia');
+  }
 
   return ResultadoValidacion(out);
 }
 
 /// ¿Debe mostrarse el aviso informativo para mayores de 14 años? (El texto es un placeholder versionado.)
 bool mostrarAvisoMayorDe14(DatosInscripcion d, DateTime hoy) =>
-    d.alumno.fechaNacimiento != null && requiereAvisoMayorDe14(d.alumno.fechaNacimiento!, hoy);
+    d.alumno.fechaNacimiento != null &&
+    requiereAvisoMayorDe14(d.alumno.fechaNacimiento!, hoy);

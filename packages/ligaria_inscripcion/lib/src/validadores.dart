@@ -2,7 +2,8 @@
 
 const _letrasDni = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
-String _compacto(String s) => s.replaceAll(RegExp(r'[\s.\-]'), '').toUpperCase();
+String _compacto(String s) =>
+    s.replaceAll(RegExp(r'[\s.\-]'), '').toUpperCase();
 
 /// DNI (8 cifras + letra de control) o NIE (X/Y/Z + 7 cifras + letra de control).
 bool validarDniNie(String valor) {
@@ -20,7 +21,8 @@ bool validarDniNie(String valor) {
 }
 
 /// Pasaporte: alfanumérico de 6 a 9 caracteres (validación de formato mínima).
-bool validarPasaporte(String valor) => RegExp(r'^[A-Z0-9]{6,9}$').hasMatch(_compacto(valor));
+bool validarPasaporte(String valor) =>
+    RegExp(r'^[A-Z0-9]{6,9}$').hasMatch(_compacto(valor));
 
 /// Teléfono español de 9 cifras, con prefijo opcional +34 / 0034.
 /// `soloMovil` exige que empiece por 6 o 7.
@@ -34,10 +36,12 @@ bool validarTelefono(String valor, {bool soloMovil = false}) {
   return RegExp(soloMovil ? r'^[67]\d{8}$' : r'^[6-9]\d{8}$').hasMatch(v);
 }
 
-bool validarEmail(String valor) =>
-    RegExp(r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$').hasMatch(valor.trim());
+bool validarEmail(String valor) => RegExp(
+  r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$',
+).hasMatch(valor.trim());
 
-bool validarCodigoPostal(String valor) => RegExp(r'^\d{5}$').hasMatch(valor.trim());
+bool validarCodigoPostal(String valor) =>
+    RegExp(r'^\d{5}$').hasMatch(valor.trim());
 
 /// IBAN con dígitos de control (mod 97). Los españoles (ES) deben tener 24 caracteres.
 bool validarIban(String valor) {
