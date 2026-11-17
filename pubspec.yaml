@@ -9,3 +9,4 @@ workspace:
   - apps/ligaria_friends
   - packages/ligaria_ui
   - packages/ligaria_notificaciones
+  - packages/ligaria_inscripcion

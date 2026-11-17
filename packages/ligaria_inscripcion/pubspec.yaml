@@ -1,0 +1,12 @@
+name: ligaria_inscripcion
+description: Modelo y validación de la inscripción de menores en la escuela (Dart puro, compartible entre cliente y pruebas del servidor).
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.12.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
