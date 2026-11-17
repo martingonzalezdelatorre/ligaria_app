@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/auth.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
@@ -45,9 +46,11 @@ class PersonasTab extends ConsumerWidget {
       subtitle: Text(nac == null ? 'Sin fecha de nacimiento' : '${edadDe(nac)} años · ${fechaLarga(nac)}'),
       trailing: PopupMenuButton<String>(
         tooltip: 'Invitar',
-        onSelected: (v) => mostrarInvitar(context, ref, escuelaId,
-            rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno, jugadorFijo: p),
+        onSelected: (v) => v == 'inscripcion'
+            ? context.push('/inscripcion?org=$escuelaId&jugador=${p.id}')
+            : mostrarInvitar(context, ref, escuelaId, rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno, jugadorFijo: p),
         itemBuilder: (_) => const [
+          PopupMenuItem(value: 'inscripcion', child: Text('Inscripción de temporada')),
           PopupMenuItem(value: 'tutor', child: Text('Invitar a su tutor')),
           PopupMenuItem(value: 'alumno', child: Text('Invitar como alumno')),
         ],

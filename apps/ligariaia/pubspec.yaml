@@ -16,6 +16,7 @@ dependencies:
   go_router: ^18.1.4
   ligaria_ui:
   ligaria_notificaciones:
+  ligaria_inscripcion:
   intl: ^0.20.2
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3

@@ -5,6 +5,7 @@ import '../features/auth/login_page.dart';
 import '../features/auth/recuperar_pages.dart';
 import '../features/cuenta/cuenta_page.dart';
 import '../features/home/home_page.dart';
+import '../features/inscripcion/inscripcion_page.dart';
 import '../features/tutorial/tutorial_page.dart';
 import 'auth.dart';
 
@@ -34,6 +35,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
       GoRoute(path: '/recuperar', builder: (_, _) => const RecuperarPasswordPage()),
       GoRoute(path: '/nueva-password', builder: (_, _) => const NuevaPasswordPage()),
+      GoRoute(
+        path: '/inscripcion',
+        redirect: (_, state) => state.uri.queryParameters['org'] == null ? '/' : null,
+        builder: (_, state) => InscripcionPage(orgId: state.uri.queryParameters['org']!, jugadorId: state.uri.queryParameters['jugador']),
+      ),
       GoRoute(path: '/cuenta', builder: (_, _) => const CuentaPage()),
       GoRoute(path: '/tutorial', builder: (_, _) => const TutorialPage()),
     ],
