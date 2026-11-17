@@ -24,7 +24,7 @@ MockRepo repoBase() {
 }
 
 Future<void> abrir(WidgetTester tester, MockRepo repo) async {
-  tester.view.physicalSize = const Size(800, 2000);
+  tester.view.physicalSize = const Size(1100, 2000); // la barra de pestañas ahora tiene 6 secciones
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(

@@ -54,6 +54,7 @@ class InscripcionControlador extends ChangeNotifier {
     required this.repo,
     required this.orgId,
     this.jugadorId,
+    this.inscripcionId,
     required this.esAdministracion,
     this.emailUsuario,
     DateTime Function()? ahora,
@@ -61,7 +62,8 @@ class InscripcionControlador extends ChangeNotifier {
 
   final InscripcionRepositorio repo;
   final String orgId;
-  final String? jugadorId;
+  final String? inscripcionId; // al editar una inscripción existente
+  String? jugadorId;
   final bool esAdministracion;
   final String? emailUsuario;
   final DateTime Function() _ahora;
@@ -76,12 +78,14 @@ class InscripcionControlador extends ChangeNotifier {
   bool enviado = false;
   bool firmaConfirmada = false;
   bool borradorRestaurado = false;
+  bool editando = false;
   DateTime? borradorExpira;
   String? mensaje; // aviso para el usuario (sin datos personales)
   final Set<PasoInscripcion> _intentados = {};
 
   DateTime get hoy => _ahora();
-  String get temporada => temporadaActual(hoy);
+  String? _temporadaGuardada; // al editar, la temporada de la inscripción existente
+  String get temporada => _temporadaGuardada ?? temporadaActual(hoy);
 
   Future<void> iniciar() async {
     cargando = true;
@@ -89,7 +93,15 @@ class InscripcionControlador extends ChangeNotifier {
     notifyListeners();
     try {
       config = await repo.configuracion(orgId);
-      final b = await repo.obtenerBorrador(orgId, jugadorId);
+      InscripcionCargada? existente;
+      if (inscripcionId != null) {
+        existente = await repo.cargarInscripcion(inscripcionId!);
+        jugadorId = existente.datos['jugador_id'] as String?;
+        datos = datosInscripcionDesdeJson(existente.datos, versiones: config.versiones);
+        editando = true;
+        _temporadaGuardada = existente.datos['temporada'] as String?;
+      }
+      final b = await repo.obtenerBorrador(orgId, jugadorId); // un borrador posterior prevalece sobre lo guardado
       if (b != null) {
         datos = datosInscripcionDesdeJson(b.datos, versiones: config.versiones);
         paso = PasoInscripcion.values[(b.paso - 1).clamp(0, PasoInscripcion.values.length - 1)];

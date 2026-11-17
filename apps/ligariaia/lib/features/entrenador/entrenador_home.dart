@@ -3,6 +3,7 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
+import '../inscripcion/alumnos_entrenador_tab.dart';
 import 'entrenador_providers.dart';
 import 'resultado_form_page.dart';
 
@@ -14,6 +15,7 @@ class EntrenadorHome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => const AreaTabs(secciones: [
         SeccionArea(Icons.groups_outlined, 'Mis equipos', _MisEquiposTab(), iconoActivo: Icons.groups),
         SeccionArea(Icons.event_outlined, 'Próxima jornada', _ProximaJornadaTab(), iconoActivo: Icons.event),
+        SeccionArea(Icons.child_care, 'Alumnos', AlumnosEntrenadorTab(), iconoActivo: Icons.child_care),
       ]);
 }
 

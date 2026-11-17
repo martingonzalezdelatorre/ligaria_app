@@ -11,9 +11,9 @@ const _dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 
 
 /// Formulario multipaso de inscripción de un menor. Un paso por bloque, con validación y borrador en servidor.
 class InscripcionPage extends ConsumerStatefulWidget {
-  const InscripcionPage({super.key, required this.orgId, this.jugadorId});
+  const InscripcionPage({super.key, required this.orgId, this.jugadorId, this.inscripcionId});
   final String orgId;
-  final String? jugadorId;
+  final String? jugadorId, inscripcionId;
   @override
   ConsumerState<InscripcionPage> createState() => _InscripcionPageState();
 }
@@ -30,6 +30,7 @@ class _InscripcionPageState extends ConsumerState<InscripcionPage> {
       repo: ref.read(inscripcionRepositorioProvider),
       orgId: widget.orgId,
       jugadorId: widget.jugadorId,
+      inscripcionId: widget.inscripcionId,
       esAdministracion: admin,
       emailUsuario: ref.read(authRepositoryProvider).email,
     )..iniciar();
@@ -47,7 +48,7 @@ class _InscripcionPageState extends ConsumerState<InscripcionPage> {
         builder: (context, _) {
           return Scaffold(
             appBar: AppBar(
-              title: Text('Inscripción · temporada ${c.temporada}'),
+              title: Text('${c.editando ? 'Editar inscripción' : 'Inscripción'} · temporada ${c.temporada}'),
               actions: [
                 if (!c.cargando && !c.enviado)
                   TextButton.icon(

@@ -56,6 +56,43 @@ class ResultadoEnvio {
   final List<Incidencia> errores;
 }
 
+/// Fila de «mis inscripciones» (sin datos sensibles): la ve el tutor de sus alumnos y la administración de su escuela.
+class InscripcionResumen {
+  const InscripcionResumen({
+    required this.id, required this.orgId, required this.jugadorId, required this.nombre, required this.apellidos,
+    required this.temporada, required this.estado, this.nivel, this.grupoId, this.grupo, this.numeroAlumno,
+  });
+  final String id, orgId, jugadorId, nombre, apellidos, temporada, estado;
+  final String? nivel, grupoId, grupo;
+  final int? numeroAlumno;
+  String get nombreCompleto => '$nombre $apellidos'.trim();
+}
+
+/// Inscripción completa (con salud e IBAN descifrados por el servidor) para editarla.
+class InscripcionCargada {
+  const InscripcionCargada({required this.id, required this.estado, required this.datos});
+  final String id, estado;
+  final Map<String, dynamic> datos;
+}
+
+/// Alumno de un grupo del entrenador: solo nombre, nivel y grupo.
+class AlumnoEntrenador {
+  const AlumnoEntrenador({required this.inscripcionId, required this.nombre, required this.apellidos, this.nivel, this.grupo});
+  final String inscripcionId, nombre, apellidos;
+  final String? nivel, grupo;
+  String get nombreCompleto => '$nombre $apellidos'.trim();
+}
+
+/// Lo ÚNICO que el servidor entrega al entrenador de un alumno: nivel, grupo, alergias y contacto de emergencia.
+class FichaEntrenador {
+  const FichaEntrenador({
+    required this.nombre, required this.apellidos, this.nivel, this.grupo, this.alergias,
+    this.contactoNombre, this.contactoTelefono, this.contactoParentesco,
+  });
+  final String nombre, apellidos;
+  final String? nivel, grupo, alergias, contactoNombre, contactoTelefono, contactoParentesco;
+}
+
 /// Acceso al servidor para la inscripción. Las pantallas dependen solo de esta interfaz (mock en tests).
 /// Los borradores se guardan en servidor (cifrados): nunca en localStorage/sessionStorage.
 abstract class InscripcionRepositorio {
@@ -64,6 +101,14 @@ abstract class InscripcionRepositorio {
   Future<void> guardarBorrador(String orgId, String? jugadorId, int paso, Map<String, dynamic> datos);
   Future<void> borrarBorrador(String orgId, String? jugadorId);
   Future<ResultadoEnvio> enviar(Map<String, dynamic> payload);
+
+  // ── Roles (el filtrado lo hace el servidor) ──
+  Future<List<InscripcionResumen>> misInscripciones();
+  Future<InscripcionCargada> cargarInscripcion(String inscripcionId);
+  /// Solo administración (la política de BD lo exige): estado y grupo. [grupoEquipoId] null quita el grupo.
+  Future<void> actualizarAdministracion(String inscripcionId, {String? estado, bool cambiarGrupo = false, String? grupoEquipoId});
+  Future<List<AlumnoEntrenador>> misAlumnosEntrenador();
+  Future<FichaEntrenador> fichaEntrenador(String inscripcionId);
 }
 
 final inscripcionRepositorioProvider = Provider<InscripcionRepositorio>((ref) => SupabaseInscripcionRepositorio());
@@ -107,6 +152,61 @@ class SupabaseInscripcionRepositorio implements InscripcionRepositorio {
   @override
   Future<void> borrarBorrador(String orgId, String? jugadorId) =>
       _borrador({'accion': 'borrar', 'organizacion_id': orgId, 'jugador_id': jugadorId});
+
+  @override
+  Future<List<InscripcionResumen>> misInscripciones() async {
+    final filas = await _c.from('v_mis_inscripciones').select().order('apellidos');
+    return [
+      for (final f in filas)
+        InscripcionResumen(
+          id: f['id'] as String, orgId: f['organizacion_id'] as String, jugadorId: f['jugador_id'] as String,
+          nombre: f['nombre'] as String, apellidos: (f['apellidos'] as String?) ?? '', temporada: f['temporada'] as String,
+          estado: f['estado'] as String, nivel: f['nivel'] as String?, grupoId: f['grupo_equipo_id'] as String?,
+          grupo: f['grupo'] as String?, numeroAlumno: f['numero_alumno'] as int?,
+        ),
+    ];
+  }
+
+  @override
+  Future<InscripcionCargada> cargarInscripcion(String inscripcionId) async {
+    final r = await _c.functions.invoke('leer-inscripcion', body: {'inscripcion_id': inscripcionId});
+    final m = (r.data as Map).cast<String, dynamic>();
+    return InscripcionCargada(id: m['inscripcion_id'] as String, estado: m['estado'] as String, datos: (m['datos'] as Map).cast<String, dynamic>());
+  }
+
+  @override
+  Future<void> actualizarAdministracion(String inscripcionId, {String? estado, bool cambiarGrupo = false, String? grupoEquipoId}) async {
+    final cambios = <String, dynamic>{'estado': ?estado, if (cambiarGrupo) 'grupo_equipo_id': grupoEquipoId};
+    if (cambios.isEmpty) return;
+    final r = await _c.from('inscripcion_escuela').update(cambios).eq('id', inscripcionId).select('id');
+    if (r.isEmpty) throw StateError('SIN_PERMISO'); // RLS: sin permiso no actualiza ninguna fila
+  }
+
+  @override
+  Future<List<AlumnoEntrenador>> misAlumnosEntrenador() async {
+    final filas = await _c.rpc('mis_alumnos_entrenador') as List;
+    return [
+      for (final f in filas.cast<Map<String, dynamic>>())
+        AlumnoEntrenador(
+          inscripcionId: f['inscripcion_id'] as String, nombre: f['nombre'] as String,
+          apellidos: (f['apellidos'] as String?) ?? '', nivel: f['nivel'] as String?, grupo: f['grupo'] as String?,
+        ),
+    ];
+  }
+
+  @override
+  Future<FichaEntrenador> fichaEntrenador(String inscripcionId) async {
+    final r = await _c.functions.invoke('leer-inscripcion', body: {'inscripcion_id': inscripcionId});
+    final m = (r.data as Map).cast<String, dynamic>();
+    final al = m['alergias'];
+    final contacto = (m['contacto_emergencia'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return FichaEntrenador(
+      nombre: m['nombre'] as String, apellidos: (m['apellidos'] as String?) ?? '', nivel: m['nivel'] as String?, grupo: m['grupo'] as String?,
+      alergias: al is Map ? (al['ninguna'] == true ? 'Ninguna' : al['texto'] as String?) : null,
+      contactoNombre: contacto['nombre'] as String?, contactoTelefono: contacto['telefono'] as String?,
+      contactoParentesco: contacto['parentesco'] as String?,
+    );
+  }
 
   @override
   Future<ResultadoEnvio> enviar(Map<String, dynamic> payload) async {

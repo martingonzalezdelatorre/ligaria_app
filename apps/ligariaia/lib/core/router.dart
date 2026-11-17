@@ -38,7 +38,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/inscripcion',
         redirect: (_, state) => state.uri.queryParameters['org'] == null ? '/' : null,
-        builder: (_, state) => InscripcionPage(orgId: state.uri.queryParameters['org']!, jugadorId: state.uri.queryParameters['jugador']),
+        builder: (_, state) => InscripcionPage(orgId: state.uri.queryParameters['org']!, jugadorId: state.uri.queryParameters['jugador'],
+            inscripcionId: state.uri.queryParameters['inscripcion']),
       ),
       GoRoute(path: '/cuenta', builder: (_, _) => const CuentaPage()),
       GoRoute(path: '/tutorial', builder: (_, _) => const TutorialPage()),

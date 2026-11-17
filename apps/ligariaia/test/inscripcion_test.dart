@@ -48,6 +48,13 @@ class FakeRepo implements InscripcionRepositorio {
   final guardados = <({int paso, Map<String, dynamic> datos})>[];
   Map<String, dynamic>? enviado;
   bool borrado = false;
+  // roles
+  List<InscripcionResumen> inscripciones = [];
+  InscripcionCargada? cargada;
+  List<AlumnoEntrenador> alumnos = [];
+  FichaEntrenador? ficha;
+  final cambiosAdmin = <Map<String, dynamic>>[];
+  bool falloAdmin = false;
 
   @override
   Future<ConfigFormulario> configuracion(String orgId) async => config;
@@ -63,6 +70,21 @@ class FakeRepo implements InscripcionRepositorio {
     enviado = payload;
     return resultado;
   }
+
+  @override
+  Future<List<InscripcionResumen>> misInscripciones() async => inscripciones;
+  @override
+  Future<InscripcionCargada> cargarInscripcion(String inscripcionId) async => cargada!;
+  @override
+  Future<void> actualizarAdministracion(String inscripcionId, {String? estado, bool cambiarGrupo = false, String? grupoEquipoId}) async {
+    if (falloAdmin) throw StateError('SIN_PERMISO');
+    cambiosAdmin.add({'id': inscripcionId, 'estado': estado, 'cambiarGrupo': cambiarGrupo, 'grupo': grupoEquipoId});
+  }
+
+  @override
+  Future<List<AlumnoEntrenador>> misAlumnosEntrenador() async => alumnos;
+  @override
+  Future<FichaEntrenador> fichaEntrenador(String inscripcionId) async => ficha!;
 }
 
 DateTime ahora() => DateTime(2026, 9, 1);
