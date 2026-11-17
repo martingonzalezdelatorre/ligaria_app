@@ -149,3 +149,33 @@ test('suprimir fuera del plazo de conservación: ELIMINA todo', async () => {
   assert.equal((await sup(`select count(*)::int n from inscripcion_escuela where jugador_id = $1`, [J2]))[0].n, 0);
   assert.equal((await sup(`select count(*)::int n from registro_acceso where recurso = 'supresion'`))[0].n, 2);
 });
+
+test('suprimir: un alumno con partidos se ANONIMIZA aunque haya vencido el plazo (la FK impide borrarlo)', async () => {
+  const g = await guardar(U.tutA2, payload({
+    alumno: { ...payload().alumno, documento_numero: '11111111H' },
+    tutores: [tutor('11111111H', { es_firmante_principal: true, es_usuario_actual: true })],
+    autorizados: [], consentimientos: ['TRATAMIENTO_DATOS', 'DATOS_SALUD', 'REGLAMENTO_CONDICIONES'].map((tipo) => ({ tipo, aceptado: true, texto_version: 1 })) }));
+  assert.equal(g.status, 200, JSON.stringify(g.body));
+  const J3 = (await sup(`select jugador_id j from inscripcion_escuela where id = $1`, [g.body.inscripcion_id]))[0].j;
+  // Fila de partido sin cadena completa de competición: se omiten las FK solo para montar el caso.
+  await db.exec(`set session_replication_role = replica;
+    insert into partido_jugador(partido_id, jugador_id, lado) values ('${id(777)}', '${J3}', 'LOCAL');
+    set session_replication_role = origin;`);
+  const r = await derechos(U.admA, 'SUPRIMIR', J3);
+  assert.deepEqual([r.status, r.body], [200, { modo: 'ANONIMIZADO' }]);
+  assert.equal((await sup(`select nombre, apellidos, fecha_nacimiento from jugador where id = $1`, [J3]))[0].apellidos, 'Suprimido');
+  assert.equal((await sup(`select count(*)::int n from inscripcion_salud`))[0].n, 0);
+});
+
+test('logs: exportar y suprimir no escriben datos personales ni de salud en consola (ni en errores)', async () => {
+  const salida: string[] = [];
+  const orig = { log: console.log, info: console.info, warn: console.warn, error: console.error, debug: console.debug };
+  for (const k of Object.keys(orig)) (console as any)[k] = (...a: any[]) => salida.push(a.map(String).join(' '));
+  try {
+    await derechos(U.admA, 'EXPORTAR', J);
+    await derechos(U.tutB, 'EXPORTAR', J);
+    await derechos(U.tutB, 'SUPRIMIR', J);
+    await derechosAlumno(U.admA, { accion: 'EXPORTAR', jugador_id: J }, { claves, exportar: async () => ({ data: { jugador_id: J, inscripciones: [{ salud_b64: 'basura', salud_key_version: 1 }] }, error: null }), suprimir: llamar('suprimir_alumno_servidor') });
+  } finally { Object.assign(console, orig); }
+  for (const s of ['ALERGIA-SECRETA-PRUEBA', 'MEDICACION', 'Ficticio', 'ES91', '12345678Z']) assert.ok(!salida.join('\n').includes(s), s);
+});

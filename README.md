@@ -17,6 +17,10 @@ apps/*/test/               Tests de widgets (mocktail)
 backend/friends/supabase/  Proyecto Supabase de Friends (LIGARIA_BACKEND=friends scripts/supabase.sh ...)
 ```
 
+## Inscripción de menores
+
+Diseño, decisiones de protección de datos y pendientes: [docs/inscripcion-menores.md](docs/inscripcion-menores.md).
+
 ## Tests
 
 ```bash
