@@ -7,6 +7,8 @@ enum Nivel { iniciacion, intermedio, avanzado, competicion }
 
 enum Objetivo { ocio, mejora, competicion }
 
+enum Mano { diestro, zurdo, ambidiestro }
+
 enum Modalidad { colectiva, individual, minitenis, otra }
 
 enum Tramo { manana, mediodia, tarde }
@@ -68,6 +70,7 @@ class DeportivosDatos {
   int? experienciaAnios;
   String? experienciaClub;
   Objetivo? objetivo;
+  Mano? mano;
   Modalidad? modalidad;
   String? modalidadOtra;
   List<FranjaHoraria> franjas = [];
