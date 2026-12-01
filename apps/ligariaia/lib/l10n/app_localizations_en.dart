@@ -514,7 +514,7 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get tut5D =>
-      'In “Next round” open the match, mark who won each game and save. If there is a mistake, the organisation can correct it.';
+      'In “Matches” open the match, choose who played each game, enter the score of every set and save. If there is a mistake, the organisation can correct it.';
 
   @override
   String get tut6T => 'Your school';
@@ -1508,7 +1508,7 @@ class AppL10nEn extends AppL10n {
   String get tabMisEquipos => 'My teams';
 
   @override
-  String get tabProximaJornada => 'Next round';
+  String get tabProximaJornada => 'Matches';
 
   @override
   String get sinEntrenar => 'You do not coach any team yet.';
@@ -2630,4 +2630,192 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get sinCategoria => 'No category';
+
+  @override
+  String get editarEntreno => 'Edit training';
+
+  @override
+  String get entrenoActualizado => 'Training updated.';
+
+  @override
+  String faltanJugadores(int orden) {
+    return 'Match $orden: choose who played.';
+  }
+
+  @override
+  String get individualesPorEncuentro => 'Singles per match';
+
+  @override
+  String get doblesPorEncuentro => 'Doubles per match';
+
+  @override
+  String get errSinPartidos => 'Enter at least one game per match.';
+
+  @override
+  String get errPartidosImpar =>
+      'In a knockout draw the total number of games must be odd, so there is no tie.';
+
+  @override
+  String get marcadorTitulo => 'Scoring';
+
+  @override
+  String get juegosPorSet => 'Games per set';
+
+  @override
+  String get setsPorPartido => 'Sets per match (best of)';
+
+  @override
+  String get superTiebreak => 'Deciding super tie-break';
+
+  @override
+  String get superTiebreakAyuda => 'The last set is played to 10 points.';
+
+  @override
+  String marcadorResumen(int juegos, int sets) {
+    return 'Sets to $juegos games · best of $sets';
+  }
+
+  @override
+  String get marcadorLibre => 'No rules: any score is accepted.';
+
+  @override
+  String get marcadorGuardado => 'Scoring rules saved.';
+
+  @override
+  String get errGuardarMarcador => 'The scoring rules could not be saved.';
+
+  @override
+  String get errMarcadorConResultados =>
+      'There are results already: scoring rules cannot be changed.';
+
+  @override
+  String setImposible(int orden, int set) {
+    return 'Match $orden: the score of set $set is not possible.';
+  }
+
+  @override
+  String partidoSinDecidir(int orden) {
+    return 'Match $orden: too many or too few sets to decide the winner.';
+  }
+
+  @override
+  String get notifEntrenos =>
+      'Training sessions (new, changes and cancellations)';
+
+  @override
+  String get editarFicha => 'Edit details';
+
+  @override
+  String get fichaActualizada => 'Details updated.';
+
+  @override
+  String get eliminarFicha => 'Delete profile';
+
+  @override
+  String eliminarFichaAviso(String nombre) {
+    return 'The profile of $nombre will be deleted. This cannot be undone.';
+  }
+
+  @override
+  String get fichaEliminada => 'Profile deleted.';
+
+  @override
+  String get errFichaEnUso =>
+      'This profile is already in use: ask your school to delete it.';
+
+  @override
+  String get errEliminarFicha => 'The profile could not be deleted.';
+
+  @override
+  String get errFechaEscuela =>
+      'Already in a team: the school changes the date of birth.';
+
+  @override
+  String get errMigr24 => 'The server needs updating (migration 0024).';
+
+  @override
+  String get notifConvocatorias => 'Call-ups and replies';
+
+  @override
+  String get convocatoria => 'Call-up';
+
+  @override
+  String get convocado => 'Called up';
+
+  @override
+  String get convocadoPorConfirmar => 'Called up: awaiting confirmation';
+
+  @override
+  String get asistira => 'Will attend';
+
+  @override
+  String get noAsistira => 'Will not attend';
+
+  @override
+  String get sinResponder => 'No reply';
+
+  @override
+  String get apuntarPartido => 'Sign up for the match';
+
+  @override
+  String get aprobarConvocatoria => 'Approve call-up';
+
+  @override
+  String get noPuedeIr => 'Can\'t make it';
+
+  @override
+  String get respondeTutor => 'Your parent or guardian replies.';
+
+  @override
+  String get respuestaGuardada => 'Reply saved.';
+
+  @override
+  String get marcaConvocados => 'Tick the players called up';
+
+  @override
+  String get guardarConvocatoria => 'Save call-up';
+
+  @override
+  String get convocatoriaGuardada => 'Call-up saved.';
+
+  @override
+  String get confirmarAsistencia => 'Confirm attendance';
+
+  @override
+  String get errConvocatoria => 'It could not be saved.';
+
+  @override
+  String get errConvocatoriaCerrada =>
+      'This match no longer accepts call-up changes.';
+
+  @override
+  String sinEquiposCategoriaLiga(String categoria) {
+    return 'There are no $categoria teams left to register. Check “Teams”.';
+  }
+
+  @override
+  String get errCategoriaEquipoLiga =>
+      'The team’s category doesn’t match the league’s.';
+
+  @override
+  String get sinCategoriaAviso =>
+      'Without one it can’t join leagues that have a category.';
+
+  @override
+  String get asignar => 'Assign';
+
+  @override
+  String get asignarCategoria => 'Assign category';
+
+  @override
+  String get asignarCategoriaAyuda =>
+      'Choose carefully: it can’t be changed later.';
+
+  @override
+  String get categoriaAsignada => 'Category assigned.';
+
+  @override
+  String jugadoresFueraCategoria(String nombres) {
+    return 'Too old or too young for this category: $nombres';
+  }
 }

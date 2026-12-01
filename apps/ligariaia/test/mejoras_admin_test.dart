@@ -54,6 +54,14 @@ void _tamano(WidgetTester t, [double ancho = 800, double alto = 2400]) {
   addTearDown(t.view.reset);
 }
 
+Future<void> _elegirCategoria(WidgetTester t) async {
+  await t.ensureVisible(find.byKey(const Key('liga-categoria')));
+  await t.tap(find.byKey(const Key('liga-categoria')));
+  await t.pumpAndSettle();
+  await t.tap(find.textContaining('Alevín ·').last);
+  await t.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(DateTime(2000));
@@ -533,6 +541,7 @@ void main() {
           visibilidad: any(named: 'visibilidad'),
           puntuacion: any(named: 'puntuacion'),
           formato: any(named: 'formato'),
+          categoria: any(named: 'categoria'),
         ),
       ).thenAnswer((_) async {});
       _tamano(t);
@@ -565,6 +574,7 @@ void main() {
         await t.pumpAndSettle();
         expect(find.byKey(const Key('plantilla-descripcion')), findsOneWidget);
 
+        await _elegirCategoria(t);
         await t.ensureVisible(find.text('Crear liga'));
         await t.tap(find.text('Crear liga'));
         await t.pumpAndSettle();
@@ -580,6 +590,7 @@ void main() {
             visibilidad: any(named: 'visibilidad'),
             puntuacion: any(named: 'puntuacion'),
             formato: 'ELIMINATORIA',
+            categoria: CategoriaEquipo.alevin,
           ),
         ).captured;
         expect(c[0], startsWith('Torneo exprés'));
@@ -600,6 +611,7 @@ void main() {
         // Retoca el nombre que puso la plantilla.
         await t.enterText(find.byType(TextFormField).first, 'Liga Sub-12');
 
+        await _elegirCategoria(t);
         await t.ensureVisible(find.text('Crear liga'));
         await t.tap(find.text('Crear liga'));
         await t.pumpAndSettle();
@@ -615,6 +627,7 @@ void main() {
             visibilidad: any(named: 'visibilidad'),
             puntuacion: any(named: 'puntuacion'),
             formato: 'LIGA',
+            categoria: CategoriaEquipo.alevin,
           ),
         ).captured;
         expect(c[0], 'Liga Sub-12');
@@ -632,6 +645,7 @@ void main() {
       await t.ensureVisible(find.byKey(const Key('plantilla-grupos')));
       await t.tap(find.byKey(const Key('plantilla-grupos')));
       await t.pumpAndSettle();
+      await _elegirCategoria(t);
       await t.ensureVisible(find.text('Crear liga'));
       await t.tap(find.text('Crear liga'));
       await t.pumpAndSettle();
@@ -646,6 +660,7 @@ void main() {
           visibilidad: any(named: 'visibilidad'),
           puntuacion: any(named: 'puntuacion'),
           formato: 'MIXTO',
+          categoria: CategoriaEquipo.alevin,
         ),
       ).called(1);
     });

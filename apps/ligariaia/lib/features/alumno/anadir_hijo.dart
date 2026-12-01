@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/auth.dart';
 import '../../data/categoria_edad.dart';
+import '../../data/models.dart';
 import '../../data/tutores_repository.dart';
 import '../escuela/escuela_providers.dart' show parseFecha, mensajeErrorEscuela;
 import 'alumno_providers.dart';
@@ -30,19 +31,44 @@ Future<void> mostrarAnadirHijo(
   }
 }
 
+/// Abre el formulario con los datos de la ficha para corregirlos.
+Future<void> mostrarEditarHijo(
+  BuildContext context,
+  WidgetRef ref,
+  Ficha ficha,
+) async {
+  final ok = await mostrarFormulario<bool>(
+    context,
+    (_) => _AnadirHijoDialog(orgs: const [], ficha: ficha),
+  );
+  if (ok == true) {
+    ref.invalidate(misFichasProvider);
+    ref.invalidate(nombresPorEquipoProvider);
+    if (context.mounted) avisar(context, context.l10n.fichaActualizada);
+  }
+}
+
 class _AnadirHijoDialog extends ConsumerStatefulWidget {
-  const _AnadirHijoDialog({required this.orgs});
+  const _AnadirHijoDialog({required this.orgs, this.ficha});
   final List<Pertenencia> orgs;
+
+  /// Si viene, se edita en lugar de dar de alta.
+  final Ficha? ficha;
   @override
   ConsumerState<_AnadirHijoDialog> createState() => _AnadirHijoDialogState();
 }
 
 class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
   final _form = GlobalKey<FormState>();
-  final _nombre = TextEditingController();
-  final _apellidos = TextEditingController();
-  final _fecha = TextEditingController();
-  late String _orgId = widget.orgs.first.escuelaId!;
+  late final _nombre = TextEditingController(text: widget.ficha?.nombre);
+  late final _apellidos = TextEditingController(text: widget.ficha?.apellidos);
+  late final _fecha = TextEditingController(
+    text: switch (widget.ficha?.fechaNacimiento) {
+      final d? => _texto(d),
+      null => '',
+    },
+  );
+  late String _orgId = widget.orgs.firstOrNull?.escuelaId ?? '';
   String _parentesco = parentescos.first;
   bool _enviando = false;
 
@@ -54,6 +80,9 @@ class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
     super.dispose();
   }
 
+  static String _texto(DateTime f) =>
+      '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/${f.year}';
+
   Future<void> _elegirFecha() async {
     final hoy = DateTime.now();
     final f = await showDatePicker(
@@ -63,16 +92,17 @@ class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
       lastDate: hoy,
     );
     if (f != null) {
-      setState(
-        () => _fecha.text =
-            '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/${f.year}',
-      );
+      setState(() => _fecha.text = _texto(f));
     }
   }
 
   String _error(Object e) {
     final l = context.l10n;
     final t = e.toString().toLowerCase();
+    if (t.contains('la cambia la escuela')) return l.errFechaEscuela;
+    if (t.contains('editar_hijo') || t.contains('pgrst202') && _editando) {
+      return l.errMigr24;
+    }
     if (t.contains('ya está dado de alta')) return l.errHijoYaAlta;
     if (t.contains('máximo de hijos')) return l.errHijoMax;
     if (t.contains('anadir_hijo') || t.contains('pgrst202')) return l.errMigr13;
@@ -80,19 +110,31 @@ class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
     return mensajeErrorEscuela(e);
   }
 
+  bool get _editando => widget.ficha != null;
+
   Future<void> _guardar() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _enviando = true);
     try {
-      await ref
-          .read(tutoresRepositoryProvider)
-          .anadirHijo(
-            _orgId,
-            _nombre.text.trim(),
-            _apellidos.text.trim(),
-            parseFecha(_fecha.text)!,
-            _parentesco,
-          );
+      final repo = ref.read(tutoresRepositoryProvider);
+      final nombre = _nombre.text.trim(), apellidos = _apellidos.text.trim();
+      final nacimiento = parseFecha(_fecha.text)!;
+      if (_editando) {
+        await repo.editarHijo(
+          widget.ficha!.jugadorId,
+          nombre,
+          apellidos,
+          nacimiento,
+        );
+      } else {
+        await repo.anadirHijo(
+          _orgId,
+          nombre,
+          apellidos,
+          nacimiento,
+          _parentesco,
+        );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -110,9 +152,11 @@ class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
     return HojaFormulario(
       formKey: _form,
       icono: Icons.child_care,
-      titulo: context.l10n.anadirHijoTitulo,
-      subtitulo: context.l10n.anadirHijoAyuda,
-      etiquetaAccion: context.l10n.anadir,
+      titulo: _editando
+          ? context.l10n.editarFicha
+          : context.l10n.anadirHijoTitulo,
+      subtitulo: _editando ? null : context.l10n.anadirHijoAyuda,
+      etiquetaAccion: _editando ? context.l10n.guardar : context.l10n.anadir,
       iconoAccion: Icons.check_rounded,
       enviando: _enviando,
       onAccion: _guardar,
@@ -202,22 +246,23 @@ class _AnadirHijoDialogState extends ConsumerState<_AnadirHijoDialog> {
                   ),
                 ),
         ),
-        espacioCampo,
-        DropdownButtonFormField<String>(
-          initialValue: _parentesco,
-          decoration: decoracionCampo(
-            context.l10n.tuParentesco,
-            Icons.family_restroom,
+        if (!_editando) espacioCampo,
+        if (!_editando)
+          DropdownButtonFormField<String>(
+            initialValue: _parentesco,
+            decoration: decoracionCampo(
+              context.l10n.tuParentesco,
+              Icons.family_restroom,
+            ),
+            items: [
+              for (final p in parentescos)
+                DropdownMenuItem(
+                  value: p,
+                  child: Text(etiquetaParentesco(context.l10n, p)),
+                ),
+            ],
+            onChanged: (v) => setState(() => _parentesco = v ?? _parentesco),
           ),
-          items: [
-            for (final p in parentescos)
-              DropdownMenuItem(
-                value: p,
-                child: Text(etiquetaParentesco(context.l10n, p)),
-              ),
-          ],
-          onChanged: (v) => setState(() => _parentesco = v ?? _parentesco),
-        ),
       ],
     );
   }

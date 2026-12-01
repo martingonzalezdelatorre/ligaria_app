@@ -4,11 +4,15 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
+import '../alumno/liga_tab.dart';
+import '../calendario/calendario.dart';
+import '../partido/detalle_partido_page.dart';
 import 'entrenador_providers.dart';
 import 'entrenos_tab.dart';
 import 'resultado_form_page.dart';
 
-/// Área entrenador: mis equipos, próxima jornada y formulario rápido de resultado.
+/// Área entrenador: mis equipos, próxima jornada (con el formulario de resultado), calendario,
+/// liga (resultados y clasificación) y entrenos.
 class EntrenadorHome extends ConsumerWidget {
   const EntrenadorHome({super.key});
 
@@ -26,6 +30,18 @@ class EntrenadorHome extends ConsumerWidget {
         context.l10n.tabProximaJornada,
         const _ProximaJornadaTab(),
         iconoActivo: Icons.event,
+      ),
+      SeccionArea(
+        Icons.calendar_month_outlined,
+        context.l10n.secCalendario,
+        const CalendarioTab(soloEntrenador: true),
+        iconoActivo: Icons.calendar_month,
+      ),
+      SeccionArea(
+        Icons.emoji_events_outlined,
+        context.l10n.secLiga,
+        const LigaTab(soloEntrenador: true),
+        iconoActivo: Icons.emoji_events,
       ),
       SeccionArea(
         Icons.fitness_center_outlined,
@@ -133,17 +149,32 @@ class _ProximaJornadaTab extends ConsumerWidget {
                 ?.map((e) => e.equipoId)
                 .toSet() ??
             const <String>{};
-        final siguiente = lista.where((e) => !e.confirmado).firstOrNull;
+        final siguiente = siguienteEncuentro(lista);
         Widget tarjeta(EncuentroVista e) => TarjetaEncuentro(
           encuentro: e,
           destacados: mios,
           trailing: e.confirmado
               ? null
-              : const Padding(
-                  padding: EdgeInsets.only(left: 6),
-                  child: Icon(Icons.edit_note, size: 20),
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('abrir-convocatoria-${e.id}'),
+                      tooltip: context.l10n.convocatoria,
+                      icon: const Icon(Icons.how_to_reg_outlined, size: 20),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DetallePartidoPage(
+                            encuentro: e,
+                            destacados: mios,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.edit_note, size: 20),
+                  ],
                 ),
-          onTap: () => _abrir(context, ref, e),
+          onTap: () => _abrir(context, ref, e, mios),
         );
         Widget etiqueta(String t) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -170,9 +201,14 @@ class _ProximaJornadaTab extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     EncuentroVista e,
+    Set<String> mios,
   ) async {
     if (e.confirmado) {
-      avisar(context, context.l10n.yaRegistrado);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => DetallePartidoPage(encuentro: e, destacados: mios),
+        ),
+      );
       return;
     }
     final enviado = await Navigator.of(context).push<bool>(

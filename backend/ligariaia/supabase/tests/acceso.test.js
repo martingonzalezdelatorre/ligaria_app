@@ -198,9 +198,9 @@ test('registrar_resultado: permisos del entrenador, marcador, puntos y clasifica
   assert.equal(sumaPuntos, 3);
 });
 
-test('nombres de jugadores: completos para su organización, abreviados para el resto', async () => {
+test('en los partidos los jugadores salen como nombre e inicial del apellido', async () => {
   const filas = (uid) => rows(uid, `select nombre_mostrado from v_jugadores_competicion where jugador_id='${J.b1}'`);
-  assert.equal((await filas(U.admB))[0].nombre_mostrado, 'Eva Mora');
+  assert.equal((await filas(U.admB))[0].nombre_mostrado, 'Eva M.');
   assert.equal((await filas(U.entA))[0].nombre_mostrado, 'Eva M.');
   assert.equal(await n(U.ajeno, `select 1 from v_jugadores_competicion`), 0);
 });

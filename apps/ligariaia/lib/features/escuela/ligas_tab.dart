@@ -43,7 +43,9 @@ class LigasTab extends ConsumerWidget {
 
     /// ¿Hay equipos del deporte y todos están ya inscritos en la liga? Entonces no se ofrece «Inscribir».
     bool completa(LigaAbierta l) {
-      final delDeporte = equipos.where((e) => e.deporteId == l.deporteId);
+      final delDeporte = equipos.where(
+        (e) => e.deporteId == l.deporteId && l.admiteEquipo(e),
+      );
       final inscritos = {
         for (final i in inscripciones)
           if (i.ligaId == l.id) i.equipoId,
@@ -97,7 +99,7 @@ class LigasTab extends ConsumerWidget {
                         ),
                         title: Text(l.nombre),
                         subtitle: Text(
-                          '${context.l10n.organizaPor(nombreDeporte(l.deporte), l.organizadora)}${l.privada ? ' · ${context.l10n.porInvitacion}' : ''}',
+                          '${context.l10n.organizaPor(nombreDeporte(l.deporte), l.organizadora)}${l.privada ? ' · ${context.l10n.porInvitacion}' : ''}${l.categoria == null ? '' : ' · ${l.categoria!.nombre}'}',
                         ),
                         trailing: completa(l)
                             ? Insignia(
@@ -134,10 +136,13 @@ class LigasTab extends ConsumerWidget {
         for (final i in todas)
           if (i.ligaId == liga.id) i.equipoId,
       };
-      // Solo equipos del deporte de la liga que aún no estén inscritos en ella.
+      // Solo equipos del deporte y la categoría de la liga que aún no estén inscritos en ella.
       final validos = equipos
           .where(
-            (e) => e.deporteId == liga.deporteId && !inscritos.contains(e.id),
+            (e) =>
+                e.deporteId == liga.deporteId &&
+                liga.admiteEquipo(e) &&
+                !inscritos.contains(e.id),
           )
           .toList();
       if (!context.mounted) return;
@@ -147,7 +152,9 @@ class LigasTab extends ConsumerWidget {
         titulo: context.l10n.inscribirEquipo,
         subtitulo: liga.nombre,
         opciones: [for (final e in validos) (e.id, e.nombre, null)],
-        vacio: context.l10n.sinEquiposDeporte(nombreDeporte(liga.deporte)),
+        vacio: liga.categoria == null
+            ? context.l10n.sinEquiposDeporte(nombreDeporte(liga.deporte))
+            : context.l10n.sinEquiposCategoriaLiga(liga.categoria!.nombre),
       );
       if (id == null) return;
       if (!context.mounted) return;

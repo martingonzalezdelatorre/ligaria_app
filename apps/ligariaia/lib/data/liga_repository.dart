@@ -16,12 +16,40 @@ abstract class LigaRepository {
   Future<List<FilaClasificacion>> clasificacion(String ligaId);
   Future<List<Ficha>> misFichas();
 
+  /// En qué equipos juegan mis hijos (y yo).
+  Future<List<JugadorMio>> misJugadoresPorEquipo();
+
+  /// Convocatorias de un partido pendiente o, sin [encuentroId], aquellas a las que puedo responder.
+  Future<List<Convocatoria>> convocatorias({String? encuentroId});
+
+  /// Apunta (o excusa) a un jugador en un partido.
+  Future<void> responderConvocatoria(
+    String encuentroId,
+    String jugadorId,
+    bool asiste,
+  );
+
+  /// Fija la lista de convocados de un equipo.
+  Future<void> convocar(
+    String encuentroId,
+    String equipoId,
+    List<String> jugadorIds,
+  );
+
   /// Entrenos de mis equipos (como jugador, familia o entrenador), por fecha.
   Future<List<Entreno>> misEntrenos();
 
   // ── Entrenador ──
   /// Asigna un entreno a un equipo que entreno (o de mi escuela si la administro).
   Future<void> crearEntreno(
+    String equipoId,
+    DateTime fecha, {
+    int? duracionMin,
+    String? lugar,
+    String? notas,
+  });
+  Future<void> actualizarEntreno(
+    String entrenoId,
     String equipoId,
     DateTime fecha, {
     int? duracionMin,
@@ -58,6 +86,13 @@ abstract class LigaRepository {
 
   /// ¿Se ha invitado ya a algún entrenador a la organización (aunque aún no se haya registrado)?
   Future<bool> tieneInvitacionEntrenador(String orgId);
+
+  /// Pone la categoría de edad a un equipo que todavía no la tiene.
+  Future<void> asignarCategoriaEquipo(
+    String equipoId,
+    CategoriaEquipo categoria,
+  );
+
   Future<void> crearEquipo(
     String orgId,
     String nombre,
@@ -115,7 +150,12 @@ abstract class LigaRepository {
 
     /// competicion_formato: LIGA | ELIMINATORIA | MIXTO (grupos y playoff).
     String formato = 'LIGA',
+    Marcador marcador = marcadorPorDefecto,
+    CategoriaEquipo? categoria,
   });
+
+  /// Fija juegos por set y sets por partido (solo mientras no haya resultados).
+  Future<void> configurarMarcador(String ligaId, Marcador marcador);
 
   /// Cambia los puntos por victoria, empate y derrota (solo mientras la liga está en borrador).
   Future<void> configurarPuntuacion(String ligaId, Puntuacion puntuacion);
@@ -154,6 +194,10 @@ abstract class LigaRepository {
 
   /// Retira una invitación mientras la escuela no tenga equipos inscritos.
   Future<void> retirarInvitacion(String ligaId, String escuelaId);
+
+  /// Categoría de edad de una liga en borrador.
+  Future<void> configurarCategoria(String ligaId, CategoriaEquipo categoria);
+
   Future<void> editarLiga(
     String ligaId, {
     required String nombre,
@@ -191,16 +235,25 @@ abstract class LigaRepository {
     int diasEntreJornadas = 7,
     int vueltas = 1,
     int? grupos,
+    int individuales = 2,
+    int dobles = 1,
   });
 
   /// Genera el cuadro de una eliminatoria (la primera ronda; las siguientes se crean solas).
-  Future<int> generarEliminatoria(String ligaId, {DateTime? inicio});
+  Future<int> generarEliminatoria(
+    String ligaId, {
+    DateTime? inicio,
+    int individuales = 2,
+    int dobles = 1,
+  });
 
   /// Con la fase de grupos terminada, crea el playoff con los [clasifican] primeros de cada grupo.
   Future<int> generarPlayoff(
     String ligaId, {
     int clasifican = 2,
     DateTime? inicio,
+    int individuales = 2,
+    int dobles = 1,
   });
 
   /// Equipos que pasan directamente de ronda en una eliminatoria.
@@ -276,6 +329,50 @@ class SupabaseLigaRepository implements LigaRepository {
   ).map(Ficha.fromRow).toList();
 
   @override
+  Future<List<JugadorMio>> misJugadoresPorEquipo() async => _rows(
+    await _c.from('v_mis_jugadores_equipo').select().order('nombre'),
+  ).map(JugadorMio.fromRow).toList();
+
+  @override
+  Future<List<Convocatoria>> convocatorias({String? encuentroId}) async {
+    var q = _c.from('v_convocatorias').select();
+    q = encuentroId == null
+        ? q.eq('puede_responder', true)
+        : q.eq('encuentro_id', encuentroId);
+    return _rows(
+      await q.order('nombre_mostrado'),
+    ).map(Convocatoria.fromRow).toList();
+  }
+
+  @override
+  Future<void> responderConvocatoria(
+    String encuentroId,
+    String jugadorId,
+    bool asiste,
+  ) => _c.rpc(
+    'responder_convocatoria',
+    params: {
+      'p_encuentro': encuentroId,
+      'p_jugador': jugadorId,
+      'p_asiste': asiste,
+    },
+  );
+
+  @override
+  Future<void> convocar(
+    String encuentroId,
+    String equipoId,
+    List<String> jugadorIds,
+  ) => _c.rpc(
+    'convocar',
+    params: {
+      'p_encuentro': encuentroId,
+      'p_equipo': equipoId,
+      'p_jugadores': jugadorIds,
+    },
+  );
+
+  @override
   Future<List<Entreno>> misEntrenos() async => _rows(
     await _c.from('v_entrenos').select().order('fecha'),
   ).map(Entreno.fromRow).toList();
@@ -294,6 +391,34 @@ class SupabaseLigaRepository implements LigaRepository {
     'lugar': (lugar == null || lugar.trim().isEmpty) ? null : lugar.trim(),
     'notas': (notas == null || notas.trim().isEmpty) ? null : notas.trim(),
   });
+
+  @override
+  Future<void> actualizarEntreno(
+    String entrenoId,
+    String equipoId,
+    DateTime fecha, {
+    int? duracionMin,
+    String? lugar,
+    String? notas,
+  }) async {
+    final filas = await _c
+        .from('entreno')
+        .update({
+          'equipo_id': equipoId,
+          'fecha_hora': fecha.toUtc().toIso8601String(),
+          'duracion_min': duracionMin,
+          'lugar': (lugar == null || lugar.trim().isEmpty)
+              ? null
+              : lugar.trim(),
+          'notas': (notas == null || notas.trim().isEmpty)
+              ? null
+              : notas.trim(),
+        })
+        .eq('id', entrenoId)
+        .select('id');
+    // Sin permiso, la base de datos no falla: simplemente no cambia ninguna fila.
+    if (_rows(filas).isEmpty) throw StateError('entreno no actualizado');
+  }
 
   @override
   Future<void> eliminarEntreno(String entrenoId) =>
@@ -467,6 +592,16 @@ class SupabaseLigaRepository implements LigaRepository {
   ).isNotEmpty;
 
   @override
+  Future<void> asignarCategoriaEquipo(
+    String equipoId,
+    CategoriaEquipo categoria,
+  ) => _c
+      .from('equipo')
+      .update({'categoria': categoria.codigo})
+      .eq('id', equipoId)
+      .isFilter('categoria', null);
+
+  @override
   Future<void> crearEquipo(
     String orgId,
     String nombre,
@@ -613,20 +748,45 @@ class SupabaseLigaRepository implements LigaRepository {
     String visibilidad = 'PUBLICA',
     Puntuacion puntuacion = puntuacionPorDefecto,
     String formato = 'LIGA',
-  }) => _c.rpc(
-    'crear_competicion',
+    Marcador marcador = marcadorPorDefecto,
+    CategoriaEquipo? categoria,
+  }) async {
+    final id = await _c.rpc(
+      'crear_competicion',
+      params: {
+        'p_formato': formato,
+        'p_organizacion': orgId,
+        'p_nombre': nombre,
+        'p_deporte': deporteId,
+        'p_tipo': tipo,
+        'p_fecha_inicio': fechaInicio == null ? null : _iso(fechaInicio),
+        'p_fecha_fin': fechaFin == null ? null : _iso(fechaFin),
+        'p_visibilidad': visibilidad,
+        'p_puntos_victoria': puntuacion.victoria,
+        'p_puntos_empate': puntuacion.empate,
+        'p_puntos_derrota': puntuacion.derrota,
+      },
+    );
+    if (categoria != null) await configurarCategoria(id as String, categoria);
+    await configurarMarcador(id as String, marcador);
+  }
+
+  @override
+  Future<void> configurarCategoria(String ligaId, CategoriaEquipo categoria) =>
+      _c
+          .from('competicion')
+          .update({'categoria_equipo': categoria.codigo})
+          .eq('id', ligaId)
+          .eq('estado', 'BORRADOR');
+
+  @override
+  Future<void> configurarMarcador(String ligaId, Marcador marcador) => _c.rpc(
+    'configurar_marcador',
     params: {
-      'p_formato': formato,
-      'p_organizacion': orgId,
-      'p_nombre': nombre,
-      'p_deporte': deporteId,
-      'p_tipo': tipo,
-      'p_fecha_inicio': fechaInicio == null ? null : _iso(fechaInicio),
-      'p_fecha_fin': fechaFin == null ? null : _iso(fechaFin),
-      'p_visibilidad': visibilidad,
-      'p_puntos_victoria': puntuacion.victoria,
-      'p_puntos_empate': puntuacion.empate,
-      'p_puntos_derrota': puntuacion.derrota,
+      'p_competicion': ligaId,
+      'p_juegos': marcador.juegos,
+      'p_sets': marcador.sets,
+      'p_super_tiebreak': marcador.superTiebreak,
     },
   );
 
@@ -809,6 +969,8 @@ class SupabaseLigaRepository implements LigaRepository {
     int diasEntreJornadas = 7,
     int vueltas = 1,
     int? grupos,
+    int individuales = 2,
+    int dobles = 1,
   }) async {
     final r = await _c.rpc(
       'generar_calendario',
@@ -818,18 +980,27 @@ class SupabaseLigaRepository implements LigaRepository {
         'p_dias_entre_jornadas': diasEntreJornadas,
         'p_vueltas': vueltas,
         'p_grupos': ?grupos,
+        'p_individuales': individuales,
+        'p_dobles': dobles,
       },
     );
     return (r as num).toInt();
   }
 
   @override
-  Future<int> generarEliminatoria(String ligaId, {DateTime? inicio}) async {
+  Future<int> generarEliminatoria(
+    String ligaId, {
+    DateTime? inicio,
+    int individuales = 2,
+    int dobles = 1,
+  }) async {
     final r = await _c.rpc(
       'generar_eliminatoria',
       params: {
         'p_competicion': ligaId,
         'p_fecha_inicio': inicio == null ? null : _iso(inicio),
+        'p_individuales': individuales,
+        'p_dobles': dobles,
       },
     );
     return (r as num).toInt();
@@ -840,6 +1011,8 @@ class SupabaseLigaRepository implements LigaRepository {
     String ligaId, {
     int clasifican = 2,
     DateTime? inicio,
+    int individuales = 2,
+    int dobles = 1,
   }) async {
     final r = await _c.rpc(
       'generar_playoff',
@@ -847,6 +1020,8 @@ class SupabaseLigaRepository implements LigaRepository {
         'p_competicion': ligaId,
         'p_clasifican': clasifican,
         'p_fecha_inicio': inicio == null ? null : _iso(inicio),
+        'p_individuales': individuales,
+        'p_dobles': dobles,
       },
     );
     return (r as num).toInt();

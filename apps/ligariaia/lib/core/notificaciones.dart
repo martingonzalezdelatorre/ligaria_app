@@ -15,6 +15,8 @@ Map<String, String> get tiposNotificacion => {
   'competicion_en_curso': l10nActual.notifCalendario,
   'inscripcion_estado': l10nActual.notifInscripciones,
   'partido_programacion': l10nActual.notifProgramacion,
+  'entreno': l10nActual.notifEntrenos,
+  'convocatoria': l10nActual.notifConvocatorias,
 };
 
 /// Servicio de notificaciones del usuario con sesión; `null` sin sesión o sin Supabase (demo/tests).

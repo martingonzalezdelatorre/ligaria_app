@@ -68,6 +68,17 @@ abstract class TutoresRepository {
     DateTime nacimiento,
     String parentesco,
   );
+
+  /// Un tutor corrige los datos de su hijo o hija.
+  Future<void> editarHijo(
+    String jugadorId,
+    String nombre,
+    String apellidos,
+    DateTime nacimiento,
+  );
+
+  /// Elimina la ficha de un hijo que nunca se ha usado.
+  Future<void> borrarHijo(String jugadorId);
 }
 
 String _iso(DateTime d) =>
@@ -125,6 +136,26 @@ class SupabaseTutoresRepository implements TutoresRepository {
       'p_parentesco': parentesco,
     },
   );
+
+  @override
+  Future<void> editarHijo(
+    String jugadorId,
+    String nombre,
+    String apellidos,
+    DateTime nacimiento,
+  ) => _c.rpc(
+    'editar_hijo',
+    params: {
+      'p_jugador': jugadorId,
+      'p_nombre': nombre,
+      'p_apellidos': apellidos,
+      'p_fecha_nacimiento': _iso(nacimiento),
+    },
+  );
+
+  @override
+  Future<void> borrarHijo(String jugadorId) =>
+      _c.rpc('borrar_hijo', params: {'p_jugador': jugadorId});
 
   @override
   Future<String> editarTutorPendiente(

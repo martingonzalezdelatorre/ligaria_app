@@ -9,6 +9,9 @@
 begin;
 
 truncate table
+  public.convocatoria,
+  public.entreno,
+  public.solicitud_presentacion,
   public.notificacion_preferencia,
   public.notificacion,
   public.invitacion,

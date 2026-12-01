@@ -30,7 +30,10 @@ Widget _vacio(IconData i, String t) => SizedBox(
 
 /// Pestaña «Liga»: el selector de ligas solo filtra la vista.
 class LigaTab extends ConsumerStatefulWidget {
-  const LigaTab({super.key});
+  const LigaTab({super.key, this.soloEntrenador = false});
+
+  /// En el área del entrenador: solo las ligas de los equipos que entrena.
+  final bool soloEntrenador;
   @override
   ConsumerState<LigaTab> createState() => _LigaTabState();
 }
@@ -40,10 +43,33 @@ class _LigaTabState extends ConsumerState<LigaTab> {
 
   @override
   Widget build(BuildContext context) {
-    final ligas = ref.watch(misLigasProvider);
+    var ligas = ref.watch(misLigasProvider);
+    final solo = widget.soloEntrenador;
+    if (solo) {
+      final equipos = equiposDeArea(ref, true);
+      final ids = {for (final e in equipos.value ?? const []) e.ligaId};
+      ligas = equipos.isLoading
+          ? const AsyncValue.loading()
+          : ligas.whenData((l) => l.where((x) => ids.contains(x.id)).toList());
+    } else {
+      final familia = {
+        for (final e in equiposDeArea(ref, false).value ?? const []) e.ligaId,
+      };
+      final entreno = {
+        for (final e in equiposDeArea(ref, true).value ?? const []) e.ligaId,
+      };
+      ligas = ligas.whenData(
+        (l) => l
+            .where((x) => familia.contains(x.id) || !entreno.contains(x.id))
+            .toList(),
+      );
+    }
     return AsyncView<List<Liga>>(
       value: ligas,
-      onRetry: () => ref.invalidate(misLigasProvider),
+      onRetry: () {
+        ref.invalidate(misLigasProvider);
+        ref.invalidate(misEquiposProvider);
+      },
       builder: (lista) {
         if (lista.isEmpty) {
           return EstadoVacio(
@@ -98,10 +124,15 @@ class _LigaTabState extends ConsumerState<LigaTab> {
                 key: ValueKey('r${actual.id}'),
                 liga: actual,
                 mostrarNombre: lista.length == 1,
+                soloEntrenador: solo,
               ),
             ),
             Expanded(
-              child: LigaDetalle(key: ValueKey(actual.id), liga: actual),
+              child: LigaDetalle(
+                key: ValueKey(actual.id),
+                liga: actual,
+                soloEntrenador: solo,
+              ),
             ),
           ],
         );
@@ -111,8 +142,13 @@ class _LigaTabState extends ConsumerState<LigaTab> {
 }
 
 class LigaDetalle extends ConsumerWidget {
-  const LigaDetalle({super.key, required this.liga});
+  const LigaDetalle({
+    super.key,
+    required this.liga,
+    this.soloEntrenador = false,
+  });
   final Liga liga;
+  final bool soloEntrenador;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,10 +174,11 @@ class LigaDetalle extends ConsumerWidget {
           Expanded(
             child: TabBarView(
               children: [
-                _MiEquipo(liga: liga),
-                _Calendario(liga: liga),
-                _Resultados(liga: liga),
-                if (!eliminatoria) _Clasificacion(liga: liga),
+                _MiEquipo(liga: liga, solo: soloEntrenador),
+                _Calendario(liga: liga, solo: soloEntrenador),
+                _Resultados(liga: liga, solo: soloEntrenador),
+                if (!eliminatoria)
+                  _Clasificacion(liga: liga, solo: soloEntrenador),
               ],
             ),
           ),
@@ -152,8 +189,8 @@ class LigaDetalle extends ConsumerWidget {
 }
 
 /// Ids de mis equipos en la liga (para resaltar).
-Set<String> _misEquiposIds(WidgetRef ref, Liga liga) =>
-    (ref.watch(misEquiposProvider).value ?? const <MiEquipo>[])
+Set<String> _misEquiposIds(WidgetRef ref, Liga liga, bool solo) =>
+    (equiposDeArea(ref, solo).value ?? const <MiEquipo>[])
         .where((e) => e.ligaId == liga.id)
         .map((e) => e.equipoId)
         .toSet();
@@ -167,12 +204,17 @@ void _abrirDetalle(BuildContext context, EncuentroVista e, Set<String> mios) =>
     );
 
 class _MiEquipo extends ConsumerWidget {
-  const _MiEquipo({required this.liga});
+  const _MiEquipo({required this.liga, required this.solo});
   final Liga liga;
+  final bool solo;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final nombres = solo
+        ? const <String, List<String>>{}
+        : ref.watch(nombresPorEquipoProvider).value ??
+              const <String, List<String>>{};
     return AsyncView<List<MiEquipo>>(
-      value: ref.watch(misEquiposProvider),
+      value: equiposDeArea(ref, solo),
       onRetry: () => ref.invalidate(misEquiposProvider),
       builder: (todos) {
         final mios = todos.where((e) => e.ligaId == liga.id).toList();
@@ -196,7 +238,13 @@ class _MiEquipo extends ConsumerWidget {
                     e.equipo,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  subtitle: Text('${e.escuela} · ${etiquetaRolEquipo(e.rol)}'),
+                  subtitle: Text(
+                    [
+                      ?nombres[e.equipoId]?.join(', '),
+                      e.escuela,
+                      etiquetaRolEquipo(e.rol),
+                    ].join(' · '),
+                  ),
                 ),
               ),
           ],
@@ -216,8 +264,9 @@ String etiquetaRolEquipo(String rol) => switch (rol) {
 /// Calendario del alumno. Con eliminatoria se alterna entre el cuadro dibujado y la lista: en una eliminatoria
 /// pura el cuadro es la vista inicial; en grupos + playoff, la lista.
 class _Calendario extends ConsumerStatefulWidget {
-  const _Calendario({required this.liga});
+  const _Calendario({required this.liga, required this.solo});
   final Liga liga;
+  final bool solo;
   @override
   ConsumerState<_Calendario> createState() => _CalendarioState();
 }
@@ -229,7 +278,7 @@ class _CalendarioState extends ConsumerState<_Calendario> {
 
   @override
   Widget build(BuildContext context) {
-    final mios = _misEquiposIds(ref, liga);
+    final mios = _misEquiposIds(ref, liga, widget.solo);
     final descansos =
         ref.watch(descansosProvider(liga.id)).value ?? const <Descanso>[];
     // Pases directos de la primera ronda (eliminatoria o playoff); un fallo al cargarlos no oculta el cuadro.
@@ -340,11 +389,12 @@ class _CalendarioState extends ConsumerState<_Calendario> {
 }
 
 class _Resultados extends ConsumerWidget {
-  const _Resultados({required this.liga});
+  const _Resultados({required this.liga, required this.solo});
   final Liga liga;
+  final bool solo;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mios = _misEquiposIds(ref, liga);
+    final mios = _misEquiposIds(ref, liga, solo);
     return AsyncView<List<EncuentroVista>>(
       value: ref.watch(encuentrosProvider(liga.id)),
       onRetry: () => ref.invalidate(encuentrosProvider(liga.id)),
@@ -378,11 +428,12 @@ class _Resultados extends ConsumerWidget {
 }
 
 class _Clasificacion extends ConsumerWidget {
-  const _Clasificacion({required this.liga});
+  const _Clasificacion({required this.liga, required this.solo});
   final Liga liga;
+  final bool solo;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mios = _misEquiposIds(ref, liga);
+    final mios = _misEquiposIds(ref, liga, solo);
     return AsyncView<List<FilaClasificacion>>(
       value: ref.watch(clasificacionProvider(liga.id)),
       onRetry: () => ref.invalidate(clasificacionProvider(liga.id)),
@@ -404,16 +455,29 @@ class _Clasificacion extends ConsumerWidget {
 
 /// Tarjeta principal de la liga: estado, mi equipo, posición, puntos y próximo partido.
 class ResumenLiga extends ConsumerWidget {
-  const ResumenLiga({super.key, required this.liga, this.mostrarNombre = true});
+  const ResumenLiga({
+    super.key,
+    required this.liga,
+    this.mostrarNombre = true,
+    this.soloEntrenador = false,
+  });
   final Liga liga;
-  final bool mostrarNombre;
+  final bool mostrarNombre, soloEntrenador;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final mios = _misEquiposIds(ref, liga);
-    final miEquipo = (ref.watch(misEquiposProvider).value ?? const <MiEquipo>[])
-        .where((e) => e.ligaId == liga.id)
-        .firstOrNull;
+    final mios = _misEquiposIds(ref, liga, soloEntrenador);
+    // Todos mis equipos en la liga (p. ej. dos hijos), sin repetir.
+    final misDeLiga = {
+      for (final e
+          in equiposDeArea(ref, soloEntrenador).value ?? const <MiEquipo>[])
+        if (e.ligaId == liga.id) e.equipoId: e,
+    }.values.toList();
+    final miEquipo = misDeLiga.firstOrNull;
+    final nombres = soloEntrenador
+        ? const <String, List<String>>{}
+        : ref.watch(nombresPorEquipoProvider).value ??
+              const <String, List<String>>{};
     final filas = liga.esEliminatoria
         ? const <FilaClasificacion>[] // un cuadro no tiene clasificación
         : ref.watch(clasificacionProvider(liga.id)).value ??
@@ -422,13 +486,11 @@ class ResumenLiga extends ConsumerWidget {
     final encs =
         ref.watch(encuentrosProvider(liga.id)).value ??
         const <EncuentroVista>[];
-    final proximo = encs
-        .where(
-          (e) =>
-              !e.confirmado &&
-              (mios.contains(e.localId) || mios.contains(e.visitanteId)),
-        )
-        .firstOrNull;
+    final proximo = siguienteEncuentro(
+      encs.where(
+        (e) => mios.contains(e.localId) || mios.contains(e.visitanteId),
+      ),
+    );
     final rival = proximo == null
         ? null
         : (mios.contains(proximo.localId) ? proximo.visitante : proximo.local);
@@ -543,7 +605,27 @@ class ResumenLiga extends ConsumerWidget {
                       height: 1.1,
                     ),
                   ),
-                if (miEquipo != null)
+                if (misDeLiga.length > 1)
+                  // Varios equipos (p. ej. dos hijos): una fila por equipo, para verlos todos.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 190),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          for (final e in misDeLiga)
+                            _FilaEquipo(
+                              equipo: e,
+                              hijos: nombres[e.equipoId]?.join(', '),
+                              liga: liga,
+                              filas: filas,
+                              encuentros: encs,
+                              byes: byes,
+                            ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (miEquipo != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Row(
@@ -562,79 +644,169 @@ class ResumenLiga extends ConsumerWidget {
                       ],
                     ),
                   ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    if (situacion != null) ...[
-                      dato(situacion.ronda, context.l10n.rondaMay),
-                      const SizedBox(width: 8),
-                      dato(
-                        etiquetaSituacionEliminatoria(situacion.estado),
-                        context.l10n.situacionMay,
-                      ),
-                    ] else ...[
-                      dato(
-                        fila == null ? '—' : '${fila.posicion}º',
-                        context.l10n.puestoMay,
-                      ),
-                      const SizedBox(width: 8),
-                      dato(
-                        fila == null ? '—' : '${fila.puntos}',
-                        context.l10n.puntosMay,
-                      ),
-                    ],
-                    const SizedBox(width: 8),
-                    Expanded(
-                      flex: 2,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
+                if (misDeLiga.length <= 1) const SizedBox(height: 14),
+                if (misDeLiga.length <= 1)
+                  Row(
+                    children: [
+                      if (situacion != null) ...[
+                        dato(situacion.ronda, context.l10n.rondaMay),
+                        const SizedBox(width: 8),
+                        dato(
+                          etiquetaSituacionEliminatoria(situacion.estado),
+                          context.l10n.situacionMay,
                         ),
-                        decoration: BoxDecoration(
-                          // En claro, verde salvia en vez de negro: menos contraste duro.
-                          color: tema.brightness == Brightness.light
-                              ? primarioClaro
-                              : tinta,
-                          borderRadius: BorderRadius.circular(16),
+                      ] else ...[
+                        dato(
+                          fila == null ? '—' : '${fila.posicion}º',
+                          context.l10n.puestoMay,
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.proximoPartidoMay,
-                              style: tema.textTheme.labelSmall?.copyWith(
-                                color: Colors.white70,
-                                letterSpacing: .4,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              rival == null
-                                  ? context.l10n.sinFecha
-                                  : context.l10n.vsRival(rival),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tema.textTheme.titleSmall?.copyWith(
-                                color: tema.brightness == Brightness.light
-                                    ? Colors.white
-                                    : acentoDe(context),
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (proximo != null)
+                        const SizedBox(width: 8),
+                        dato(
+                          fila == null ? '—' : '${fila.puntos}',
+                          context.l10n.puntosMay,
+                        ),
+                      ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: tema.brightness == Brightness.light
+                                ? primarioClaro
+                                : tinta,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                fechaCorta(proximo.fecha),
-                                style: tema.textTheme.bodySmall?.copyWith(
+                                context.l10n.proximoPartidoMay,
+                                style: tema.textTheme.labelSmall?.copyWith(
                                   color: Colors.white70,
+                                  letterSpacing: .4,
                                 ),
                               ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                rival == null
+                                    ? context.l10n.sinFecha
+                                    : context.l10n.vsRival(rival),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tema.textTheme.titleSmall?.copyWith(
+                                  color: tema.brightness == Brightness.light
+                                      ? Colors.white
+                                      : acentoDe(context),
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              if (proximo != null)
+                                Text(
+                                  fechaCorta(proximo.fecha),
+                                  style: tema.textTheme.bodySmall?.copyWith(
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Resumen compacto de uno de mis equipos: de quién es, puesto y puntos (o ronda) y próximo rival.
+class _FilaEquipo extends StatelessWidget {
+  const _FilaEquipo({
+    required this.equipo,
+    required this.liga,
+    required this.filas,
+    required this.encuentros,
+    required this.byes,
+    this.hijos,
+  });
+  final MiEquipo equipo;
+  final String? hijos;
+  final Liga liga;
+  final List<FilaClasificacion> filas;
+  final List<EncuentroVista> encuentros;
+  final List<Descanso> byes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tema = Theme.of(context);
+    final id = equipo.equipoId;
+    final String estado;
+    if (liga.esEliminatoria) {
+      final s = situacionEliminatoria(encuentros, {
+        id,
+      }, pasoDirecto: byes.any((b) => b.equipoId == id));
+      estado = '${s.ronda} · ${etiquetaSituacionEliminatoria(s.estado)}';
+    } else {
+      final f = filas.where((f) => f.equipoId == id).firstOrNull;
+      estado = f == null
+          ? '—'
+          : '${l.puestoMay} ${f.posicion}º · ${l.puntosMay} ${f.puntos}';
+    }
+    final proximo = siguienteEncuentro(
+      encuentros.where((e) => e.localId == id || e.visitanteId == id),
+    );
+    final siguiente = proximo == null
+        ? l.sinFecha
+        : [
+            l.vsRival(
+              proximo.localId == id ? proximo.visitante : proximo.local,
+            ),
+            if (proximo.fecha != null) fechaCorta(proximo.fecha),
+          ].join(' · ');
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: tema.brightness == Brightness.light ? primarioClaro : tinta,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          AvatarEquipo(equipo.equipo, tam: 30, destacado: true),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [?hijos, equipo.equipo].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.textTheme.titleSmall?.copyWith(
+                    color: tema.brightness == Brightness.light
+                        ? Colors.white
+                        : acentoDe(context),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
+                for (final t in [estado, siguiente])
+                  Text(
+                    t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: Colors.white70,
+                    ),
+                  ),
               ],
             ),
           ),

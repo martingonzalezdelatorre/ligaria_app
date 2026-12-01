@@ -86,6 +86,14 @@ void _alto(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+Future<void> _elegirCategoria(WidgetTester t) async {
+  await t.ensureVisible(find.byKey(const Key('liga-categoria')));
+  await t.tap(find.byKey(const Key('liga-categoria')));
+  await t.pumpAndSettle();
+  await t.tap(find.textContaining('Alevín ·').last);
+  await t.pumpAndSettle();
+}
+
 void main() {
   late MockRepo repo;
 
@@ -114,6 +122,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     ).thenAnswer((_) async {});
 
@@ -125,6 +134,7 @@ void main() {
       find.byType(TextFormField).first,
       '  Liga infantil  ',
     );
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -140,6 +150,7 @@ void main() {
         visibilidad: 'PUBLICA',
         puntuacion: puntuacionPorDefecto,
         formato: 'LIGA',
+        categoria: CategoriaEquipo.alevin,
       ),
     ).called(1);
   });
@@ -160,6 +171,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     ).thenAnswer((_) async {});
 
@@ -169,6 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Liga 2-1-0');
     await tester.enterText(find.byKey(const Key('puntos-victoria')), '2');
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -184,6 +197,7 @@ void main() {
         visibilidad: 'PUBLICA',
         puntuacion: (victoria: 2, empate: 1, derrota: 0),
         formato: 'LIGA',
+        categoria: CategoriaEquipo.alevin,
       ),
     ).called(1);
   });
@@ -202,6 +216,7 @@ void main() {
       find.byKey(const Key('puntos-empate')),
       '2',
     ); // empate > victoria
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -218,6 +233,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     );
   });
@@ -238,6 +254,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     ).thenAnswer((_) async {});
 
@@ -248,6 +265,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Copa municipal');
     await tester.tap(find.text('Por invitación'));
     await tester.pumpAndSettle();
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -263,6 +281,7 @@ void main() {
         visibilidad: 'PRIVADA',
         puntuacion: puntuacionPorDefecto,
         formato: 'LIGA',
+        categoria: CategoriaEquipo.alevin,
       ),
     ).called(1);
   });
@@ -1082,6 +1101,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     ).thenAnswer((_) async {});
 
@@ -1100,6 +1120,7 @@ void main() {
     await tester.tap(find.text('Eliminatoria'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('puntos-victoria')), findsNothing);
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -1115,6 +1136,7 @@ void main() {
         visibilidad: 'PUBLICA',
         puntuacion: puntuacionPorDefecto,
         formato: 'ELIMINATORIA',
+        categoria: CategoriaEquipo.alevin,
       ),
     ).called(1);
   });
@@ -1135,6 +1157,7 @@ void main() {
         visibilidad: any(named: 'visibilidad'),
         puntuacion: any(named: 'puntuacion'),
         formato: any(named: 'formato'),
+        categoria: any(named: 'categoria'),
       ),
     ).thenAnswer((_) async {});
 
@@ -1149,6 +1172,7 @@ void main() {
     await tester.tap(find.text('Grupos y playoff'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('puntos-victoria')), findsOneWidget);
+    await _elegirCategoria(tester);
     await tester.ensureVisible(find.text('Crear liga'));
     await tester.tap(find.text('Crear liga'));
     await tester.pumpAndSettle();
@@ -1164,6 +1188,7 @@ void main() {
         visibilidad: 'PUBLICA',
         puntuacion: puntuacionPorDefecto,
         formato: 'MIXTO',
+        categoria: CategoriaEquipo.alevin,
       ),
     ).called(1);
   });

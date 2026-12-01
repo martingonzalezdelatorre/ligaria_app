@@ -515,7 +515,7 @@ class AppL10nEs extends AppL10n {
 
   @override
   String get tut5D =>
-      'En «Próxima jornada» abre el encuentro, marca quién ganó cada partido y guarda. Si hay un error, la organización puede corregirlo.';
+      'En «Partidos» abre el encuentro, elige quién jugó cada partido, anota los juegos de cada set y guarda. Si hay un error, la organización puede corregirlo.';
 
   @override
   String get tut6T => 'Tu escuela';
@@ -1508,7 +1508,7 @@ class AppL10nEs extends AppL10n {
   String get tabMisEquipos => 'Mis equipos';
 
   @override
-  String get tabProximaJornada => 'Próxima jornada';
+  String get tabProximaJornada => 'Partidos';
 
   @override
   String get sinEntrenar => 'Aún no entrenas ningún equipo.';
@@ -2630,4 +2630,192 @@ class AppL10nEs extends AppL10n {
 
   @override
   String get sinCategoria => 'Sin categoría';
+
+  @override
+  String get editarEntreno => 'Editar entreno';
+
+  @override
+  String get entrenoActualizado => 'Entreno actualizado.';
+
+  @override
+  String faltanJugadores(int orden) {
+    return 'Partido $orden: elige quién jugó.';
+  }
+
+  @override
+  String get individualesPorEncuentro => 'Individuales por encuentro';
+
+  @override
+  String get doblesPorEncuentro => 'Dobles por encuentro';
+
+  @override
+  String get errSinPartidos => 'Indica al menos un partido por encuentro.';
+
+  @override
+  String get errPartidosImpar =>
+      'En un cuadro el total de partidos debe ser impar, para que no haya empate.';
+
+  @override
+  String get marcadorTitulo => 'Marcador';
+
+  @override
+  String get juegosPorSet => 'Juegos por set';
+
+  @override
+  String get setsPorPartido => 'Sets por partido (al mejor de)';
+
+  @override
+  String get superTiebreak => 'Super tie-break decisivo';
+
+  @override
+  String get superTiebreakAyuda => 'El último set se juega a 10 puntos.';
+
+  @override
+  String marcadorResumen(int juegos, int sets) {
+    return 'Sets a $juegos juegos · al mejor de $sets';
+  }
+
+  @override
+  String get marcadorLibre => 'Sin reglas: se admite cualquier marcador.';
+
+  @override
+  String get marcadorGuardado => 'Reglas de marcador guardadas.';
+
+  @override
+  String get errGuardarMarcador =>
+      'No se han podido guardar las reglas de marcador.';
+
+  @override
+  String get errMarcadorConResultados =>
+      'Ya hay resultados: las reglas de marcador no se pueden cambiar.';
+
+  @override
+  String setImposible(int orden, int set) {
+    return 'Partido $orden: el marcador del set $set no es posible.';
+  }
+
+  @override
+  String partidoSinDecidir(int orden) {
+    return 'Partido $orden: sobran o faltan sets para decidir el ganador.';
+  }
+
+  @override
+  String get notifEntrenos => 'Entrenos (nuevos, cambios y cancelaciones)';
+
+  @override
+  String get editarFicha => 'Editar datos';
+
+  @override
+  String get fichaActualizada => 'Datos actualizados.';
+
+  @override
+  String get eliminarFicha => 'Eliminar ficha';
+
+  @override
+  String eliminarFichaAviso(String nombre) {
+    return 'Se eliminará la ficha de $nombre. No se puede deshacer.';
+  }
+
+  @override
+  String get fichaEliminada => 'Ficha eliminada.';
+
+  @override
+  String get errFichaEnUso =>
+      'Esta ficha ya está en uso: pide a tu escuela que la elimine.';
+
+  @override
+  String get errEliminarFicha => 'No se ha podido eliminar la ficha.';
+
+  @override
+  String get errFechaEscuela =>
+      'Ya está en un equipo: la fecha de nacimiento la cambia la escuela.';
+
+  @override
+  String get errMigr24 => 'Falta actualizar el servidor (migración 0024).';
+
+  @override
+  String get notifConvocatorias => 'Convocatorias y respuestas';
+
+  @override
+  String get convocatoria => 'Convocatoria';
+
+  @override
+  String get convocado => 'Convocado/a';
+
+  @override
+  String get convocadoPorConfirmar => 'Convocado/a: falta confirmar';
+
+  @override
+  String get asistira => 'Asistirá';
+
+  @override
+  String get noAsistira => 'No asistirá';
+
+  @override
+  String get sinResponder => 'Sin responder';
+
+  @override
+  String get apuntarPartido => 'Apuntar al partido';
+
+  @override
+  String get aprobarConvocatoria => 'Aprobar convocatoria';
+
+  @override
+  String get noPuedeIr => 'No puede ir';
+
+  @override
+  String get respondeTutor => 'Responde tu madre, padre o tutor.';
+
+  @override
+  String get respuestaGuardada => 'Respuesta guardada.';
+
+  @override
+  String get marcaConvocados => 'Marca a los convocados';
+
+  @override
+  String get guardarConvocatoria => 'Guardar convocatoria';
+
+  @override
+  String get convocatoriaGuardada => 'Convocatoria guardada.';
+
+  @override
+  String get confirmarAsistencia => 'Confirmar asistencia';
+
+  @override
+  String get errConvocatoria => 'No se ha podido guardar.';
+
+  @override
+  String get errConvocatoriaCerrada =>
+      'Este partido ya no admite cambios en la convocatoria.';
+
+  @override
+  String sinEquiposCategoriaLiga(String categoria) {
+    return 'No hay equipos de la categoría $categoria sin inscribir. Revisa «Equipos».';
+  }
+
+  @override
+  String get errCategoriaEquipoLiga =>
+      'La categoría del equipo no coincide con la de la liga.';
+
+  @override
+  String get sinCategoriaAviso =>
+      'Sin ella no puede entrar en ligas con categoría.';
+
+  @override
+  String get asignar => 'Asignar';
+
+  @override
+  String get asignarCategoria => 'Asignar categoría';
+
+  @override
+  String get asignarCategoriaAyuda =>
+      'Elígela con cuidado: después no se puede cambiar.';
+
+  @override
+  String get categoriaAsignada => 'Categoría asignada.';
+
+  @override
+  String jugadoresFueraCategoria(String nombres) {
+    return 'Por edad no encajan en esta categoría: $nombres';
+  }
 }

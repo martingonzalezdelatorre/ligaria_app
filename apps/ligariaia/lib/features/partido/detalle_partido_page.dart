@@ -5,6 +5,7 @@ import '../../core/idioma.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../entrenador/entrenador_providers.dart';
+import 'convocatoria.dart';
 
 /// Detalle de un partido: arriba, los dos equipos con los nombres de sus jugadores; debajo, la fecha y
 /// la hora, el lugar y, si ya se ha jugado, el resultado de cada partido.
@@ -36,7 +37,9 @@ class DetallePartidoPage extends ConsumerWidget {
       };
       if (enPartidos.isNotEmpty) return enPartidos.toList();
       final plantilla = local ? datos.value?.local : datos.value?.visitante;
-      return [for (final j in plantilla ?? const <Jugador>[]) j.nombreCompleto];
+      return [
+        for (final j in plantilla ?? const <Jugador>[]) j.nombreEnPartido,
+      ];
     }
 
     return Scaffold(
@@ -78,6 +81,7 @@ class DetallePartidoPage extends ConsumerWidget {
           _FechaHora(encuentro: e),
           const SizedBox(height: 8),
           _Lugar(encuentro: e),
+          if (!e.confirmado) SeccionConvocatoria(encuentroId: e.id),
           if (detalle != null && detalle.partidos.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(

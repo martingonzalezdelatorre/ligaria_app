@@ -9,8 +9,8 @@ import '../../data/models.dart';
 import '../calendario/calendario.dart';
 import 'entrenador_providers.dart';
 
-/// Pestaña «Entrenos» del entrenador: los entrenos que ha asignado a sus equipos y el botón para
-/// asignar uno nuevo. Los jugadores y sus familias lo ven en su calendario.
+/// Pestaña «Entrenos» del entrenador: los entrenos de los equipos que entrena, que puede editar o
+/// borrar, y el botón para asignar uno nuevo. Los jugadores y sus familias lo ven en su calendario.
 class EntrenosTab extends ConsumerWidget {
   const EntrenosTab({super.key});
 
@@ -24,14 +24,17 @@ class EntrenosTab extends ConsumerWidget {
           ? null
           : FloatingActionButton.extended(
               key: const Key('nuevo-entreno'),
-              onPressed: () => _nuevo(context, ref),
+              onPressed: () => _formulario(context, ref),
               icon: const Icon(Icons.add),
               label: Text(l.nuevoEntreno),
             ),
       body: AsyncView<List<Entreno>>(
         value: ref.watch(misEntrenosProvider),
         onRetry: () => ref.invalidate(misEntrenosProvider),
-        builder: (lista) {
+        builder: (todos) {
+          // Si además soy familia o jugador, aquí no salen los entrenos de esos otros equipos.
+          final mios = {for (final e in equipos) e.equipoId};
+          final lista = todos.where((e) => mios.contains(e.equipoId)).toList();
           final hoy = DateTime.now();
           final desde = DateTime(hoy.year, hoy.month, hoy.day);
           final proximos = lista
@@ -53,10 +56,20 @@ class EntrenosTab extends ConsumerWidget {
           );
           Widget tarjeta(Entreno e) => TarjetaEntreno(
             entreno: e,
-            trailing: IconButton(
-              tooltip: l.eliminarEntreno,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => _eliminar(context, ref, e),
+            trailing: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l.editarEntreno,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _formulario(context, ref, e),
+                ),
+                IconButton(
+                  tooltip: l.eliminarEntreno,
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _eliminar(context, ref, e),
+                ),
+              ],
             ),
           );
           return RefreshIndicator(
@@ -90,15 +103,26 @@ class EntrenosTab extends ConsumerWidget {
     );
   }
 
-  Future<void> _nuevo(BuildContext context, WidgetRef ref) async {
+  Future<void> _formulario(
+    BuildContext context,
+    WidgetRef ref, [
+    Entreno? entreno,
+  ]) async {
     final ok = await mostrarFormulario<bool>(
       context,
-      (_) => const _NuevoEntrenoDialog(),
+      (_) => _EntrenoDialog(entreno: entreno),
     );
     if (ok == true) {
       ref.invalidate(misEntrenosProvider);
       ref.invalidate(agendaProvider);
-      if (context.mounted) avisar(context, context.l10n.entrenoGuardado);
+      if (context.mounted) {
+        avisar(
+          context,
+          entreno == null
+              ? context.l10n.entrenoGuardado
+              : context.l10n.entrenoActualizado,
+        );
+      }
     }
   }
 
@@ -135,19 +159,24 @@ class EntrenosTab extends ConsumerWidget {
   }
 }
 
-class _NuevoEntrenoDialog extends ConsumerStatefulWidget {
-  const _NuevoEntrenoDialog();
+/// Alta de un entreno o, si se pasa [entreno], su edición.
+class _EntrenoDialog extends ConsumerStatefulWidget {
+  const _EntrenoDialog({this.entreno});
+  final Entreno? entreno;
   @override
-  ConsumerState<_NuevoEntrenoDialog> createState() =>
-      _NuevoEntrenoDialogState();
+  ConsumerState<_EntrenoDialog> createState() => _EntrenoDialogState();
 }
 
-class _NuevoEntrenoDialogState extends ConsumerState<_NuevoEntrenoDialog> {
-  String? _equipoId;
-  DateTime? _fecha;
-  final _duracion = TextEditingController(text: '60');
-  final _lugar = TextEditingController();
-  final _notas = TextEditingController();
+class _EntrenoDialogState extends ConsumerState<_EntrenoDialog> {
+  late String? _equipoId = widget.entreno?.equipoId;
+  late DateTime? _fecha = widget.entreno?.fecha;
+  late final _duracion = TextEditingController(
+    text: widget.entreno == null
+        ? '60'
+        : widget.entreno!.duracionMin?.toString() ?? '',
+  );
+  late final _lugar = TextEditingController(text: widget.entreno?.lugar);
+  late final _notas = TextEditingController(text: widget.entreno?.notas);
   bool _enviando = false;
 
   @override
@@ -162,7 +191,11 @@ class _NuevoEntrenoDialogState extends ConsumerState<_NuevoEntrenoDialog> {
     final d = await showDatePicker(
       context: context,
       initialDate: _fecha ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
+      // Al editar un entreno antiguo, su fecha tiene que seguir siendo elegible.
+      firstDate: [
+        DateTime.now().subtract(const Duration(days: 1)),
+        ?_fecha,
+      ].reduce((a, b) => a.isBefore(b) ? a : b),
       lastDate: DateTime(2100),
     );
     if (d == null) return;
@@ -203,15 +236,27 @@ class _NuevoEntrenoDialogState extends ConsumerState<_NuevoEntrenoDialog> {
     }
     setState(() => _enviando = true);
     try {
-      await ref
-          .read(ligaRepositoryProvider)
-          .crearEntreno(
-            equipoId,
-            _fecha!,
-            duracionMin: int.tryParse(_duracion.text.trim()),
-            lugar: _lugar.text,
-            notas: _notas.text,
-          );
+      final repo = ref.read(ligaRepositoryProvider);
+      final duracion = int.tryParse(_duracion.text.trim());
+      final previo = widget.entreno;
+      if (previo == null) {
+        await repo.crearEntreno(
+          equipoId,
+          _fecha!,
+          duracionMin: duracion,
+          lugar: _lugar.text,
+          notas: _notas.text,
+        );
+      } else {
+        await repo.actualizarEntreno(
+          previo.id,
+          equipoId,
+          _fecha!,
+          duracionMin: duracion,
+          lugar: _lugar.text,
+          notas: _notas.text,
+        );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (_) {
       if (mounted) {
@@ -229,7 +274,7 @@ class _NuevoEntrenoDialogState extends ConsumerState<_NuevoEntrenoDialog> {
         _equipoId ?? (equipos.isEmpty ? null : equipos.first.equipoId);
     return HojaFormulario(
       icono: Icons.fitness_center,
-      titulo: l.nuevoEntreno,
+      titulo: widget.entreno == null ? l.nuevoEntreno : l.editarEntreno,
       etiquetaAccion: l.guardar,
       iconoAccion: Icons.check_rounded,
       enviando: _enviando,

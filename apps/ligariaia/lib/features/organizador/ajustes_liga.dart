@@ -6,6 +6,7 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
 import '../../data/models.dart';
+import 'campos_marcador.dart';
 import 'organizador_providers.dart';
 import 'resumen_liga_page.dart';
 
@@ -143,6 +144,30 @@ class AjustesLigaTab extends ConsumerWidget {
     }
   }
 
+  Future<void> _editarMarcador(BuildContext context, WidgetRef ref) async {
+    final marcador = await mostrarFormulario<Marcador>(
+      context,
+      (_) => _MarcadorDialog(inicial: liga.marcador ?? marcadorPorDefecto),
+    );
+    if (marcador == null) return;
+    try {
+      await ref
+          .read(ligaRepositoryProvider)
+          .configurarMarcador(liga.id, marcador);
+      _refrescarLiga(ref);
+      if (context.mounted) avisar(context, context.l10n.marcadorGuardado);
+    } catch (e) {
+      if (context.mounted) {
+        avisar(
+          context,
+          e.toString().contains('ya hay resultados')
+              ? context.l10n.errMarcadorConResultados
+              : mensajeError(e, defecto: context.l10n.errGuardarMarcador),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
@@ -160,9 +185,32 @@ class AjustesLigaTab extends ConsumerWidget {
       ),
     );
 
+    final m = liga.marcador;
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        titulo(
+          context.l10n.marcadorTitulo,
+          accion: TextButton.icon(
+            key: const Key('editar-marcador'),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(context.l10n.editar),
+            onPressed: () => _editarMarcador(context, ref),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            m == null
+                ? context.l10n.marcadorLibre
+                : [
+                    context.l10n.marcadorResumen(m.juegos, m.sets),
+                    if (m.superTiebreak) context.l10n.superTiebreak,
+                  ].join(' · '),
+            key: const Key('ajustes-marcador'),
+            style: tema.textTheme.bodyLarge,
+          ),
+        ),
         titulo(context.l10n.puntuacion),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -702,6 +750,32 @@ class _OrganizadorDialogState extends ConsumerState<_OrganizadorDialog> {
                 !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()))
             ? context.l10n.correoInvalido
             : null,
+      ),
+    ],
+  );
+}
+
+class _MarcadorDialog extends StatefulWidget {
+  const _MarcadorDialog({required this.inicial});
+  final Marcador inicial;
+  @override
+  State<_MarcadorDialog> createState() => _MarcadorDialogState();
+}
+
+class _MarcadorDialogState extends State<_MarcadorDialog> {
+  late Marcador _valor = widget.inicial;
+
+  @override
+  Widget build(BuildContext context) => HojaFormulario(
+    icono: Icons.scoreboard_outlined,
+    titulo: context.l10n.marcadorTitulo,
+    etiquetaAccion: context.l10n.guardar,
+    iconoAccion: Icons.check_rounded,
+    onAccion: () => Navigator.of(context).pop(_valor),
+    children: [
+      CamposMarcador(
+        valor: _valor,
+        onCambio: (v) => setState(() => _valor = v),
       ),
     ],
   );

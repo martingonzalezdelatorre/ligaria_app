@@ -153,8 +153,9 @@ class _FondoSuave extends StatelessWidget {
           _aurora(
             const Alignment(1, -.5),
             .9,
-            (claro ? arenaClaro : const Color(0xFFFF8A3D))
-                .withValues(alpha: .28),
+            (claro ? arenaClaro : const Color(0xFFFF8A3D)).withValues(
+              alpha: .28,
+            ),
           ),
           _aurora(
             const Alignment(.4, 1.1),

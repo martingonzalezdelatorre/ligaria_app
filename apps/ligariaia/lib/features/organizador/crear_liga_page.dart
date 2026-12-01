@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
 import '../../data/models.dart';
+import 'campos_marcador.dart';
 import 'organizador_providers.dart';
 import 'plantillas_liga.dart';
 
@@ -35,6 +36,7 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
   late String _tipo =
       widget.liga?.tipo ?? tiposCompeticionDe(widget.orgTipo).first.codigo;
   late String _formato = widget.liga?.formato ?? 'LIGA';
+  late CategoriaEquipo? _categoria = widget.liga?.categoria;
   late String _visibilidad = widget.liga?.visibilidad ?? 'PUBLICA';
   late final _pVictoria = TextEditingController(
     text: '${(widget.liga?.puntuacion ?? puntuacionPorDefecto).victoria}',
@@ -46,6 +48,7 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
     text: '${(widget.liga?.puntuacion ?? puntuacionPorDefecto).derrota}',
   );
   String? _errorPuntos;
+  late Marcador _marcador = widget.liga?.marcador ?? marcadorPorDefecto;
   late DateTime? _inicio = widget.liga?.fechaInicio;
   late DateTime? _fin = widget.liga?.fechaFin;
   String? _errorFechas;
@@ -124,6 +127,12 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
         if (puntos != widget.liga!.puntuacion) {
           await repo.configurarPuntuacion(widget.liga!.id, puntos);
         }
+        if (_categoria != null && _categoria != widget.liga!.categoria) {
+          await repo.configurarCategoria(widget.liga!.id, _categoria!);
+        }
+        if (_marcador != (widget.liga!.marcador ?? marcadorPorDefecto)) {
+          await repo.configurarMarcador(widget.liga!.id, _marcador);
+        }
       } else {
         await repo.crearLiga(
           orgId: widget.escuelaId,
@@ -135,6 +144,8 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
           visibilidad: _admiteExternas ? _visibilidad : 'PUBLICA',
           puntuacion: puntos,
           formato: _formato,
+          marcador: _marcador,
+          categoria: _categoria,
         );
       }
       ref.invalidate(orgLigasProvider(widget.escuelaId));
@@ -348,18 +359,48 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
                   child: _Seccion(
                     icono: Icons.edit_note_rounded,
                     titulo: context.l10n.datosBasicos,
-                    hijo: TextFormField(
-                      controller: _nombre,
-                      autofocus: !_edita && ampli,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: decoracionCampo(
-                        context.l10n.nombreLiga,
-                        Icons.emoji_events_outlined,
-                        ayuda: context.l10n.ejLiga,
-                      ),
-                      validator: (v) => (v == null || v.trim().isEmpty)
-                          ? context.l10n.introduceNombre
-                          : null,
+                    hijo: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextFormField(
+                          controller: _nombre,
+                          autofocus: !_edita && ampli,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: decoracionCampo(
+                            context.l10n.nombreLiga,
+                            Icons.emoji_events_outlined,
+                            ayuda: context.l10n.ejLiga,
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? context.l10n.introduceNombre
+                              : null,
+                        ),
+                        espacioCampo,
+                        DropdownButtonFormField<CategoriaEquipo>(
+                          key: const Key('liga-categoria'),
+                          initialValue: _categoria,
+                          isExpanded: true,
+                          decoration: decoracionCampo(
+                            context.l10n.categoriaEdad,
+                            Icons.cake_outlined,
+                          ),
+                          items: [
+                            for (final c in CategoriaEquipo.values)
+                              DropdownMenuItem(
+                                value: c,
+                                child: Text(
+                                  '${c.nombre} · ${c.rotuloAnios()}',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          // Las ligas anteriores a las categorías pueden seguir sin ella.
+                          validator: (v) => v == null && !_edita
+                              ? context.l10n.eligeCategoria
+                              : null,
+                          onChanged: (v) => setState(() => _categoria = v),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -476,6 +517,15 @@ class _CrearLigaPageState extends ConsumerState<CrearLigaPage> {
                   ),
                 ),
                 if (_formato != 'ELIMINATORIA') ...[
+                  const SizedBox(height: 16),
+                  _Seccion(
+                    icono: Icons.scoreboard_outlined,
+                    titulo: context.l10n.marcadorTitulo,
+                    hijo: CamposMarcador(
+                      valor: _marcador,
+                      onCambio: (v) => setState(() => _marcador = v),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Aparece(
                     retardo: 150,

@@ -294,6 +294,94 @@ void main() {
     verify(() => repo.inscribirEquipo('L1', 'eqT')).called(1);
   });
 
+  testWidgets('inscribir solo ofrece equipos de la categoría de la liga', (
+    tester,
+  ) async {
+    final repo = repoBase();
+    when(() => repo.ligasAbiertas()).thenAnswer(
+      (_) async => const [
+        LigaAbierta(
+          id: 'L1',
+          nombre: 'Liga alevín',
+          deporteId: 'tenis',
+          deporte: 'Tenis',
+          organizadora: 'Escuela B',
+          categoria: CategoriaEquipo.alevin,
+        ),
+      ],
+    );
+    when(() => repo.equipos('esc1')).thenAnswer(
+      (_) async => const [
+        EquipoLite(
+          id: 'eqA',
+          nombre: 'Equipo A',
+          deporteId: 'tenis',
+          categoria: CategoriaEquipo.alevin,
+        ),
+        EquipoLite(
+          id: 'eqC',
+          nombre: 'Equipo C',
+          deporteId: 'tenis',
+          categoria: CategoriaEquipo.cadete,
+        ),
+        EquipoLite(id: 'eqS', nombre: 'Equipo S', deporteId: 'tenis'),
+      ],
+    );
+    await abrir(tester, repo);
+
+    await tester.ensureVisible(find.text('Inscribirme en ligas'));
+    await tester.tap(find.text('Inscribirme en ligas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('inscribir-L1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Equipo A'), findsOneWidget);
+    expect(find.text('Equipo C'), findsNothing);
+    expect(find.text('Equipo S'), findsNothing);
+  });
+
+  testWidgets('a un equipo sin categoría se le puede asignar una', (
+    tester,
+  ) async {
+    final repo = repoBase();
+    CategoriaEquipo? asignada;
+    when(() => repo.equipos('esc1')).thenAnswer(
+      (_) async => [
+        EquipoLite(
+          id: 'eq1',
+          nombre: 'Antiguo',
+          deporteId: 'tenis',
+          categoria: asignada,
+        ),
+      ],
+    );
+    when(() => repo.jugadores('eq1')).thenAnswer((_) async => const []);
+    when(
+      () => repo.asignarCategoriaEquipo('eq1', CategoriaEquipo.alevin),
+    ).thenAnswer((_) async {
+      asignada = CategoriaEquipo.alevin;
+    });
+    await abrir(tester, repo);
+
+    await tester.tap(find.text('Equipos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Antiguo'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('asignar-categoria')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('asignar-categoria-valor')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Alevín ·').last);
+    await tester.pumpAndSettle();
+    await tester.tap(enDialogo(find.text('Asignar')));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repo.asignarCategoriaEquipo('eq1', CategoriaEquipo.alevin),
+    ).called(1);
+    expect(find.byKey(const Key('asignar-categoria')), findsNothing);
+  });
+
   testWidgets('inscribir no ofrece equipos ya inscritos en la liga', (
     tester,
   ) async {

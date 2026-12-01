@@ -100,7 +100,11 @@ class _LigaCard extends ConsumerWidget {
     try {
       final equipos = await ref.read(equiposEscuelaProvider(escuelaId).future);
       final validos = equipos
-          .where((e) => liga.deporteId == null || e.deporteId == liga.deporteId)
+          .where(
+            (e) =>
+                (liga.deporteId == null || e.deporteId == liga.deporteId) &&
+                liga.admiteEquipo(e),
+          )
           .toList();
       if (!context.mounted) return;
       final elegido = await elegirDeLista<EquipoLite>(
@@ -109,7 +113,9 @@ class _LigaCard extends ConsumerWidget {
         titulo: context.l10n.agregarEquipo,
         subtitulo: liga.nombre,
         opciones: [for (final e in validos) (e, e.nombre, null)],
-        vacio: context.l10n.sinEquiposDeporteLiga,
+        vacio: liga.categoria == null
+            ? context.l10n.sinEquiposDeporteLiga
+            : context.l10n.sinEquiposCategoriaLiga(liga.categoria!.nombre),
       );
       if (elegido == null) return;
       if (!context.mounted) return;
@@ -143,6 +149,7 @@ class _LigaCard extends ConsumerWidget {
       (_) => GenerarCalendarioDialog(
         inicio: liga.fechaInicio,
         formato: liga.formato,
+        padel: _esPadel(liga),
       ),
     );
     if (p == null) return;
@@ -150,7 +157,12 @@ class _LigaCard extends ConsumerWidget {
     try {
       final String aviso;
       if (liga.esEliminatoria) {
-        final n = await repo.generarEliminatoria(liga.id, inicio: p.inicio);
+        final n = await repo.generarEliminatoria(
+          liga.id,
+          inicio: p.inicio,
+          individuales: p.partidos.individuales,
+          dobles: p.partidos.dobles,
+        );
         aviso = context.l10n.cuadroGenerado(n);
       } else if (liga.esMixto) {
         final n = await repo.generarCalendario(
@@ -159,6 +171,8 @@ class _LigaCard extends ConsumerWidget {
           diasEntreJornadas: p.dias,
           vueltas: p.vueltas,
           grupos: p.grupos,
+          individuales: p.partidos.individuales,
+          dobles: p.partidos.dobles,
         );
         aviso = context.l10n.gruposGenerados(n);
       } else {
@@ -167,6 +181,8 @@ class _LigaCard extends ConsumerWidget {
           inicio: p.inicio,
           diasEntreJornadas: p.dias,
           vueltas: p.vueltas,
+          individuales: p.partidos.individuales,
+          dobles: p.partidos.dobles,
         );
         aviso = context.l10n.calendarioGenerado(n);
       }
@@ -193,13 +209,20 @@ class _LigaCard extends ConsumerWidget {
   Future<void> _generarPlayoff(BuildContext context, WidgetRef ref) async {
     final p = await mostrarFormulario<ParamsPlayoff>(
       context,
-      (_) => GenerarPlayoffDialog(inicio: liga.fechaInicio),
+      (_) =>
+          GenerarPlayoffDialog(inicio: liga.fechaInicio, padel: _esPadel(liga)),
     );
     if (p == null) return;
     try {
       final n = await ref
           .read(ligaRepositoryProvider)
-          .generarPlayoff(liga.id, clasifican: p.clasifican, inicio: p.inicio);
+          .generarPlayoff(
+            liga.id,
+            clasifican: p.clasifican,
+            inicio: p.inicio,
+            individuales: p.partidos.individuales,
+            dobles: p.partidos.dobles,
+          );
       ref.invalidate(orgEncuentrosProvider(liga.id));
       ref.invalidate(orgByesProvider(liga.id));
       ref.invalidate(orgLigasProvider(escuelaId));
@@ -227,7 +250,7 @@ class _LigaCard extends ConsumerWidget {
             Text(liga.nombre, style: tema.textTheme.titleMedium),
             const SizedBox(height: 2),
             Text(
-              '${liga.deporte == null ? context.l10n.secLiga : nombreDeporte(liga.deporte)} · ${etiquetaEstadoLiga(liga.estado)}${liga.formato == 'LIGA' ? '' : ' · ${etiquetaFormato(liga.formato)}'}',
+              '${liga.deporte == null ? context.l10n.secLiga : nombreDeporte(liga.deporte)} · ${etiquetaEstadoLiga(liga.estado)}${liga.formato == 'LIGA' ? '' : ' · ${etiquetaFormato(liga.formato)}'}${liga.categoria == null ? '' : ' · ${liga.categoria!.nombre}'}',
               style: tema.textTheme.bodySmall?.copyWith(
                 color: tema.colorScheme.onSurfaceVariant,
               ),
@@ -309,13 +332,79 @@ class _LigaCard extends ConsumerWidget {
   }
 }
 
+bool _esPadel(Liga l) => l.deporteId == 'PADEL' || l.deporte == 'Pádel';
+
+/// Partidos de cada encuentro, tal como los fija la organización.
+typedef PartidosPorEncuentro = ({int individuales, int dobles});
+
+/// Campos para fijar los partidos por encuentro. En pádel solo se juegan dobles.
+class _CamposPartidos {
+  _CamposPartidos(this.padel)
+    : individuales = TextEditingController(text: padel ? '0' : '2'),
+      dobles = TextEditingController(text: padel ? '3' : '1');
+  final bool padel;
+  final TextEditingController individuales, dobles;
+
+  PartidosPorEncuentro get valor => (
+    individuales: padel ? 0 : int.tryParse(individuales.text) ?? 0,
+    dobles: int.tryParse(dobles.text) ?? 0,
+  );
+
+  void dispose() {
+    individuales.dispose();
+    dobles.dispose();
+  }
+
+  /// [sinEmpate]: en un cuadro hace falta un ganador, así que el total debe ser impar.
+  List<Widget> campos(BuildContext context, {required bool sinEmpate}) {
+    final l = context.l10n;
+    String? validar(String? _) {
+      final v = valor;
+      final total = v.individuales + v.dobles;
+      if (total < 1) return l.errSinPartidos;
+      if (sinEmpate && total.isEven) return l.errPartidosImpar;
+      return null;
+    }
+
+    Widget campo(Key clave, TextEditingController c, String etiqueta) =>
+        TextFormField(
+          key: clave,
+          controller: c,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(2),
+          ],
+          decoration: decoracionCampo(
+            etiqueta,
+            Icons.sports_tennis,
+          ).copyWith(errorMaxLines: 3),
+          validator: c == dobles ? validar : null,
+        );
+
+    return [
+      if (!padel) ...[
+        campo(
+          const Key('generar-individuales'),
+          individuales,
+          l.individualesPorEncuentro,
+        ),
+        espacioCampo,
+      ],
+      campo(const Key('generar-dobles'), dobles, l.doblesPorEncuentro),
+    ];
+  }
+}
+
 class ParamsCalendario {
   const ParamsCalendario(
     this.inicio,
     this.dias,
-    this.vueltas, [
+    this.vueltas,
+    this.partidos, [
     this.grupos = 2,
   ]);
+  final PartidosPorEncuentro partidos;
   final DateTime inicio;
   final int dias;
   final int vueltas; // 1 = solo ida, 2 = ida y vuelta
@@ -329,7 +418,9 @@ class GenerarCalendarioDialog extends StatefulWidget {
     super.key,
     this.inicio,
     this.formato = 'LIGA',
+    this.padel = false,
   });
+  final bool padel;
   final DateTime? inicio;
   final String formato; // LIGA | ELIMINATORIA | MIXTO
   @override
@@ -346,6 +437,8 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
       }();
   final _dias = TextEditingController(text: '7');
   final _grupos = TextEditingController(text: '2');
+  final _form = GlobalKey<FormState>();
+  late final _partidos = _CamposPartidos(widget.padel);
   bool _idaYVuelta = false;
 
   bool get _eliminatoria => widget.formato == 'ELIMINATORIA';
@@ -355,6 +448,7 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
   void dispose() {
     _dias.dispose();
     _grupos.dispose();
+    _partidos.dispose();
     super.dispose();
   }
 
@@ -362,6 +456,7 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return HojaFormulario(
+      formKey: _form,
       icono: _eliminatoria
           ? Icons.account_tree_outlined
           : Icons.calendar_month_rounded,
@@ -377,14 +472,18 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
                 : context.l10n.generarCalendarioAyuda),
       etiquetaAccion: context.l10n.generar,
       iconoAccion: Icons.auto_awesome_rounded,
-      onAccion: () => Navigator.of(context).pop(
-        ParamsCalendario(
-          _inicio,
-          (int.tryParse(_dias.text) ?? 7).clamp(1, 60),
-          _idaYVuelta ? 2 : 1,
-          (int.tryParse(_grupos.text) ?? 2).clamp(2, 8),
-        ),
-      ),
+      onAccion: () {
+        if (!_form.currentState!.validate()) return;
+        Navigator.of(context).pop(
+          ParamsCalendario(
+            _inicio,
+            (int.tryParse(_dias.text) ?? 7).clamp(1, 60),
+            _idaYVuelta ? 2 : 1,
+            _partidos.valor,
+            (int.tryParse(_grupos.text) ?? 2).clamp(2, 8),
+          ),
+        );
+      },
       children: [
         InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -443,6 +542,8 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
           ),
         ],
         espacioCampo,
+        ..._partidos.campos(context, sinEmpate: _eliminatoria),
+        espacioCampo,
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -470,15 +571,17 @@ class _GenerarCalendarioDialogState extends State<GenerarCalendarioDialog> {
 }
 
 class ParamsPlayoff {
-  const ParamsPlayoff(this.inicio, this.clasifican);
+  const ParamsPlayoff(this.inicio, this.clasifican, this.partidos);
+  final PartidosPorEncuentro partidos;
   final DateTime? inicio;
   final int clasifican; // equipos que pasan por cada grupo
 }
 
 /// Playoff de un formato MIXTO: cuántos equipos de cada grupo pasan y desde qué fecha se juega.
 class GenerarPlayoffDialog extends StatefulWidget {
-  const GenerarPlayoffDialog({super.key, this.inicio});
+  const GenerarPlayoffDialog({super.key, this.inicio, this.padel = false});
   final DateTime? inicio;
+  final bool padel;
   @override
   State<GenerarPlayoffDialog> createState() => _GenerarPlayoffDialogState();
 }
@@ -491,23 +594,34 @@ class _GenerarPlayoffDialogState extends State<GenerarPlayoffDialog> {
         return DateTime(h.year, h.month, h.day);
       }();
   final _clasifican = TextEditingController(text: '2');
+  final _form = GlobalKey<FormState>();
+  late final _partidos = _CamposPartidos(widget.padel);
 
   @override
   void dispose() {
+    _partidos.dispose();
     _clasifican.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => HojaFormulario(
+    formKey: _form,
     icono: Icons.account_tree_outlined,
     titulo: context.l10n.generarPlayoff,
     subtitulo: context.l10n.playoffAyuda,
     etiquetaAccion: context.l10n.generar,
     iconoAccion: Icons.auto_awesome_rounded,
-    onAccion: () => Navigator.of(context).pop(
-      ParamsPlayoff(_inicio, (int.tryParse(_clasifican.text) ?? 2).clamp(1, 8)),
-    ),
+    onAccion: () {
+      if (!_form.currentState!.validate()) return;
+      Navigator.of(context).pop(
+        ParamsPlayoff(
+          _inicio,
+          (int.tryParse(_clasifican.text) ?? 2).clamp(1, 8),
+          _partidos.valor,
+        ),
+      );
+    },
     children: [
       TextField(
         key: const Key('playoff-clasifican'),
@@ -520,6 +634,8 @@ class _GenerarPlayoffDialogState extends State<GenerarPlayoffDialog> {
           ayuda: '2',
         ),
       ),
+      espacioCampo,
+      ..._partidos.campos(context, sinEmpate: true),
       espacioCampo,
       InkWell(
         borderRadius: BorderRadius.circular(14),

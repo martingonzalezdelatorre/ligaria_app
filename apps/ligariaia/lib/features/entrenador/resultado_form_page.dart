@@ -18,12 +18,14 @@ class ResultadoFormPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final clave = (encuentro.id, encuentro.localId, encuentro.visitanteId);
     final datos = ref.watch(datosFormularioProvider(clave));
+    final reglas = ref.watch(reglasMarcadorProvider(encuentro.ligaId));
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.jornadaN(encuentro.jornada))),
       body: AsyncView<DatosFormulario>(
-        value: datos,
+        value: reglas.isLoading ? const AsyncValue.loading() : datos,
         onRetry: () => ref.invalidate(datosFormularioProvider(clave)),
-        builder: (d) => _Cuerpo(encuentro: encuentro, datos: d),
+        builder: (d) =>
+            _Cuerpo(encuentro: encuentro, datos: d, reglas: reglas.value),
       ),
     );
   }
@@ -52,9 +54,10 @@ class _PartidoEstado {
 }
 
 class _Cuerpo extends ConsumerStatefulWidget {
-  const _Cuerpo({required this.encuentro, required this.datos});
+  const _Cuerpo({required this.encuentro, required this.datos, this.reglas});
   final EncuentroVista encuentro;
   final DatosFormulario datos;
+  final Marcador? reglas;
   @override
   ConsumerState<_Cuerpo> createState() => _CuerpoState();
 }
@@ -71,55 +74,47 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
     super.initState();
     final d = widget.datos;
     for (final j in [...d.local, ...d.visitante]) {
-      _nombres[j.jugadorId] = j.nombreCompleto;
+      _nombres[j.jugadorId] = j.nombreEnPartido;
     }
     _incomparecencia = d.detalle.incomparecencia != null;
     _ausente = d.detalle.incomparecencia;
-    _partidos = [
-      for (var i = 0; i < d.detalle.partidos.length; i++)
-        _construir(i, d.detalle.partidos[i]),
-    ];
+    _partidos = [for (final p in d.detalle.partidos) _construir(p)];
   }
 
-  /// Jugadores preseleccionados por orden de plantilla: 1 por lado en individuales, 2 en dobles.
-  List<String?> _preseleccion(
-    List<Jugador> plantilla,
-    int indice,
+  /// Solo se rellenan los jugadores de un resultado ya registrado: la alineación la elige
+  /// siempre quien anota, para no guardar por descuido una que no es.
+  List<String?> _seleccion(
     int n,
     List<String> previos,
     List<String> nombresPrevios,
   ) {
-    if (previos.isNotEmpty) {
-      for (var k = 0; k < previos.length; k++) {
-        _nombres.putIfAbsent(
-          previos[k],
-          () => k < nombresPrevios.length
-              ? nombresPrevios[k]
-              : l10nActual.jugadorGen,
-        );
-      }
-      return [
-        for (var k = 0; k < n; k++) k < previos.length ? previos[k] : null,
-      ];
+    for (var k = 0; k < previos.length; k++) {
+      _nombres.putIfAbsent(
+        previos[k],
+        () => k < nombresPrevios.length
+            ? nombresPrevios[k]
+            : l10nActual.jugadorGen,
+      );
     }
-    if (plantilla.isEmpty) return List<String?>.filled(n, null);
-    return [
-      for (var k = 0; k < n; k++)
-        (plantilla.length > k || n == 1)
-            ? plantilla[(indice + k) % plantilla.length].jugadorId
-            : null,
-    ];
+    return [for (var k = 0; k < n; k++) k < previos.length ? previos[k] : null];
   }
 
-  _PartidoEstado _construir(int i, PartidoDetalle p) {
+  _PartidoEstado _construir(PartidoDetalle p) {
     final n = p.tipo == 'dobles' ? 2 : 1;
-    final d = widget.datos;
-    final loc = _preseleccion(d.local, i, n, p.localIds, p.local);
-    final vis = _preseleccion(d.visitante, i, n, p.visitanteIds, p.visitante);
+    final loc = _seleccion(n, p.localIds, p.local);
+    final vis = _seleccion(n, p.visitanteIds, p.visitante);
     final sets = p.sets.isEmpty
         ? [_SetCtl()]
         : [for (final s in p.sets) _SetCtl(s[0], s[1])];
     return _PartidoEstado(p.orden, p.tipo, loc, vis, sets);
+  }
+
+  /// Falta alguien si hay plantilla para elegir y quedan huecos (o se repite jugador).
+  bool _faltanJugadores(List<String?> sel, List<Jugador> plantilla) {
+    final posibles = plantilla.length < sel.length
+        ? plantilla.length
+        : sel.length;
+    return sel.whereType<String>().toSet().length < posibles;
   }
 
   @override
@@ -168,6 +163,21 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
           sets.add([l, v]);
         }
         if (sets.isEmpty) continue;
+        final r = widget.reglas;
+        if (r != null) {
+          for (var k = 0; k < sets.length; k++) {
+            if (!setValido(r, sets[k][0], sets[k][1], k + 1)) {
+              return avisar(context, context.l10n.setImposible(p.orden, k + 1));
+            }
+          }
+          if (!partidoDecidido(r, sets)) {
+            return avisar(context, context.l10n.partidoSinDecidir(p.orden));
+          }
+        }
+        if (_faltanJugadores(p.localSel, widget.datos.local) ||
+            _faltanJugadores(p.visSel, widget.datos.visitante)) {
+          return avisar(context, context.l10n.faltanJugadores(p.orden));
+        }
         partidos.add({
           'orden': p.orden,
           'local': p.localSel.whereType<String>().toSet().toList(),
@@ -227,6 +237,18 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
                   ),
                 ),
               ),
+              if (widget.reglas case final r?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(
+                    [
+                      context.l10n.marcadorResumen(r.juegos, r.sets),
+                      if (r.superTiebreak) context.l10n.superTiebreak,
+                    ].join(' · '),
+                    style: tema.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               SwitchListTile(
                 title: Text(context.l10n.incomparecencia),
                 subtitle: Text(context.l10n.incomparecenciaAyuda),
@@ -305,7 +327,7 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
               children: [
                 Text(
                   p.tipo == 'dobles'
-                      ? context.l10n.dobles
+                      ? context.l10n.partidoTipo(p.orden, context.l10n.dobles)
                       : context.l10n.doblesOIndividualN(p.orden),
                   style: tema.textTheme.titleSmall,
                 ),
@@ -329,7 +351,7 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
             ),
             const SizedBox(height: 8),
             for (var s = 0; s < p.sets.length; s++) _filaSet(i, s, p.sets[s]),
-            if (p.sets.length < 3)
+            if (p.sets.length < (widget.reglas?.sets ?? 3))
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(

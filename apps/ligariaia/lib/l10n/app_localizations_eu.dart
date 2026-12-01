@@ -515,7 +515,7 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get tut5D =>
-      '«Hurrengo jardunaldia» atalean ireki partida, markatu nork irabazi duen partida bakoitza eta gorde. Akatsen bat badago, erakundeak zuzendu dezake.';
+      '«Partidak» atalean ireki partida, aukeratu nork jokatu duen partida bakoitza, idatzi set bakoitzeko jokoak eta gorde. Akatsen bat badago, erakundeak zuzendu dezake.';
 
   @override
   String get tut6T => 'Zure eskola';
@@ -1510,7 +1510,7 @@ class AppL10nEu extends AppL10n {
   String get tabMisEquipos => 'Nire taldeak';
 
   @override
-  String get tabProximaJornada => 'Hurrengo jardunaldia';
+  String get tabProximaJornada => 'Partidak';
 
   @override
   String get sinEntrenar => 'Oraindik ez duzu talderik entrenatzen.';
@@ -2629,4 +2629,192 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get sinCategoria => 'Kategoriarik gabe';
+
+  @override
+  String get editarEntreno => 'Editatu entrenamendua';
+
+  @override
+  String get entrenoActualizado => 'Entrenamendua eguneratuta.';
+
+  @override
+  String faltanJugadores(int orden) {
+    return '$orden. partida: aukeratu nork jokatu duen.';
+  }
+
+  @override
+  String get individualesPorEncuentro => 'Banakakoak norgehiagoka bakoitzeko';
+
+  @override
+  String get doblesPorEncuentro => 'Binakakoak norgehiagoka bakoitzeko';
+
+  @override
+  String get errSinPartidos =>
+      'Adierazi gutxienez partida bat norgehiagoka bakoitzeko.';
+
+  @override
+  String get errPartidosImpar =>
+      'Kanporaketa-koadroan partida kopuruak bakoitia izan behar du, berdinketarik ez izateko.';
+
+  @override
+  String get marcadorTitulo => 'Markagailua';
+
+  @override
+  String get juegosPorSet => 'Jokoak set bakoitzeko';
+
+  @override
+  String get setsPorPartido => 'Setak partida bakoitzeko (onena)';
+
+  @override
+  String get superTiebreak => 'Super tie-break erabakigarria';
+
+  @override
+  String get superTiebreakAyuda => 'Azken seta 10 puntura jokatzen da.';
+
+  @override
+  String marcadorResumen(int juegos, int sets) {
+    return 'Setak $juegos jokora · $sets setetatik onena';
+  }
+
+  @override
+  String get marcadorLibre => 'Araurik gabe: edozein emaitza onartzen da.';
+
+  @override
+  String get marcadorGuardado => 'Markagailuaren arauak gorde dira.';
+
+  @override
+  String get errGuardarMarcador => 'Ezin izan dira arauak gorde.';
+
+  @override
+  String get errMarcadorConResultados =>
+      'Badaude emaitzak: arauak ezin dira aldatu.';
+
+  @override
+  String setImposible(int orden, int set) {
+    return '$orden. partida: $set. setaren emaitza ez da posible.';
+  }
+
+  @override
+  String partidoSinDecidir(int orden) {
+    return '$orden. partida: setak soberan edo faltan daude irabazlea erabakitzeko.';
+  }
+
+  @override
+  String get notifEntrenos =>
+      'Entrenamenduak (berriak, aldaketak eta bertan behera utzitakoak)';
+
+  @override
+  String get editarFicha => 'Datuak editatu';
+
+  @override
+  String get fichaActualizada => 'Datuak eguneratu dira.';
+
+  @override
+  String get eliminarFicha => 'Fitxa ezabatu';
+
+  @override
+  String eliminarFichaAviso(String nombre) {
+    return '$nombre-(r)en fitxa ezabatuko da. Ezin da desegin.';
+  }
+
+  @override
+  String get fichaEliminada => 'Fitxa ezabatu da.';
+
+  @override
+  String get errFichaEnUso =>
+      'Fitxa hau erabiltzen ari da: eskatu eskolari ezabatzeko.';
+
+  @override
+  String get errEliminarFicha => 'Ezin izan da fitxa ezabatu.';
+
+  @override
+  String get errFechaEscuela =>
+      'Talde batean dago: jaioteguna eskolak aldatzen du.';
+
+  @override
+  String get errMigr24 => 'Zerbitzaria eguneratu behar da (0024 migrazioa).';
+
+  @override
+  String get notifConvocatorias => 'Deialdiak eta erantzunak';
+
+  @override
+  String get convocatoria => 'Deialdia';
+
+  @override
+  String get convocado => 'Deituta';
+
+  @override
+  String get convocadoPorConfirmar => 'Deituta: baieztatzeko';
+
+  @override
+  String get asistira => 'Joango da';
+
+  @override
+  String get noAsistira => 'Ez da joango';
+
+  @override
+  String get sinResponder => 'Erantzunik gabe';
+
+  @override
+  String get apuntarPartido => 'Partidan izena eman';
+
+  @override
+  String get aprobarConvocatoria => 'Deialdia onartu';
+
+  @override
+  String get noPuedeIr => 'Ezin da joan';
+
+  @override
+  String get respondeTutor => 'Amak, aitak edo tutoreak erantzuten du.';
+
+  @override
+  String get respuestaGuardada => 'Erantzuna gorde da.';
+
+  @override
+  String get marcaConvocados => 'Markatu deitutakoak';
+
+  @override
+  String get guardarConvocatoria => 'Deialdia gorde';
+
+  @override
+  String get convocatoriaGuardada => 'Deialdia gorde da.';
+
+  @override
+  String get confirmarAsistencia => 'Baieztatu asistentzia';
+
+  @override
+  String get errConvocatoria => 'Ezin izan da gorde.';
+
+  @override
+  String get errConvocatoriaCerrada =>
+      'Partida honen deialdia ezin da jada aldatu.';
+
+  @override
+  String sinEquiposCategoriaLiga(String categoria) {
+    return 'Ez dago $categoria mailako talderik izena emateko. Begiratu «Taldeak».';
+  }
+
+  @override
+  String get errCategoriaEquipoLiga =>
+      'Taldearen kategoria ez dator bat ligarenarekin.';
+
+  @override
+  String get sinCategoriaAviso =>
+      'Hori gabe ezin da kategoriadun ligetan sartu.';
+
+  @override
+  String get asignar => 'Esleitu';
+
+  @override
+  String get asignarCategoria => 'Esleitu kategoria';
+
+  @override
+  String get asignarCategoriaAyuda => 'Aukeratu arretaz: gero ezin da aldatu.';
+
+  @override
+  String get categoriaAsignada => 'Kategoria esleituta.';
+
+  @override
+  String jugadoresFueraCategoria(String nombres) {
+    return 'Adinagatik ez dira kategoria honetan sartzen: $nombres';
+  }
 }

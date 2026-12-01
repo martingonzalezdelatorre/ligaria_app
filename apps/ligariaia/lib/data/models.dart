@@ -11,6 +11,38 @@ int? _int(dynamic v) => v == null ? null : (v as num).toInt();
 typedef Puntuacion = ({int victoria, int empate, int derrota});
 const Puntuacion puntuacionPorDefecto = (victoria: 3, empate: 1, derrota: 0);
 
+/// Reglas de marcador de una liga: juegos por set, sets por partido (al mejor de) y si el set
+/// decisivo es un super tie-break a 10.
+typedef Marcador = ({int juegos, int sets, bool superTiebreak});
+const Marcador marcadorPorDefecto = (juegos: 6, sets: 3, superTiebreak: false);
+const opcionesJuegos = [4, 6, 9];
+const opcionesSets = [1, 3, 5];
+
+/// ¿Es posible este set? Las mismas reglas que aplica la base de datos.
+bool setValido(Marcador m, int local, int visitante, int numero) {
+  final g = local > visitante ? local : visitante;
+  final p = local > visitante ? visitante : local;
+  if (g == p) return false;
+  if (m.superTiebreak && numero == m.sets) {
+    return (g == 10 && p <= 8) || (g > 10 && g - p == 2);
+  }
+  final n = m.juegos;
+  return (g == n && p <= n - 2) ||
+      (g == n + 1 && (p == n - 1 || p == n)) ||
+      (n == 9 && g == 9 && p == 8);
+}
+
+/// El partido está bien terminado si alguien gana la mayoría justo en el último set anotado.
+bool partidoDecidido(Marcador m, List<List<int>> sets) {
+  final necesarios = (m.sets + 1) ~/ 2;
+  var a = 0, b = 0;
+  for (final s in sets) {
+    if (a == necesarios || b == necesarios) return false;
+    s[0] > s[1] ? a++ : b++;
+  }
+  return a == necesarios || b == necesarios;
+}
+
 /// Criterios con los que se desempata a equipos con los mismos puntos (valores de `competicion.desempate`).
 const criteriosDesempate = [
   'ENFRENTAMIENTO',
@@ -55,6 +87,8 @@ class Liga {
     this.puntuacion = puntuacionPorDefecto,
     this.formato = 'LIGA',
     this.desempate = criteriosDesempatePorDefecto,
+    this.marcador,
+    this.categoria,
   });
   final String id;
   final String nombre;
@@ -70,6 +104,13 @@ class Liga {
   final Puntuacion puntuacion; // puntos por victoria, empate y derrota
   final String formato; // competicion_formato: LIGA | ELIMINATORIA | MIXTO
   final List<String> desempate; // criterios de desempate, por orden
+  /// Null en las ligas sin reglas: admiten cualquier marcador.
+  final Marcador? marcador;
+
+  /// Categoría de edad: solo admite equipos de ella (null en ligas antiguas: sin restricción).
+  final CategoriaEquipo? categoria;
+  bool admiteEquipo(EquipoLite e) =>
+      categoria == null || e.categoria == categoria;
   bool get finalizada => estado == 'finalizada';
   bool get enCurso => estado == 'en_curso';
   bool get esEliminatoria => formato == 'ELIMINATORIA';
@@ -80,6 +121,14 @@ class Liga {
   bool get admiteEscuelasExternas =>
       tipo == 'MUNICIPAL' || tipo == 'ENTRE_ESCUELAS';
   factory Liga.fromRow(Map<String, dynamic> r) => Liga(
+    categoria: CategoriaEquipo.deCodigo(r['categoria_equipo'] as String?),
+    marcador: r['juegos_por_set'] == null
+        ? null
+        : (
+            juegos: _int(r['juegos_por_set'])!,
+            sets: _int(r['sets_por_partido'])!,
+            superTiebreak: r['super_tiebreak'] == true,
+          ),
     visibilidad: (r['visibilidad'] as String?) ?? 'PUBLICA',
     formato: (r['formato'] as String?) ?? 'LIGA',
     desempate: r['desempate'] == null
@@ -135,12 +184,17 @@ class LigaAbierta {
     required this.deporte,
     required this.organizadora,
     this.visibilidad = 'PUBLICA',
+    this.categoria,
   });
   final String id, nombre, deporteId, deporte, organizadora;
+  final CategoriaEquipo? categoria; // null: sin restricción
+  bool admiteEquipo(EquipoLite e) =>
+      categoria == null || e.categoria == categoria;
   final String
   visibilidad; // PUBLICA | PRIVADA (privada: la escuela fue invitada)
   bool get privada => visibilidad == 'PRIVADA';
   factory LigaAbierta.fromRow(Map<String, dynamic> r) => LigaAbierta(
+    categoria: CategoriaEquipo.deCodigo(r['categoria_equipo'] as String?),
     id: r['competicion_id'] as String,
     nombre: r['nombre'] as String,
     deporteId: r['deporte_id'] as String,
@@ -407,6 +461,42 @@ class Entreno {
   );
 }
 
+/// Orden cronológico; sin fecha al final y, a igualdad, por jornada.
+int compararPorFecha(EncuentroVista a, EncuentroVista b) {
+  final fa = a.fecha, fb = b.fecha;
+  if (fa != null && fb != null) {
+    final c = fa.compareTo(fb);
+    if (c != 0) return c;
+  } else if (fa != null || fb != null) {
+    return fa == null ? 1 : -1;
+  }
+  return a.jornada != b.jornada
+      ? a.jornada.compareTo(b.jornada)
+      : a.local.compareTo(b.local);
+}
+
+/// El próximo partido por jugar: el de fecha más cercana desde hoy y, si ninguno la tiene, el
+/// primero sin fecha. No cuentan los jugados, los suspendidos ni los de fecha ya pasada.
+EncuentroVista? siguienteEncuentro(
+  Iterable<EncuentroVista> encuentros, {
+  DateTime? ahora,
+}) {
+  final n = ahora ?? DateTime.now();
+  final hoy = DateTime(n.year, n.month, n.day);
+  return (encuentros
+          .where(
+            (e) =>
+                !e.confirmado &&
+                e.estado != 'suspendido' &&
+                (e.fecha == null
+                    ? e.estado != 'aplazado'
+                    : !e.fecha!.isBefore(hoy)),
+          )
+          .toList()
+        ..sort(compararPorFecha))
+      .firstOrNull;
+}
+
 /// Dónde está mi equipo en un cuadro de eliminatoria, a partir de los encuentros visibles:
 /// `estado` es `en_juego`, `clasificado` (ganó y espera la siguiente ronda), `campeon`, `eliminado`,
 /// `pase_directo` (descansa en la primera ronda) o `sin_cuadro` (aún no hay cuadro).
@@ -622,6 +712,60 @@ class MiEquipo {
   );
 }
 
+/// Un hijo (o yo) dentro de un equipo, para saber a quién corresponde cada cosa.
+class JugadorMio {
+  const JugadorMio({
+    required this.equipoId,
+    required this.jugadorId,
+    required this.nombre,
+  });
+  final String equipoId, jugadorId, nombre;
+  factory JugadorMio.fromRow(Map<String, dynamic> r) => JugadorMio(
+    equipoId: r['equipo_id'] as String,
+    jugadorId: r['jugador_id'] as String,
+    nombre: r['nombre'] as String,
+  );
+}
+
+/// Un jugador de uno de los equipos de un partido pendiente: si está convocado y qué ha respondido.
+class Convocatoria {
+  const Convocatoria({
+    required this.encuentroId,
+    required this.equipoId,
+    required this.equipo,
+    required this.jugadorId,
+    required this.nombre,
+    this.convocado = false,
+    this.asiste,
+    this.esMio = false,
+    this.puedeResponder = false,
+    this.gestiona = false,
+  });
+  final String encuentroId, equipoId, equipo, jugadorId, nombre;
+  final bool convocado;
+
+  /// Null mientras no haya respuesta.
+  final bool? asiste;
+
+  /// Soy yo o es mi hijo; puedo responder por él; y llevo la convocatoria de su equipo.
+  final bool esMio, puedeResponder, gestiona;
+
+  bool get pendiente => convocado && asiste == null && puedeResponder;
+
+  factory Convocatoria.fromRow(Map<String, dynamic> r) => Convocatoria(
+    encuentroId: r['encuentro_id'] as String,
+    equipoId: r['equipo_id'] as String,
+    equipo: r['equipo'] as String,
+    jugadorId: r['jugador_id'] as String,
+    nombre: r['nombre_mostrado'] as String,
+    convocado: r['convocado'] == true,
+    asiste: r['asiste'] as bool?,
+    esMio: r['es_mio'] == true,
+    puedeResponder: r['puede_responder'] == true,
+    gestiona: r['gestiona'] == true,
+  );
+}
+
 class Ficha {
   const Ficha({
     required this.jugadorId,
@@ -679,6 +823,15 @@ class Jugador {
   });
   final String jugadorId, nombre, apellidos;
   String get nombreCompleto => '$nombre $apellidos'.trim();
+
+  /// Como aparece en los partidos: nombre e inicial del apellido.
+  String get nombreEnPartido {
+    final a = apellidos.trim();
+    return a.isEmpty
+        ? nombre.trim()
+        : '${nombre.trim()} ${a.substring(0, 1).toUpperCase()}.';
+  }
+
   factory Jugador.fromRow(Map<String, dynamic> r) => Jugador(
     jugadorId: r['jugador_id'] as String,
     nombre: r['nombre'] as String,
@@ -738,7 +891,8 @@ class EquipoLite {
   });
   final String id, nombre;
   final String deporteId; // TENIS | PADEL
-  final CategoriaEquipo? categoria; // null en equipos sin categoría (admiten a cualquiera)
+  final CategoriaEquipo?
+  categoria; // null en equipos sin categoría (admiten a cualquiera)
   factory EquipoLite.fromRow(Map<String, dynamic> r) => EquipoLite(
     id: r['id'] as String,
     nombre: r['nombre'] as String,

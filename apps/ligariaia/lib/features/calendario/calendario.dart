@@ -6,6 +6,7 @@ import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
 import '../../data/models.dart';
 import '../alumno/alumno_providers.dart';
+import '../partido/convocatoria.dart';
 import '../partido/detalle_partido_page.dart';
 
 /// Entrenos de mis equipos (los que asigna el entrenador), por fecha.
@@ -32,8 +33,12 @@ class ItemAgenda {
 }
 
 /// Entrenos y partidos de mis equipos, ordenados por fecha (los partidos sin fecha, al final).
-final agendaProvider = FutureProvider<List<ItemAgenda>>((ref) async {
-  final equipos = await ref.watch(misEquiposProvider.future);
+final agendaProvider = FutureProvider.family<List<ItemAgenda>, bool>((
+  ref,
+  soloEntrenador,
+) async {
+  final todos = await ref.watch(misEquiposProvider.future);
+  final equipos = todos.where((e) => (e.rol == 'entrenador') == soloEntrenador);
   final mios = {for (final e in equipos) e.equipoId};
   final ligaIds = {
     for (final e in equipos)
@@ -53,7 +58,9 @@ final agendaProvider = FutureProvider<List<ItemAgenda>>((ref) async {
   }
   try {
     items.addAll(
-      (await ref.watch(misEntrenosProvider.future)).map(ItemAgenda.entreno),
+      (await ref.watch(
+        misEntrenosProvider.future,
+      )).where((e) => mios.contains(e.equipoId)).map(ItemAgenda.entreno),
     );
   } catch (e) {
     // los partidos se muestran aunque no se puedan leer los entrenos
@@ -68,23 +75,29 @@ final agendaProvider = FutureProvider<List<ItemAgenda>>((ref) async {
   return items;
 });
 
-final _misEquiposIdsProvider = Provider<Set<String>>(
-  (ref) => {
-    for (final e in ref.watch(misEquiposProvider).value ?? const <MiEquipo>[])
-      e.equipoId,
-  },
-);
-
 /// Pestaña «Calendario»: próximos entrenos y partidos agrupados por día, y los anteriores al final.
 class CalendarioTab extends ConsumerWidget {
-  const CalendarioTab({super.key});
+  const CalendarioTab({super.key, this.soloEntrenador = false});
+
+  /// En el área del entrenador solo salen los equipos que entrena.
+  final bool soloEntrenador;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final mios = ref.watch(_misEquiposIdsProvider);
+    final mios = {
+      for (final e
+          in equiposDeArea(ref, soloEntrenador).value ?? const <MiEquipo>[])
+        e.equipoId,
+    };
+    final nombres = soloEntrenador
+        ? const <String, List<String>>{}
+        : ref.watch(nombresPorEquipoProvider).value ??
+              const <String, List<String>>{};
+    final porConfirmar =
+        ref.watch(partidosPorConfirmarProvider).value ?? const <String>{};
     return AsyncView<List<ItemAgenda>>(
-      value: ref.watch(agendaProvider),
+      value: ref.watch(agendaProvider(soloEntrenador)),
       onRetry: () => ref.invalidate(agendaProvider),
       builder: (items) {
         final ahora = DateTime.now();
@@ -108,7 +121,18 @@ class CalendarioTab extends ConsumerWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
         );
-        Widget tarjeta(ItemAgenda i) => TarjetaAgenda(item: i, mios: mios);
+        Widget tarjeta(ItemAgenda i) {
+          final e = i.encuentro;
+          final equipos = e == null
+              ? [i.entreno!.equipoId]
+              : [e.localId, e.visitanteId];
+          return TarjetaAgenda(
+            item: i,
+            mios: mios,
+            porConfirmar: e != null && porConfirmar.contains(e.id),
+            de: {for (final id in equipos) ...?nombres[id]}.join(', '),
+          );
+        }
 
         final children = <Widget>[];
         DateTime? dia;
@@ -132,8 +156,10 @@ class CalendarioTab extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(misEntrenosProvider);
             ref.invalidate(misEquiposProvider);
+            ref.invalidate(nombresPorEquipoProvider);
+            ref.invalidate(partidosPorConfirmarProvider);
             ref.invalidate(agendaProvider);
-            await ref.read(agendaProvider.future);
+            await ref.read(agendaProvider(soloEntrenador).future);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -179,14 +205,26 @@ class _CabeceraDia extends StatelessWidget {
 /// Tarjeta del calendario: hora a la izquierda y, a la derecha, qué es, dónde y contra quién.
 /// Un partido abre su detalle; un entreno ya muestra todo en la tarjeta.
 class TarjetaAgenda extends StatelessWidget {
-  const TarjetaAgenda({super.key, required this.item, this.mios = const {}});
+  const TarjetaAgenda({
+    super.key,
+    required this.item,
+    this.mios = const {},
+    this.de = '',
+    this.porConfirmar = false,
+  });
   final ItemAgenda item;
+
+  /// Hay una convocatoria de este partido esperando respuesta.
+  final bool porConfirmar;
+
+  /// A qué hijos corresponde (vacío si no hace falta distinguir).
+  final String de;
   final Set<String> mios;
 
   @override
   Widget build(BuildContext context) {
     final e = item.encuentro;
-    if (e == null) return TarjetaEntreno(entreno: item.entreno!);
+    if (e == null) return TarjetaEntreno(entreno: item.entreno!, de: de);
     final l = context.l10n;
     final tema = Theme.of(context);
     final cs = tema.colorScheme;
@@ -214,12 +252,20 @@ class TarjetaAgenda extends StatelessWidget {
           spacing: 6,
           runSpacing: 4,
           children: [
+            if (de.isNotEmpty)
+              Insignia(de, color: cs.tertiary, icono: Icons.child_care),
             Insignia(
               l.partidoEtiqueta,
               color: cs.primary,
               icono: Icons.sports_tennis,
             ),
             Insignia(e.etiquetaJornada, color: cs.secondary),
+            if (porConfirmar)
+              Insignia(
+                l.confirmarAsistencia,
+                color: cs.error,
+                icono: Icons.how_to_reg_outlined,
+              ),
             if (e.estado == 'aplazado' || e.estado == 'suspendido')
               Insignia(
                 etiquetaEstadoEncuentro(e.estado),
@@ -252,8 +298,14 @@ class TarjetaAgenda extends StatelessWidget {
 
 /// Entreno que asigna el entrenador: equipo, hora, duración, lugar y notas.
 class TarjetaEntreno extends StatelessWidget {
-  const TarjetaEntreno({super.key, required this.entreno, this.trailing});
+  const TarjetaEntreno({
+    super.key,
+    required this.entreno,
+    this.trailing,
+    this.de = '',
+  });
   final Entreno entreno;
+  final String de;
   final Widget? trailing;
 
   @override
@@ -269,10 +321,18 @@ class TarjetaEntreno extends StatelessWidget {
       duracion: en.duracionMin,
       trailing: trailing,
       children: [
-        Insignia(
-          l.entrenoEtiqueta,
-          color: cs.tertiary,
-          icono: Icons.fitness_center,
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            if (de.isNotEmpty)
+              Insignia(de, color: cs.primary, icono: Icons.child_care),
+            Insignia(
+              l.entrenoEtiqueta,
+              color: cs.tertiary,
+              icono: Icons.fitness_center,
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(

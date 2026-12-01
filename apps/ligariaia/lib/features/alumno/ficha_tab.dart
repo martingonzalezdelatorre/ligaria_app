@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../core/auth.dart';
+import '../../data/tutores_repository.dart';
 import 'alumno_providers.dart';
 import 'anadir_hijo.dart';
 
@@ -105,6 +106,47 @@ class FichaDetallePage extends ConsumerWidget {
     );
   }
 
+  Future<void> _borrar(BuildContext context, WidgetRef ref, Ficha f) async {
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(context.l10n.eliminarFicha),
+        content: Text(context.l10n.eliminarFichaAviso(f.nombreCompleto)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d, false),
+            child: Text(context.l10n.cancelar),
+          ),
+          FilledButton(
+            key: const Key('confirmar-borrar-hijo'),
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(context.l10n.eliminarFicha),
+          ),
+        ],
+      ),
+    );
+    if (si != true || !context.mounted) return;
+    final l = context.l10n;
+    final mensajero = ScaffoldMessenger.of(context);
+    final navegador = Navigator.of(context);
+    try {
+      await ref.read(tutoresRepositoryProvider).borrarHijo(f.jugadorId);
+      navegador.pop();
+      ref.invalidate(misFichasProvider);
+      mensajero.showSnackBar(SnackBar(content: Text(l.fichaEliminada)));
+    } catch (e) {
+      mensajero.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.toString().contains('ficha en uso')
+                ? l.errFichaEnUso
+                : l.errEliminarFicha,
+          ),
+        ),
+      );
+    }
+  }
+
   Widget _contenido(BuildContext context, WidgetRef ref, Ficha f) {
     final tema = Theme.of(context);
     final nac = f.fechaNacimiento;
@@ -145,6 +187,24 @@ class FichaDetallePage extends ConsumerWidget {
         dato(Icons.wc_outlined, context.l10n.genero, etiquetaGenero(f.genero)),
         if (suyos.isNotEmpty)
           dato(Icons.groups_outlined, context.l10n.equipos, suyos.join(' · ')),
+        if (f.relacion == 'tutor' && (nac == null || edadDe(nac) < 18)) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('editar-hijo'),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(context.l10n.editarFicha),
+            onPressed: () => mostrarEditarHijo(context, ref, f),
+          ),
+          TextButton.icon(
+            key: const Key('borrar-hijo'),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(context.l10n.eliminarFicha),
+            style: TextButton.styleFrom(
+              foregroundColor: tema.colorScheme.error,
+            ),
+            onPressed: () => _borrar(context, ref, f),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(

@@ -41,7 +41,7 @@ final jugadoresDeEquipoProvider = FutureProvider.family<List<Jugador>, String>(
   (ref, equipoId) => ref.watch(ligaRepositoryProvider).jugadores(equipoId),
 );
 
-/// Encuentros de mis equipos en todas sus ligas, por jornada.
+/// Encuentros de mis equipos en todas sus ligas, por fecha.
 final proximaJornadaProvider = FutureProvider<List<EncuentroVista>>((
   ref,
 ) async {
@@ -60,13 +60,20 @@ final proximaJornadaProvider = FutureProvider<List<EncuentroVista>>((
       )).where((e) => mios.contains(e.localId) || mios.contains(e.visitanteId)),
     );
   }
-  lista.sort(
-    (a, b) => a.jornada != b.jornada
-        ? a.jornada.compareTo(b.jornada)
-        : a.local.compareTo(b.local),
-  );
+  lista.sort(compararPorFecha);
   return lista;
 });
+
+/// Reglas de marcador de una liga; null si no tiene (o no se pueden leer: decide el servidor).
+final reglasMarcadorProvider = FutureProvider.autoDispose
+    .family<Marcador?, String>((ref, ligaId) async {
+      try {
+        final ligas = await ref.watch(ligaRepositoryProvider).misLigas();
+        return ligas.where((l) => l.id == ligaId).firstOrNull?.marcador;
+      } catch (_) {
+        return null;
+      }
+    });
 
 /// Datos para el formulario: estructura de partidos (+ resultado previo) y plantillas legibles.
 class DatosFormulario {

@@ -42,7 +42,7 @@ Widget app(MockRepo repo, Widget home) => ProviderScope(
 void main() {
   setUpAll(() => registerFallbackValue(<String, dynamic>{}));
 
-  group('Próxima jornada', () {
+  group('Partidos', () {
     testWidgets('filtra los encuentros de mis equipos y muestra el estado', (
       tester,
     ) async {
@@ -98,7 +98,7 @@ void main() {
       expect(find.text('Ana López'), findsOneWidget);
       expect(find.text('Liga infantil'), findsOneWidget);
 
-      await tester.tap(find.text('Próxima jornada'));
+      await tester.tap(find.text('Partidos'));
       await tester.pumpAndSettle();
       expect(find.text('Siguiente encuentro'), findsOneWidget);
       expect(
@@ -172,10 +172,23 @@ void main() {
       await tester.pump();
     }
 
+    Future<void> elegir(
+      WidgetTester tester,
+      String clave,
+      String nombre,
+    ) async {
+      await tester.tap(find.byKey(Key(clave)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(nombre).last);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets(
-      'construye el JSON correcto: jugadores preseleccionados, sets y partido sin jugar omitido',
+      'construye el JSON correcto: jugadores elegidos, sets y partido sin jugar omitido',
       (tester) async {
         await abrir(tester);
+        await elegir(tester, 'jug-0-local-0', 'Uno');
+        await elegir(tester, 'jug-1-local-0', 'Dos');
         await set(tester, 0, 0, '6', '4');
         await tester.tap(find.byKey(const Key('mas-set-0')));
         await tester.pump();
@@ -216,11 +229,32 @@ void main() {
       },
     );
 
-    testWidgets('el dobles preselecciona dos jugadores distintos', (
+    testWidgets('no preselecciona: sin elegir quién jugó no se guarda', (
       tester,
     ) async {
       await abrir(tester);
       await set(tester, 2, 0, '7', '5');
+      await tester.tap(find.text('Guardar resultado'));
+      await tester.pump();
+      expect(find.text('Partido 3: elige quién jugó.'), findsOneWidget);
+      verifyNever(() => repo.registrarResultado(any(), any()));
+    });
+
+    testWidgets('el dobles exige dos jugadores distintos', (tester) async {
+      await abrir(tester);
+      await set(tester, 2, 0, '7', '5');
+      await elegir(tester, 'jug-2-local-0', 'Tres');
+      await elegir(tester, 'jug-2-local-1', 'Tres');
+      await tester.tap(find.text('Guardar resultado'));
+      await tester.pump();
+      verifyNever(() => repo.registrarResultado(any(), any()));
+
+      // se va el aviso, que tapa el botón de guardar
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await elegir(tester, 'jug-2-local-1', 'Uno');
       await tester.tap(find.text('Guardar resultado'));
       await tester.pumpAndSettle();
       final r =
@@ -297,6 +331,7 @@ void main() {
           ),
         );
         await abrir(tester);
+        await elegir(tester, 'jug-0-local-0', 'Uno');
         await set(tester, 0, 0, '6', '4');
         await tester.tap(find.text('Guardar resultado'));
         await tester.pumpAndSettle();

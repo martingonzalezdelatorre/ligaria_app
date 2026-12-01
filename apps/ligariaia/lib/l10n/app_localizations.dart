@@ -1020,7 +1020,7 @@ abstract class AppL10n {
   /// No description provided for @tut5D.
   ///
   /// In es, this message translates to:
-  /// **'En «Próxima jornada» abre el encuentro, marca quién ganó cada partido y guarda. Si hay un error, la organización puede corregirlo.'**
+  /// **'En «Partidos» abre el encuentro, elige quién jugó cada partido, anota los juegos de cada set y guarda. Si hay un error, la organización puede corregirlo.'**
   String get tut5D;
 
   /// No description provided for @tut6T.
@@ -2808,7 +2808,7 @@ abstract class AppL10n {
   /// No description provided for @tabProximaJornada.
   ///
   /// In es, this message translates to:
-  /// **'Próxima jornada'**
+  /// **'Partidos'**
   String get tabProximaJornada;
 
   /// No description provided for @sinEntrenar.
@@ -4754,6 +4754,336 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Sin categoría'**
   String get sinCategoria;
+
+  /// No description provided for @editarEntreno.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar entreno'**
+  String get editarEntreno;
+
+  /// No description provided for @entrenoActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Entreno actualizado.'**
+  String get entrenoActualizado;
+
+  /// No description provided for @faltanJugadores.
+  ///
+  /// In es, this message translates to:
+  /// **'Partido {orden}: elige quién jugó.'**
+  String faltanJugadores(int orden);
+
+  /// No description provided for @individualesPorEncuentro.
+  ///
+  /// In es, this message translates to:
+  /// **'Individuales por encuentro'**
+  String get individualesPorEncuentro;
+
+  /// No description provided for @doblesPorEncuentro.
+  ///
+  /// In es, this message translates to:
+  /// **'Dobles por encuentro'**
+  String get doblesPorEncuentro;
+
+  /// No description provided for @errSinPartidos.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica al menos un partido por encuentro.'**
+  String get errSinPartidos;
+
+  /// No description provided for @errPartidosImpar.
+  ///
+  /// In es, this message translates to:
+  /// **'En un cuadro el total de partidos debe ser impar, para que no haya empate.'**
+  String get errPartidosImpar;
+
+  /// No description provided for @marcadorTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcador'**
+  String get marcadorTitulo;
+
+  /// No description provided for @juegosPorSet.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos por set'**
+  String get juegosPorSet;
+
+  /// No description provided for @setsPorPartido.
+  ///
+  /// In es, this message translates to:
+  /// **'Sets por partido (al mejor de)'**
+  String get setsPorPartido;
+
+  /// No description provided for @superTiebreak.
+  ///
+  /// In es, this message translates to:
+  /// **'Super tie-break decisivo'**
+  String get superTiebreak;
+
+  /// No description provided for @superTiebreakAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'El último set se juega a 10 puntos.'**
+  String get superTiebreakAyuda;
+
+  /// No description provided for @marcadorResumen.
+  ///
+  /// In es, this message translates to:
+  /// **'Sets a {juegos} juegos · al mejor de {sets}'**
+  String marcadorResumen(int juegos, int sets);
+
+  /// No description provided for @marcadorLibre.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin reglas: se admite cualquier marcador.'**
+  String get marcadorLibre;
+
+  /// No description provided for @marcadorGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Reglas de marcador guardadas.'**
+  String get marcadorGuardado;
+
+  /// No description provided for @errGuardarMarcador.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido guardar las reglas de marcador.'**
+  String get errGuardarMarcador;
+
+  /// No description provided for @errMarcadorConResultados.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay resultados: las reglas de marcador no se pueden cambiar.'**
+  String get errMarcadorConResultados;
+
+  /// No description provided for @setImposible.
+  ///
+  /// In es, this message translates to:
+  /// **'Partido {orden}: el marcador del set {set} no es posible.'**
+  String setImposible(int orden, int set);
+
+  /// No description provided for @partidoSinDecidir.
+  ///
+  /// In es, this message translates to:
+  /// **'Partido {orden}: sobran o faltan sets para decidir el ganador.'**
+  String partidoSinDecidir(int orden);
+
+  /// No description provided for @notifEntrenos.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenos (nuevos, cambios y cancelaciones)'**
+  String get notifEntrenos;
+
+  /// No description provided for @editarFicha.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar datos'**
+  String get editarFicha;
+
+  /// No description provided for @fichaActualizada.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos actualizados.'**
+  String get fichaActualizada;
+
+  /// No description provided for @eliminarFicha.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar ficha'**
+  String get eliminarFicha;
+
+  /// No description provided for @eliminarFichaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará la ficha de {nombre}. No se puede deshacer.'**
+  String eliminarFichaAviso(String nombre);
+
+  /// No description provided for @fichaEliminada.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha eliminada.'**
+  String get fichaEliminada;
+
+  /// No description provided for @errFichaEnUso.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta ficha ya está en uso: pide a tu escuela que la elimine.'**
+  String get errFichaEnUso;
+
+  /// No description provided for @errEliminarFicha.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido eliminar la ficha.'**
+  String get errEliminarFicha;
+
+  /// No description provided for @errFechaEscuela.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está en un equipo: la fecha de nacimiento la cambia la escuela.'**
+  String get errFechaEscuela;
+
+  /// No description provided for @errMigr24.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta actualizar el servidor (migración 0024).'**
+  String get errMigr24;
+
+  /// No description provided for @notifConvocatorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocatorias y respuestas'**
+  String get notifConvocatorias;
+
+  /// No description provided for @convocatoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocatoria'**
+  String get convocatoria;
+
+  /// No description provided for @convocado.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocado/a'**
+  String get convocado;
+
+  /// No description provided for @convocadoPorConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocado/a: falta confirmar'**
+  String get convocadoPorConfirmar;
+
+  /// No description provided for @asistira.
+  ///
+  /// In es, this message translates to:
+  /// **'Asistirá'**
+  String get asistira;
+
+  /// No description provided for @noAsistira.
+  ///
+  /// In es, this message translates to:
+  /// **'No asistirá'**
+  String get noAsistira;
+
+  /// No description provided for @sinResponder.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin responder'**
+  String get sinResponder;
+
+  /// No description provided for @apuntarPartido.
+  ///
+  /// In es, this message translates to:
+  /// **'Apuntar al partido'**
+  String get apuntarPartido;
+
+  /// No description provided for @aprobarConvocatoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobar convocatoria'**
+  String get aprobarConvocatoria;
+
+  /// No description provided for @noPuedeIr.
+  ///
+  /// In es, this message translates to:
+  /// **'No puede ir'**
+  String get noPuedeIr;
+
+  /// No description provided for @respondeTutor.
+  ///
+  /// In es, this message translates to:
+  /// **'Responde tu madre, padre o tutor.'**
+  String get respondeTutor;
+
+  /// No description provided for @respuestaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta guardada.'**
+  String get respuestaGuardada;
+
+  /// No description provided for @marcaConvocados.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca a los convocados'**
+  String get marcaConvocados;
+
+  /// No description provided for @guardarConvocatoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar convocatoria'**
+  String get guardarConvocatoria;
+
+  /// No description provided for @convocatoriaGuardada.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocatoria guardada.'**
+  String get convocatoriaGuardada;
+
+  /// No description provided for @confirmarAsistencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar asistencia'**
+  String get confirmarAsistencia;
+
+  /// No description provided for @errConvocatoria.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar.'**
+  String get errConvocatoria;
+
+  /// No description provided for @errConvocatoriaCerrada.
+  ///
+  /// In es, this message translates to:
+  /// **'Este partido ya no admite cambios en la convocatoria.'**
+  String get errConvocatoriaCerrada;
+
+  /// No description provided for @sinEquiposCategoriaLiga.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay equipos de la categoría {categoria} sin inscribir. Revisa «Equipos».'**
+  String sinEquiposCategoriaLiga(String categoria);
+
+  /// No description provided for @errCategoriaEquipoLiga.
+  ///
+  /// In es, this message translates to:
+  /// **'La categoría del equipo no coincide con la de la liga.'**
+  String get errCategoriaEquipoLiga;
+
+  /// No description provided for @sinCategoriaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin ella no puede entrar en ligas con categoría.'**
+  String get sinCategoriaAviso;
+
+  /// No description provided for @asignar.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get asignar;
+
+  /// No description provided for @asignarCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar categoría'**
+  String get asignarCategoria;
+
+  /// No description provided for @asignarCategoriaAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Elígela con cuidado: después no se puede cambiar.'**
+  String get asignarCategoriaAyuda;
+
+  /// No description provided for @categoriaAsignada.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría asignada.'**
+  String get categoriaAsignada;
+
+  /// No description provided for @jugadoresFueraCategoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Por edad no encajan en esta categoría: {nombres}'**
+  String jugadoresFueraCategoria(String nombres);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

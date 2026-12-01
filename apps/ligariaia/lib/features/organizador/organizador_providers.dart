@@ -77,6 +77,9 @@ void refrescarResultado(WidgetRef ref, EncuentroVista e) {
 String mensajeError(Object e, {String? defecto}) {
   final l = l10nActual;
   final t = e.toString().toLowerCase();
+  if (t.contains('categoría del equipo no coincide')) {
+    return l.errCategoriaEquipoLiga;
+  }
   if (t.contains('escuela_existe') || t.contains('email_existe')) {
     return l.errCuentaExiste;
   }

@@ -513,7 +513,7 @@ class AppL10nCa extends AppL10n {
 
   @override
   String get tut5D =>
-      'A «Propera jornada» obre l\'encontre, marca qui ha guanyat cada partit i desa. Si hi ha un error, l\'organització el pot corregir.';
+      'A «Partits» obre l\'encontre, tria qui ha jugat cada partit, anota els jocs de cada set i desa. Si hi ha un error, l\'organització el pot corregir.';
 
   @override
   String get tut6T => 'La teva escola';
@@ -1506,7 +1506,7 @@ class AppL10nCa extends AppL10n {
   String get tabMisEquipos => 'Els meus equips';
 
   @override
-  String get tabProximaJornada => 'Propera jornada';
+  String get tabProximaJornada => 'Partits';
 
   @override
   String get sinEntrenar => 'Encara no entrenes cap equip.';
@@ -2632,4 +2632,192 @@ class AppL10nCa extends AppL10n {
 
   @override
   String get sinCategoria => 'Sense categoria';
+
+  @override
+  String get editarEntreno => 'Edita l\'entrenament';
+
+  @override
+  String get entrenoActualizado => 'Entrenament actualitzat.';
+
+  @override
+  String faltanJugadores(int orden) {
+    return 'Partit $orden: tria qui ha jugat.';
+  }
+
+  @override
+  String get individualesPorEncuentro => 'Individuals per encontre';
+
+  @override
+  String get doblesPorEncuentro => 'Dobles per encontre';
+
+  @override
+  String get errSinPartidos => 'Indica almenys un partit per encontre.';
+
+  @override
+  String get errPartidosImpar =>
+      'En un quadre el total de partits ha de ser senar, perquè no hi hagi empat.';
+
+  @override
+  String get marcadorTitulo => 'Marcador';
+
+  @override
+  String get juegosPorSet => 'Jocs per set';
+
+  @override
+  String get setsPorPartido => 'Sets per partit (al millor de)';
+
+  @override
+  String get superTiebreak => 'Super tie-break decisiu';
+
+  @override
+  String get superTiebreakAyuda => 'L\'últim set es juga a 10 punts.';
+
+  @override
+  String marcadorResumen(int juegos, int sets) {
+    return 'Sets a $juegos jocs · al millor de $sets';
+  }
+
+  @override
+  String get marcadorLibre => 'Sense regles: s\'admet qualsevol marcador.';
+
+  @override
+  String get marcadorGuardado => 'Regles de marcador desades.';
+
+  @override
+  String get errGuardarMarcador =>
+      'No s\'han pogut desar les regles de marcador.';
+
+  @override
+  String get errMarcadorConResultados =>
+      'Ja hi ha resultats: les regles no es poden canviar.';
+
+  @override
+  String setImposible(int orden, int set) {
+    return 'Partit $orden: el marcador del set $set no és possible.';
+  }
+
+  @override
+  String partidoSinDecidir(int orden) {
+    return 'Partit $orden: sobren o falten sets per decidir el guanyador.';
+  }
+
+  @override
+  String get notifEntrenos => 'Entrenaments (nous, canvis i cancel·lacions)';
+
+  @override
+  String get editarFicha => 'Editar dades';
+
+  @override
+  String get fichaActualizada => 'Dades actualitzades.';
+
+  @override
+  String get eliminarFicha => 'Eliminar fitxa';
+
+  @override
+  String eliminarFichaAviso(String nombre) {
+    return 'S\'eliminarà la fitxa de $nombre. No es pot desfer.';
+  }
+
+  @override
+  String get fichaEliminada => 'Fitxa eliminada.';
+
+  @override
+  String get errFichaEnUso =>
+      'Aquesta fitxa ja està en ús: demana a l\'escola que l\'elimini.';
+
+  @override
+  String get errEliminarFicha => 'No s\'ha pogut eliminar la fitxa.';
+
+  @override
+  String get errFechaEscuela =>
+      'Ja és en un equip: la data de naixement la canvia l\'escola.';
+
+  @override
+  String get errMigr24 => 'Cal actualitzar el servidor (migració 0024).';
+
+  @override
+  String get notifConvocatorias => 'Convocatòries i respostes';
+
+  @override
+  String get convocatoria => 'Convocatòria';
+
+  @override
+  String get convocado => 'Convocat/da';
+
+  @override
+  String get convocadoPorConfirmar => 'Convocat/da: falta confirmar';
+
+  @override
+  String get asistira => 'Hi assistirà';
+
+  @override
+  String get noAsistira => 'No hi assistirà';
+
+  @override
+  String get sinResponder => 'Sense respondre';
+
+  @override
+  String get apuntarPartido => 'Apuntar al partit';
+
+  @override
+  String get aprobarConvocatoria => 'Aprovar la convocatòria';
+
+  @override
+  String get noPuedeIr => 'No hi pot anar';
+
+  @override
+  String get respondeTutor => 'Respon la mare, el pare o el tutor.';
+
+  @override
+  String get respuestaGuardada => 'Resposta desada.';
+
+  @override
+  String get marcaConvocados => 'Marca els convocats';
+
+  @override
+  String get guardarConvocatoria => 'Desar la convocatòria';
+
+  @override
+  String get convocatoriaGuardada => 'Convocatòria desada.';
+
+  @override
+  String get confirmarAsistencia => 'Confirmar assistència';
+
+  @override
+  String get errConvocatoria => 'No s\'ha pogut desar.';
+
+  @override
+  String get errConvocatoriaCerrada =>
+      'Aquest partit ja no admet canvis a la convocatòria.';
+
+  @override
+  String sinEquiposCategoriaLiga(String categoria) {
+    return 'No hi ha equips de la categoria $categoria per inscriure. Revisa «Equips».';
+  }
+
+  @override
+  String get errCategoriaEquipoLiga =>
+      'La categoria de l’equip no coincideix amb la de la lliga.';
+
+  @override
+  String get sinCategoriaAviso =>
+      'Sense ella no pot entrar en lligues amb categoria.';
+
+  @override
+  String get asignar => 'Assigna';
+
+  @override
+  String get asignarCategoria => 'Assigna categoria';
+
+  @override
+  String get asignarCategoriaAyuda =>
+      'Tria-la amb cura: després no es pot canviar.';
+
+  @override
+  String get categoriaAsignada => 'Categoria assignada.';
+
+  @override
+  String jugadoresFueraCategoria(String nombres) {
+    return 'Per edat no encaixen en aquesta categoria: $nombres';
+  }
 }

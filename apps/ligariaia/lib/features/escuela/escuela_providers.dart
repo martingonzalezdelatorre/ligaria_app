@@ -44,6 +44,7 @@ final jugadoresEquipoEscuelaProvider =
 final ligasAbiertasProvider = FutureProvider<List<LigaAbierta>>(
   (ref) => ref.watch(ligaRepositoryProvider).ligasAbiertas(),
 );
+
 /// Inscripciones de los equipos de la escuela en cualquier liga (pendientes, aceptadas y rechazadas).
 final inscripcionesEscuelaProvider =
     FutureProvider.family<List<InscripcionVista>, String>(
@@ -74,7 +75,7 @@ final ligasParticipoProvider =
             ),
       ];
     });
-final misInvitacionesProvider =FutureProvider.autoDispose<List<MiInvitacion>>(
+final misInvitacionesProvider = FutureProvider.autoDispose<List<MiInvitacion>>(
   (ref) => ref.watch(ligaRepositoryProvider).misInvitaciones(),
 );
 final deportesProvider = FutureProvider<List<Deporte>>(
@@ -92,6 +93,9 @@ int edadDe(DateTime nac, [DateTime? hoy]) {
 String mensajeErrorEscuela(Object e) {
   final l = l10nActual;
   final t = e.toString().toLowerCase();
+  if (t.contains('categoría del equipo no coincide')) {
+    return l.errCategoriaEquipoLiga;
+  }
   if (t.contains('escuela_existe') || t.contains('email_existe')) {
     return l.errCuentaExiste;
   }

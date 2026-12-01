@@ -222,6 +222,99 @@ class _NuevoEquipoDialogState extends ConsumerState<_NuevoEquipoDialog> {
   }
 }
 
+/// Categoría para un equipo creado sin ella. Avisa, sin impedirlo, de los jugadores que no encajan.
+class _CategoriaEquipoDialog extends ConsumerStatefulWidget {
+  const _CategoriaEquipoDialog({required this.escuelaId, required this.equipo});
+  final String escuelaId;
+  final EquipoLite equipo;
+  @override
+  ConsumerState<_CategoriaEquipoDialog> createState() =>
+      _CategoriaEquipoDialogState();
+}
+
+class _CategoriaEquipoDialogState
+    extends ConsumerState<_CategoriaEquipoDialog> {
+  final _form = GlobalKey<FormState>();
+  CategoriaEquipo? _categoria;
+  bool _enviando = false;
+
+  Future<void> _guardar() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _enviando = true);
+    try {
+      await ref
+          .read(ligaRepositoryProvider)
+          .asignarCategoriaEquipo(widget.equipo.id, _categoria!);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _enviando = false);
+        avisar(context, mensajeErrorEscuela(e));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enEquipo = {
+      for (final j
+          in ref
+                  .watch(jugadoresEquipoEscuelaProvider(widget.equipo.id))
+                  .value ??
+              const <Jugador>[])
+        j.jugadorId,
+    };
+    final personas = ref.watch(jugadoresOrgProvider(widget.escuelaId)).value;
+    final cat = _categoria;
+    final fuera = [
+      if (cat != null)
+        for (final p in personas ?? const [])
+          if (enEquipo.contains(p.id) && !cat.admite(p.fechaNacimiento))
+            p.nombreCompleto,
+    ];
+    return HojaFormulario(
+      formKey: _form,
+      icono: Icons.cake_outlined,
+      titulo: context.l10n.asignarCategoria,
+      subtitulo: context.l10n.asignarCategoriaAyuda,
+      etiquetaAccion: context.l10n.asignar,
+      iconoAccion: Icons.check_rounded,
+      enviando: _enviando,
+      onAccion: _guardar,
+      children: [
+        DropdownButtonFormField<CategoriaEquipo>(
+          key: const Key('asignar-categoria-valor'),
+          initialValue: _categoria,
+          isExpanded: true,
+          decoration: decoracionCampo(
+            context.l10n.categoriaEdad,
+            Icons.cake_outlined,
+          ),
+          items: [
+            for (final c in CategoriaEquipo.values)
+              DropdownMenuItem(
+                value: c,
+                child: Text(
+                  '${c.nombre} · ${c.rotuloAnios()}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          validator: (v) => v == null ? context.l10n.eligeCategoria : null,
+          onChanged: (v) => setState(() => _categoria = v),
+        ),
+        if (fuera.isNotEmpty) ...[
+          espacioCampo,
+          Text(
+            context.l10n.jugadoresFueraCategoria(fuera.join(', ')),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Detalle de un equipo: plantilla, añadir jugadores y asignar entrenador.
 class EquipoPage extends ConsumerWidget {
   const EquipoPage({super.key, required this.escuelaId, required this.equipo});
@@ -231,17 +324,39 @@ class EquipoPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final jugadores = ref.watch(jugadoresEquipoEscuelaProvider(equipo.id));
+    // La lista de la escuela manda: refleja la categoría recién asignada.
+    final categoria =
+        ref
+            .watch(equiposEscuelaProvider(escuelaId))
+            .value
+            ?.where((e) => e.id == equipo.id)
+            .firstOrNull
+            ?.categoria ??
+        equipo.categoria;
     return Scaffold(
       appBar: AppBar(title: Text(equipo.nombre)),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          if (categoria == null)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.cake_outlined),
+                title: Text(context.l10n.sinCategoria),
+                subtitle: Text(context.l10n.sinCategoriaAviso),
+                trailing: FilledButton.tonal(
+                  key: const Key('asignar-categoria'),
+                  onPressed: () => _asignarCategoria(context, ref),
+                  child: Text(context.l10n.asignar),
+                ),
+              ),
+            ),
           Row(
             children: [
               Expanded(
                 child: FilledButton.icon(
                   key: const Key('anadir-jugador'),
-                  onPressed: () => _anadirJugador(context, ref),
+                  onPressed: () => _anadirJugador(context, ref, categoria),
                   icon: const Icon(Icons.person_add_alt),
                   label: Text(context.l10n.anadirJugador),
                 ),
@@ -307,7 +422,22 @@ class EquipoPage extends ConsumerWidget {
     vacio: vacio,
   );
 
-  Future<void> _anadirJugador(BuildContext context, WidgetRef ref) async {
+  Future<void> _asignarCategoria(BuildContext context, WidgetRef ref) async {
+    final ok = await mostrarFormulario<bool>(
+      context,
+      (_) => _CategoriaEquipoDialog(escuelaId: escuelaId, equipo: equipo),
+    );
+    if (ok == true) {
+      ref.invalidate(equiposEscuelaProvider(escuelaId));
+      if (context.mounted) avisar(context, context.l10n.categoriaAsignada);
+    }
+  }
+
+  Future<void> _anadirJugador(
+    BuildContext context,
+    WidgetRef ref,
+    CategoriaEquipo? cat,
+  ) async {
     final repo = ref.read(ligaRepositoryProvider);
     try {
       final personas = await ref.read(jugadoresOrgProvider(escuelaId).future);
@@ -315,7 +445,6 @@ class EquipoPage extends ConsumerWidget {
         jugadoresEquipoEscuelaProvider(equipo.id).future,
       )).map((j) => j.jugadorId).toSet();
       // Solo los jugadores cuya edad (por año de nacimiento) encaja en la categoría del equipo.
-      final cat = equipo.categoria;
       final libres = personas
           .where(
             (p) =>
@@ -362,16 +491,11 @@ class EquipoPage extends ConsumerWidget {
           .where((u) => u.rol == rolADb(Rol.entrenador))
           .toList();
       if (!context.mounted) return;
-      final id = await _elegir(
-        context,
-        context.l10n.asignarEntrenador,
-        Icons.sports,
-        [
-          for (final u in entrenadores)
-            (u.usuarioId, u.nombre?.isNotEmpty == true ? u.nombre! : u.email),
-        ],
-        context.l10n.sinEntrenadores,
-      );
+      final id =
+          await _elegir(context, context.l10n.asignarEntrenador, Icons.sports, [
+            for (final u in entrenadores)
+              (u.usuarioId, u.nombre?.isNotEmpty == true ? u.nombre! : u.email),
+          ], context.l10n.sinEntrenadores);
       if (id == null) return;
       await repo.asignarEntrenador(equipo.id, id);
       if (context.mounted) avisar(context, context.l10n.entrenadorAsignado);
