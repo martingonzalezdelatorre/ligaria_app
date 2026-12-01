@@ -26,11 +26,11 @@ class AppConfig {
   /// Páginas legales publicadas en la web de Friends.
   static const urlPrivacidad = String.fromEnvironment(
     'URL_PRIVACIDAD',
-    defaultValue: 'https://ligariafriends.app/privacidad.html',
+    defaultValue: 'https://friends.ligaria.es/privacidad.html',
   );
   static const urlTerminos = String.fromEnvironment(
     'URL_TERMINOS',
-    defaultValue: 'https://ligariafriends.app/terminos.html',
+    defaultValue: 'https://friends.ligaria.es/terminos.html',
   );
   static bool get configurada =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

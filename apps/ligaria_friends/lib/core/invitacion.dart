@@ -76,7 +76,7 @@ class Invitacion {
   static String get base {
     const fija = String.fromEnvironment('APP_URL');
     if (fija.isNotEmpty) return fija.endsWith('/') ? fija : '$fija/';
-    return kIsWeb ? '${Uri.base.origin}/' : 'https://ligaria.es/';
+    return kIsWeb ? '${Uri.base.origin}/' : 'https://app-friends.ligaria.es/';
   }
 
   /// [por]: id de quien invita, para que lo conserve como amigo.

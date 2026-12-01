@@ -19,7 +19,7 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://ligaria.app/sitemap.xml
+Sitemap: https://escuelas.ligaria.es/sitemap.xml
 
 # Enlaces de invitación personales: no indexar
 User-agent: *

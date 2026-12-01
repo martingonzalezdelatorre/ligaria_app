@@ -19,4 +19,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://ligariafriends.app/sitemap.xml
+Sitemap: https://friends.ligaria.es/sitemap.xml

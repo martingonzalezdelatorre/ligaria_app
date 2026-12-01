@@ -88,3 +88,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 .inc{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 32px}
 @media(max-width:820px){.reg form .two{grid-template-columns:1fr}.hero .wrap,.split{grid-template-columns:1fr}nav ul{display:none}section{padding:56px 0}.hero{padding-top:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.sitebar{background:#030a08;border-bottom:1px solid var(--bor);font-size:.85rem}
+.sitebar .wrap{display:flex;align-items:center;gap:20px;height:34px}
+.sitebar a{color:var(--mut);text-decoration:none;font-weight:600}.sitebar a:hover{color:var(--txt)}
+.sitebar a[aria-current]{color:var(--lima)}
+.sitebar .sp{flex:1}

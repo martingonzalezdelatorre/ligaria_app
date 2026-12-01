@@ -7,7 +7,7 @@
 // usuario, la vista v_tutores_jugador (que solo devuelve filas a los administradores de la organización).
 //
 // Secretos (supabase secrets set ...): SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM, SMTP_SECURE,
-//   FAMILIAS_URL (opcional; por defecto https://ligaria.app/familias.html), APP_NOMBRE (opcional)
+//   FAMILIAS_URL (opcional; por defecto https://escuelas.ligaria.es/familias.html), APP_NOMBRE (opcional)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
       .in("jugador_id", [...porId.keys()]).eq("estado", "pendiente");
 
     const app = Deno.env.get("APP_NOMBRE") ?? "Ligaria";
-    const base = Deno.env.get("FAMILIAS_URL") ?? "https://ligaria.app/familias.html";
+    const base = Deno.env.get("FAMILIAS_URL") ?? "https://escuelas.ligaria.es/familias.html";
     const transporte = nodemailer.createTransport({
       host: Deno.env.get("SMTP_HOST"),
       port: Number(Deno.env.get("SMTP_PORT") ?? 587),

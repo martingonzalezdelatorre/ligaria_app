@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--yes", "http-server", "landing_friends", "-p", "8081", "-c-1"],
       "port": 8081
+    },
+    {
+      "name": "landing-ligaria",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "http-server", "landing_ligaria", "-p", "8082", "-c-1"],
+      "port": 8082
     }
   ]
 }

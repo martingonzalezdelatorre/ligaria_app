@@ -89,3 +89,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 .ck-cfg .ck-btns{margin-top:16px}
 .ck [hidden]{display:none}
 .linkbtn{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+
+.sitebar{background:#030a08;border-bottom:1px solid var(--bor);font-size:.85rem}
+.sitebar .wrap{display:flex;align-items:center;gap:20px;height:34px}
+.sitebar a{color:var(--mut);text-decoration:none;font-weight:600}.sitebar a:hover{color:var(--txt)}
+.sitebar a[aria-current]{color:var(--lima)}
+.sitebar .sp{flex:1}

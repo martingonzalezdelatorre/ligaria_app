@@ -2,7 +2,7 @@
 
 > Ligaria Friends es una app (en desarrollo, registro abierto) para que un grupo de amigos monte su propia liga de tenis o pádel. Genera el calendario de jornadas, recoge los resultados desde el móvil y calcula la clasificación automáticamente.
 
-Idioma: español. Estado: próximamente. Funcionará desde el navegador, sin instalación. Es la versión para grupos de amigos de Ligaria (https://ligaria.app/), la plataforma para ligas interescuelas.
+Idioma: español. Estado: próximamente. Funcionará desde el navegador, sin instalación. Es la versión para grupos de amigos de Ligaria (https://www.ligaria.es/), la plataforma para ligas interescuelas.
 
 ## Qué ofrecerá
 - Crear una liga de tenis o pádel (individual o por parejas) en un minuto.
@@ -17,7 +17,7 @@ Idioma: español. Estado: próximamente. Funcionará desde el navegador, sin ins
 - No es para escuelas ni ayuntamientos: para eso existe Ligaria.
 
 ## Enlaces
-- [Web principal](https://ligariafriends.app/)
-- [Regístrate](https://ligariafriends.app/#registro)
-- [Preguntas frecuentes](https://ligariafriends.app/#faq)
-- [Resumen ampliado](https://ligariafriends.app/llms-full.txt)
+- [Web principal](https://friends.ligaria.es/)
+- [Regístrate](https://friends.ligaria.es/#registro)
+- [Preguntas frecuentes](https://friends.ligaria.es/#faq)
+- [Resumen ampliado](https://friends.ligaria.es/llms-full.txt)
