@@ -7,7 +7,7 @@ PWA en **Flutter Web** + **Supabase** (Postgres con RLS y Auth).
 
 ```
 lib/                       App Flutter (core, data, features por rol)
-supabase/migrations/       0001 esquema base · 0002 acceso de la app (RLS, vistas v_*, RPC, invitaciones)
+supabase/migrations/       0001 esquema base · 0002 acceso de la app (RLS, vistas v_*, RPC, invitaciones) · 0003 endurece permisos (correo de usuario, inscripciones)
 supabase/legacy/           Esquema anterior y copias (.bak) de lo retirado; solo referencia
 supabase/seed.sql          Datos de ejemplo de DESARROLLO
 supabase/tests/            Tests SQL con PGlite (Postgres en WASM, sin Docker)
