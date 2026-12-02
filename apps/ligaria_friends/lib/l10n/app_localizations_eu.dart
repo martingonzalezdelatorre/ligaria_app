@@ -1390,4 +1390,40 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get seccionJugadores => 'Jokalariak';
+
+  @override
+  String get borrarPartido => 'Partida ezabatu';
+
+  @override
+  String get borradoExplica =>
+      'Emaitza duen partida bat jokalari guztiek, bi taldeetakoek, baimentzen badute soilik ezabatzen da. Azkenak baimentzen duenean, ezabatu egingo da eta ez da gehiago kontatuko sailkapenean eta estatistiketan.';
+
+  @override
+  String borradoAutorizadoN(int a, int b) {
+    return 'Ezabatzea baimenduta · $a/$b';
+  }
+
+  @override
+  String get autorizarBorrado => 'Ezabatzea baimendu';
+
+  @override
+  String get retirarAutorizacion => 'Nire baimena kendu';
+
+  @override
+  String get borradoRegistrado =>
+      'Baimena erregistratu da. Beste jokalariek falta dira.';
+
+  @override
+  String get partidoBorrado => 'Partida ezabatu da';
+
+  @override
+  String get errBorrado => 'Ezin izan da eragiketa osatu.';
+
+  @override
+  String seConfirmaSolo(String fecha) {
+    return 'Bere kabuz baieztatuko da $fecha(e)an inork aldatzen ez badu';
+  }
+
+  @override
+  String get notifBorradoPartido => 'Partidak ezabatzea (baimenak)';
 }

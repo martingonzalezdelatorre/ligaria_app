@@ -379,7 +379,16 @@
   "estPctPuntos": "Points gagnés",
   "estMediaPuntos": "Moyenne par match",
   "estMediaDetalle": "{g} gagnés · {p} perdus",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Seuls les matchs au résultat confirmé comptent.",
   "estPuntosDe": "Points de {n} matchs notés avec le tableau",
   "estSinPartidos": "Vous n’avez pas encore de matchs confirmés.",
@@ -422,5 +431,15 @@
   "buscableDetalle": "Les autres joueurs pourront te trouver par nom ou zone et t'écrire.",
   "telVisibleTitulo": "Partager mon téléphone pour WhatsApp",
   "telVisibleDetalle": "Seuls tes amis, camarades de groupe et ceux qui te trouvent dans la recherche le verront.",
-  "seccionJugadores": "Joueurs"
+  "seccionJugadores": "Joueurs",
+  "borrarPartido": "Supprimer le match",
+  "borradoExplica": "Un match avec résultat ne peut être supprimé que si tous ses joueurs, des deux équipes, l’autorisent. Quand le dernier l’aura autorisé, il sera supprimé et ne comptera plus dans le classement ni les statistiques.",
+  "borradoAutorizadoN": "Suppression autorisée · {a}/{b}",
+  "autorizarBorrado": "Autoriser la suppression",
+  "retirarAutorizacion": "Retirer mon autorisation",
+  "borradoRegistrado": "Autorisation enregistrée. Il manque les autres joueurs.",
+  "partidoBorrado": "Match supprimé",
+  "errBorrado": "L’opération n’a pas pu être effectuée.",
+  "seConfirmaSolo": "Il sera confirmé automatiquement le {fecha} si personne ne le modifie",
+  "notifBorradoPartido": "Suppression de matchs (autorisations)"
 }

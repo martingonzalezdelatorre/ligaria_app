@@ -1384,4 +1384,40 @@ class AppL10nEs extends AppL10n {
 
   @override
   String get seccionJugadores => 'Jugadores';
+
+  @override
+  String get borrarPartido => 'Borrar partido';
+
+  @override
+  String get borradoExplica =>
+      'Un partido con resultado solo se borra si lo autorizan todos sus jugadores, de los dos equipos. Cuando el último lo autorice, se borrará y dejará de contar en el ranking y las estadísticas.';
+
+  @override
+  String borradoAutorizadoN(int a, int b) {
+    return 'Borrado autorizado · $a/$b';
+  }
+
+  @override
+  String get autorizarBorrado => 'Autorizar borrado';
+
+  @override
+  String get retirarAutorizacion => 'Retirar mi autorización';
+
+  @override
+  String get borradoRegistrado =>
+      'Autorización registrada. Faltan los demás jugadores.';
+
+  @override
+  String get partidoBorrado => 'Partido borrado';
+
+  @override
+  String get errBorrado => 'No se pudo completar la operación.';
+
+  @override
+  String seConfirmaSolo(String fecha) {
+    return 'Se confirmará solo el $fecha si nadie lo cambia';
+  }
+
+  @override
+  String get notifBorradoPartido => 'Borrado de partidos (autorizaciones)';
 }

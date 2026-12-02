@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../grupos/grupos_repositorio.dart';
+import 'borrado_partido.dart';
 import 'confirmacion_repositorio.dart';
 import 'dialogo_resultado.dart';
 import 'marcador_page.dart';
@@ -79,6 +80,13 @@ class _LigaPageState extends State<LigaPage> {
     } catch (e) {
       if (mounted) avisar(context, context.l10n.errConfirmar);
     }
+  }
+
+  Future<void> _borrar(PartidoLiga p, Map<String, Confirmacion> conf) async {
+    final c = confirmacionDe(conf, p.id);
+    if (c == null) return;
+    final cambio = await dialogoBorradoPartido(context, c: c, partidoId: p.id);
+    if (cambio && mounted) _recargar();
   }
 
   void _recargar() {
@@ -430,6 +438,7 @@ class _LigaPageState extends State<LigaPage> {
                     child: EstadoConfirmacion(
                       c: confirmacionDe(confirmaciones, p.id)!,
                       onConfirmar: () => _confirmar(p),
+                      onBorrar: () => _borrar(p, confirmaciones),
                     ),
                   ),
                 if (p.resultado != null)

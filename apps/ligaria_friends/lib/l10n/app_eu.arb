@@ -379,7 +379,16 @@
   "estPctPuntos": "Irabazitako puntuak",
   "estMediaPuntos": "Batez bestekoa partidako",
   "estMediaDetalle": "{g} irabazi · {p} galdu",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Emaitza baieztatua duten partidak soilik zenbatzen dira.",
   "estPuntosDe": "Markagailuarekin puntuatutako {n} partidatako puntuak",
   "estSinPartidos": "Oraindik ez duzu partida baieztaturik.",
@@ -422,5 +431,15 @@
   "buscableDetalle": "Beste jokalariek izenez edo eremuz aurkitu eta idatzi ahal izango dizute.",
   "telVisibleTitulo": "Partekatu nire telefonoa WhatsApp-erako",
   "telVisibleDetalle": "Zure lagunek, taldekideek eta bilaketan aurkitzen zaituztenek soilik ikusiko dute.",
-  "seccionJugadores": "Jokalariak"
+  "seccionJugadores": "Jokalariak",
+  "borrarPartido": "Partida ezabatu",
+  "borradoExplica": "Emaitza duen partida bat jokalari guztiek, bi taldeetakoek, baimentzen badute soilik ezabatzen da. Azkenak baimentzen duenean, ezabatu egingo da eta ez da gehiago kontatuko sailkapenean eta estatistiketan.",
+  "borradoAutorizadoN": "Ezabatzea baimenduta · {a}/{b}",
+  "autorizarBorrado": "Ezabatzea baimendu",
+  "retirarAutorizacion": "Nire baimena kendu",
+  "borradoRegistrado": "Baimena erregistratu da. Beste jokalariek falta dira.",
+  "partidoBorrado": "Partida ezabatu da",
+  "errBorrado": "Ezin izan da eragiketa osatu.",
+  "seConfirmaSolo": "Bere kabuz baieztatuko da {fecha}(e)an inork aldatzen ez badu",
+  "notifBorradoPartido": "Partidak ezabatzea (baimenak)"
 }

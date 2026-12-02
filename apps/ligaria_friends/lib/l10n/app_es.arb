@@ -588,7 +588,13 @@
   "descMia": "Tu puesto en cada ranking",
   "sinPuesto": "Sin puesto: no apareces o no está disponible",
   "deTotal": "de {n}",
-  "@deTotal": {"placeholders": {"n": {"type": "int"}}},
+  "@deTotal": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "vistaGlobal": "Global",
   "vistaProvincia": "Provincia",
   "vistaLocalidad": "Localidad",
@@ -656,7 +662,16 @@
   "estPctPuntos": "Puntos ganados",
   "estMediaPuntos": "Media por partido",
   "estMediaDetalle": "{g} ganados · {p} perdidos",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Solo cuentan los partidos con resultado confirmado.",
   "estPuntosDe": "Puntos de {n} partidos puntuados con el tanteador",
   "@estPuntosDe": {
@@ -716,5 +731,32 @@
   "buscableDetalle": "Otros jugadores podrán encontrarte por nombre o zona y escribirte.",
   "telVisibleTitulo": "Compartir mi teléfono para WhatsApp",
   "telVisibleDetalle": "Solo lo verán tus amigos, compañeros de grupo y quienes te encuentren en la búsqueda.",
-  "seccionJugadores": "Jugadores"
+  "seccionJugadores": "Jugadores",
+  "borrarPartido": "Borrar partido",
+  "borradoExplica": "Un partido con resultado solo se borra si lo autorizan todos sus jugadores, de los dos equipos. Cuando el último lo autorice, se borrará y dejará de contar en el ranking y las estadísticas.",
+  "borradoAutorizadoN": "Borrado autorizado · {a}/{b}",
+  "@borradoAutorizadoN": {
+    "placeholders": {
+      "a": {
+        "type": "int"
+      },
+      "b": {
+        "type": "int"
+      }
+    }
+  },
+  "autorizarBorrado": "Autorizar borrado",
+  "retirarAutorizacion": "Retirar mi autorización",
+  "borradoRegistrado": "Autorización registrada. Faltan los demás jugadores.",
+  "partidoBorrado": "Partido borrado",
+  "errBorrado": "No se pudo completar la operación.",
+  "seConfirmaSolo": "Se confirmará solo el {fecha} si nadie lo cambia",
+  "@seConfirmaSolo": {
+    "placeholders": {
+      "fecha": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBorradoPartido": "Borrado de partidos (autorizaciones)"
 }

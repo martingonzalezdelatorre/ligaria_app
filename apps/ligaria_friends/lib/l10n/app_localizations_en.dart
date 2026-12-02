@@ -1382,4 +1382,40 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get seccionJugadores => 'Players';
+
+  @override
+  String get borrarPartido => 'Delete match';
+
+  @override
+  String get borradoExplica =>
+      'A match with a result can only be deleted if all its players, from both teams, authorize it. Once the last one authorizes, it will be deleted and will no longer count in the ranking and statistics.';
+
+  @override
+  String borradoAutorizadoN(int a, int b) {
+    return 'Deletion authorized · $a/$b';
+  }
+
+  @override
+  String get autorizarBorrado => 'Authorize deletion';
+
+  @override
+  String get retirarAutorizacion => 'Withdraw my authorization';
+
+  @override
+  String get borradoRegistrado =>
+      'Authorization recorded. The other players still need to authorize.';
+
+  @override
+  String get partidoBorrado => 'Match deleted';
+
+  @override
+  String get errBorrado => 'The operation could not be completed.';
+
+  @override
+  String seConfirmaSolo(String fecha) {
+    return 'It will be confirmed automatically on $fecha if nobody changes it';
+  }
+
+  @override
+  String get notifBorradoPartido => 'Match deletion (authorizations)';
 }

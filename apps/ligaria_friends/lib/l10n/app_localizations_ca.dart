@@ -1387,4 +1387,40 @@ class AppL10nCa extends AppL10n {
 
   @override
   String get seccionJugadores => 'Jugadors';
+
+  @override
+  String get borrarPartido => 'Esborra el partit';
+
+  @override
+  String get borradoExplica =>
+      'Un partit amb resultat només s’esborra si l’autoritzen tots els seus jugadors, dels dos equips. Quan l’últim l’autoritzi, s’esborrarà i deixarà de comptar al rànquing i a les estadístiques.';
+
+  @override
+  String borradoAutorizadoN(int a, int b) {
+    return 'Esborrat autoritzat · $a/$b';
+  }
+
+  @override
+  String get autorizarBorrado => 'Autoritza l’esborrat';
+
+  @override
+  String get retirarAutorizacion => 'Retira la meva autorització';
+
+  @override
+  String get borradoRegistrado =>
+      'Autorització registrada. Falten els altres jugadors.';
+
+  @override
+  String get partidoBorrado => 'Partit esborrat';
+
+  @override
+  String get errBorrado => 'No s’ha pogut completar l’operació.';
+
+  @override
+  String seConfirmaSolo(String fecha) {
+    return 'Es confirmarà sol el $fecha si ningú el canvia';
+  }
+
+  @override
+  String get notifBorradoPartido => 'Esborrat de partits (autoritzacions)';
 }

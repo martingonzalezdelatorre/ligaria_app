@@ -1395,4 +1395,40 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get seccionJugadores => 'Joueurs';
+
+  @override
+  String get borrarPartido => 'Supprimer le match';
+
+  @override
+  String get borradoExplica =>
+      'Un match avec résultat ne peut être supprimé que si tous ses joueurs, des deux équipes, l’autorisent. Quand le dernier l’aura autorisé, il sera supprimé et ne comptera plus dans le classement ni les statistiques.';
+
+  @override
+  String borradoAutorizadoN(int a, int b) {
+    return 'Suppression autorisée · $a/$b';
+  }
+
+  @override
+  String get autorizarBorrado => 'Autoriser la suppression';
+
+  @override
+  String get retirarAutorizacion => 'Retirer mon autorisation';
+
+  @override
+  String get borradoRegistrado =>
+      'Autorisation enregistrée. Il manque les autres joueurs.';
+
+  @override
+  String get partidoBorrado => 'Match supprimé';
+
+  @override
+  String get errBorrado => 'L’opération n’a pas pu être effectuée.';
+
+  @override
+  String seConfirmaSolo(String fecha) {
+    return 'Il sera confirmé automatiquement le $fecha si personne ne le modifie';
+  }
+
+  @override
+  String get notifBorradoPartido => 'Suppression de matchs (autorisations)';
 }

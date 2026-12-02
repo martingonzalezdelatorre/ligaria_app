@@ -2600,6 +2600,66 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Jugadores'**
   String get seccionJugadores;
+
+  /// No description provided for @borrarPartido.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar partido'**
+  String get borrarPartido;
+
+  /// No description provided for @borradoExplica.
+  ///
+  /// In es, this message translates to:
+  /// **'Un partido con resultado solo se borra si lo autorizan todos sus jugadores, de los dos equipos. Cuando el último lo autorice, se borrará y dejará de contar en el ranking y las estadísticas.'**
+  String get borradoExplica;
+
+  /// No description provided for @borradoAutorizadoN.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado autorizado · {a}/{b}'**
+  String borradoAutorizadoN(int a, int b);
+
+  /// No description provided for @autorizarBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizar borrado'**
+  String get autorizarBorrado;
+
+  /// No description provided for @retirarAutorizacion.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar mi autorización'**
+  String get retirarAutorizacion;
+
+  /// No description provided for @borradoRegistrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorización registrada. Faltan los demás jugadores.'**
+  String get borradoRegistrado;
+
+  /// No description provided for @partidoBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'Partido borrado'**
+  String get partidoBorrado;
+
+  /// No description provided for @errBorrado.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la operación.'**
+  String get errBorrado;
+
+  /// No description provided for @seConfirmaSolo.
+  ///
+  /// In es, this message translates to:
+  /// **'Se confirmará solo el {fecha} si nadie lo cambia'**
+  String seConfirmaSolo(String fecha);
+
+  /// No description provided for @notifBorradoPartido.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrado de partidos (autorizaciones)'**
+  String get notifBorradoPartido;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -9,6 +9,7 @@ Map<String, String> get tiposNotificacion {
   final l = l10nActual;
   return {
     'resultado_por_confirmar': l.notifResultadosPorConfirmar,
+    'borrado_partido': l.notifBorradoPartido,
     'pedido_nuevo': l.notifPedidoNuevo,
     'pedido_cancelado': l.notifPedidoCancelado,
     'pedido_estado': l.notifPedidoEstado,

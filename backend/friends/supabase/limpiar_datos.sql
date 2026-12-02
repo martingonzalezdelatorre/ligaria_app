@@ -17,6 +17,7 @@ truncate table
   public.contacto,
   public.notificacion_preferencia,
   public.notificacion,
+  public.borrado_autorizacion,
   public.resultado_puntos,
   public.resultado_confirmacion,
   public.marcador_vivo,

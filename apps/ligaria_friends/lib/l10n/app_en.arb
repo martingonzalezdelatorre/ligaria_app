@@ -379,7 +379,16 @@
   "estPctPuntos": "Points won",
   "estMediaPuntos": "Average per match",
   "estMediaDetalle": "{g} won · {p} lost",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Only matches with a confirmed result count.",
   "estPuntosDe": "Points from {n} matches scored with the scoreboard",
   "estSinPartidos": "You have no confirmed matches yet.",
@@ -422,5 +431,15 @@
   "buscableDetalle": "Other players can find you by name or area and message you.",
   "telVisibleTitulo": "Share my phone for WhatsApp",
   "telVisibleDetalle": "Only your friends, group mates and people who find you in search will see it.",
-  "seccionJugadores": "Players"
+  "seccionJugadores": "Players",
+  "borrarPartido": "Delete match",
+  "borradoExplica": "A match with a result can only be deleted if all its players, from both teams, authorize it. Once the last one authorizes, it will be deleted and will no longer count in the ranking and statistics.",
+  "borradoAutorizadoN": "Deletion authorized · {a}/{b}",
+  "autorizarBorrado": "Authorize deletion",
+  "retirarAutorizacion": "Withdraw my authorization",
+  "borradoRegistrado": "Authorization recorded. The other players still need to authorize.",
+  "partidoBorrado": "Match deleted",
+  "errBorrado": "The operation could not be completed.",
+  "seConfirmaSolo": "It will be confirmed automatically on {fecha} if nobody changes it",
+  "notifBorradoPartido": "Match deletion (authorizations)"
 }

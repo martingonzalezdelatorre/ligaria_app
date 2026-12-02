@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../grupos/grupos_repositorio.dart';
+import '../ligas/borrado_partido.dart';
 import '../ligas/confirmacion_repositorio.dart';
 import '../ligas/dialogo_resultado.dart';
 import '../ligas/formato.dart';
@@ -70,6 +71,17 @@ class _AmistososSeccionState extends State<AmistososSeccion> {
     } catch (e) {
       if (mounted) avisar(context, context.l10n.errConfirmar);
     }
+  }
+
+  Future<void> _borrar(Amistoso a) async {
+    final c = confirmacionDe(_conf, a.id);
+    if (c == null) return;
+    final cambio = await dialogoBorradoPartido(
+      context,
+      c: c,
+      amistosoId: a.id,
+    );
+    if (cambio && mounted) _recargar();
   }
 
   Future<void> _tanteador(Amistoso a) async {
@@ -163,6 +175,7 @@ class _AmistososSeccionState extends State<AmistososSeccion> {
                 onVer: () => _ver(a),
                 confirmacion: a.jugado ? confirmacionDe(_conf, a.id) : null,
                 onConfirmar: () => _confirmar(a),
+                onBorrar: () => _borrar(a),
               ),
           ],
         ),
@@ -180,9 +193,10 @@ class _Fila extends StatelessWidget {
     required this.enDirecto,
     required this.confirmacion,
     required this.onConfirmar,
+    required this.onBorrar,
   });
   final Confirmacion? confirmacion;
-  final VoidCallback onConfirmar;
+  final VoidCallback onConfirmar, onBorrar;
   final Amistoso a;
   final bool enDirecto;
   final VoidCallback onResultado, onTanteador, onVer;
@@ -261,6 +275,7 @@ class _Fila extends StatelessWidget {
                     child: EstadoConfirmacion(
                       c: confirmacion!,
                       onConfirmar: onConfirmar,
+                      onBorrar: onBorrar,
                     ),
                   ),
                 if (a.resultado != null)

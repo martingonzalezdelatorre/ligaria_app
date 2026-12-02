@@ -379,7 +379,16 @@
   "estPctPuntos": "Puntos gañados",
   "estMediaPuntos": "Media por partido",
   "estMediaDetalle": "{g} gañados · {p} perdidos",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Só contan os partidos con resultado confirmado.",
   "estPuntosDe": "Puntos de {n} partidos puntuados co marcador",
   "estSinPartidos": "Aínda non tes partidos confirmados.",
@@ -422,5 +431,15 @@
   "buscableDetalle": "Outros xogadores poderán atoparte por nome ou zona e escribirche.",
   "telVisibleTitulo": "Compartir o meu teléfono para WhatsApp",
   "telVisibleDetalle": "Só o verán os teus amigos, compañeiros de grupo e quen te atope na busca.",
-  "seccionJugadores": "Xogadores"
+  "seccionJugadores": "Xogadores",
+  "borrarPartido": "Borrar partido",
+  "borradoExplica": "Un partido con resultado só se borra se o autorizan todos os seus xogadores, dos dous equipos. Cando o último o autorice, borrarase e deixará de contar no ranking e nas estatísticas.",
+  "borradoAutorizadoN": "Borrado autorizado · {a}/{b}",
+  "autorizarBorrado": "Autorizar borrado",
+  "retirarAutorizacion": "Retirar a miña autorización",
+  "borradoRegistrado": "Autorización rexistrada. Faltan os demais xogadores.",
+  "partidoBorrado": "Partido borrado",
+  "errBorrado": "Non se puido completar a operación.",
+  "seConfirmaSolo": "Confirmarase só o {fecha} se ninguén o cambia",
+  "notifBorradoPartido": "Borrado de partidos (autorizacións)"
 }

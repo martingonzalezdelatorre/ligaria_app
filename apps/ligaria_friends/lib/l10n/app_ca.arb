@@ -379,7 +379,16 @@
   "estPctPuntos": "Punts guanyats",
   "estMediaPuntos": "Mitjana per partit",
   "estMediaDetalle": "{g} guanyats · {p} perduts",
-  "@estMediaDetalle": { "placeholders": { "g": { "type": "String" }, "p": { "type": "String" } } },
+  "@estMediaDetalle": {
+    "placeholders": {
+      "g": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
   "estSoloConfirmados": "Només compten els partits amb resultat confirmat.",
   "estPuntosDe": "Punts de {n} partits puntuats amb el marcador",
   "estSinPartidos": "Encara no tens partits confirmats.",
@@ -422,5 +431,15 @@
   "buscableDetalle": "Altres jugadors et podran trobar per nom o zona i escriure't.",
   "telVisibleTitulo": "Compartir el meu telèfon per a WhatsApp",
   "telVisibleDetalle": "Només el veuran els teus amics, companys de grup i qui et trobi a la cerca.",
-  "seccionJugadores": "Jugadors"
+  "seccionJugadores": "Jugadors",
+  "borrarPartido": "Esborra el partit",
+  "borradoExplica": "Un partit amb resultat només s’esborra si l’autoritzen tots els seus jugadors, dels dos equips. Quan l’últim l’autoritzi, s’esborrarà i deixarà de comptar al rànquing i a les estadístiques.",
+  "borradoAutorizadoN": "Esborrat autoritzat · {a}/{b}",
+  "autorizarBorrado": "Autoritza l’esborrat",
+  "retirarAutorizacion": "Retira la meva autorització",
+  "borradoRegistrado": "Autorització registrada. Falten els altres jugadors.",
+  "partidoBorrado": "Partit esborrat",
+  "errBorrado": "No s’ha pogut completar l’operació.",
+  "seConfirmaSolo": "Es confirmarà sol el {fecha} si ningú el canvia",
+  "notifBorradoPartido": "Esborrat de partits (autoritzacions)"
 }
