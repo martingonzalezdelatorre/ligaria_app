@@ -140,9 +140,13 @@ class _CuerpoState extends ConsumerState<_Cuerpo> {
             return avisar(context, 'Completa los dos marcadores de cada set (partido ${p.orden}).');
           }
           if (l == v) return avisar(context, 'Marcador de set no válido: no puede haber empate (partido ${p.orden}).');
+          if (l > 30 || v > 30) return avisar(context, 'Marcador de set no válido: máximo 30 juegos (partido ${p.orden}).');
           sets.add([l, v]);
         }
         if (sets.isEmpty) continue;
+        if (p.localSel.whereType<String>().isEmpty && p.visSel.whereType<String>().isEmpty) {
+          return avisar(context, 'Indica quién jugó el partido ${p.orden}.');
+        }
         partidos.add({
           'orden': p.orden,
           'local': p.localSel.whereType<String>().toSet().toList(),

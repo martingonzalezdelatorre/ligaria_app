@@ -167,6 +167,32 @@ void main() {
     expect(find.textContaining('Ayuntamiento'), findsWidgets);
   });
 
+  // ── Ligaria Friends: organizador independiente de un grupo de amigos ──
+  const friends = Pertenencia(escuelaId: 'g1', escuela: 'Pádel del jueves', rol: Rol.organizadorLiga, orgTipo: 'GRUPO_AMIGOS');
+  for (final (nombre, tam) in [('móvil', const Size(390, 844)), ('escritorio', const Size(1366, 800)), ('320 px', const Size(320, 640))]) {
+    testWidgets('Friends · $nombre: el organizador de un grupo de amigos abre su área sin errores', (t) async {
+      await abrir(t, const [friends], tam: tam);
+      expect(tester(t), isNull, reason: 'excepción al pintar el área Friends');
+      // solo gestiona ligas: no ve secciones de escuela, de plataforma ni de jugadores
+      for (final s in ['Usuarios', 'Organizaciones', 'Jugadores y tutores', 'Equipos', 'Mi ficha', 'Próxima jornada', 'Ayuntamiento']) {
+        expect(find.text(s), findsNothing, reason: 'NO debería ver «$s»');
+      }
+    });
+  }
+
+  test('Friends · un grupo de amigos solo ofrece el tipo de liga «Entre amigos»', () {
+    expect(tiposCompeticionDe('GRUPO_AMIGOS').map((t) => t.codigo), ['AMIGOS']);
+    expect(tiposCompeticionDe('AYUNTAMIENTO').map((t) => t.codigo), ['MUNICIPAL']);
+    expect(tiposCompeticionDe('ESCUELA').map((t) => t.codigo), ['ENTRE_ESCUELAS', 'ESCUELA']);
+    expect(etiquetaTipoOrg('GRUPO_AMIGOS'), 'Grupo de amigos');
+  });
+
+  test('Friends · un organizador de amigos tiene una única área («Organización») y no la de ayuntamiento', () {
+    final areas = areasDe(const [friends]);
+    expect(areas.map((a) => a.titulo), ['Organización']);
+    expect(areas.single.subtitulo, 'Pádel del jueves');
+  });
+
   testWidgets('persona con varios roles (entrenador + tutor + admin): menú lateral con todas sus áreas', (t) async {
     await abrir(t, [roles['entrenador']!.p, roles['tutor']!.p, roles['adminEscuela']!.p], tam: const Size(1366, 800));
     expect(tester(t), isNull);

@@ -34,6 +34,8 @@ String mensajeErrorEscuela(Object e) {
   if (t.contains('calendario ya está generado')) return 'La liga ya tiene calendario; no admite más inscripciones.';
   if (t.contains('privada de su organización')) return 'Esta liga es privada de su organización.';
   if (t.contains('no pertenece a la organización')) return 'El jugador no pertenece a la organización del equipo.';
+  if (t.contains('jugador_con_partidos')) return 'No se puede borrar: el jugador ya ha jugado partidos.';
+  if (t.contains('falta la ficha')) return 'Elige la ficha del jugador a la que se vincula la invitación.';
   if (t.contains('duplicate key') || t.contains('23505')) return 'Ya existe un registro igual.';
   if (t.contains('sin permiso') || t.contains('42501') || t.contains('row-level security')) {
     return 'No tienes permiso para hacer esto.';

@@ -45,7 +45,8 @@ async function resultado(encId, sets = [[6, 3], [6, 4]]) {
     { orden: 3, local: [l[2], l[3]], visitante: [v[2], v[3]], sets },
   ] });
 }
-const encuentroProgramado = async () => (await su(`select id from encuentro where estado='PROGRAMADO' order by id limit 1`))[0].id;
+// solo de la liga del seed (otros bloques crean ligas propias con encuentros programados)
+const encuentroProgramado = async () => (await su(`select en.id from encuentro en join jornada j on j.id=en.jornada_id join categoria ca on ca.id=j.categoria_id where ca.competicion_id=$1 and en.estado='PROGRAMADO' order by en.id limit 1`, [LIGA]))[0].id;
 
 // ═══════════════════════════ ROL: ADMINISTRADOR (superadmin) ═══════════════════════════
 describe('SUPERADMIN', () => {
@@ -244,8 +245,12 @@ describe('ENTRENADOR', () => {
        where en.estado='PROGRAMADO' and (il.equipo_id in ('${EQ['Sur Águilas']}','${EQ['Sur Halcones']}') or iv.equipo_id in ('${EQ['Sur Águilas']}','${EQ['Sur Halcones']}')) limit 1`);
     assert.ok(enc, 'debe quedar un encuentro programado de Sur');
     const ajeno = (await su(`select jugador_id from equipo_miembro where equipo_id='${EQ['Norte Rojo']}' limit 1`))[0].jugador_id;
-    const lado = (await su(`select (il.equipo_id in ('${EQ['Sur Águilas']}','${EQ['Sur Halcones']}')) es_local from encuentro en join inscripcion il on il.id=en.local_inscripcion_id where en.id=$1`, [enc.id]))[0].es_local ? 'local' : 'visitante';
-    const body = JSON.stringify({ partidos: [{ orden: 1, [lado]: [ajeno], sets: [[6, 1], [6, 1]] }] });
+    // el lado propio lleva un jugador ajeno al equipo y el rival una plantilla válida (el resto del resultado es correcto)
+    const [eq] = await su(`select il.equipo_id l, iv.equipo_id v from encuentro en join inscripcion il on il.id=en.local_inscripcion_id join inscripcion iv on iv.id=en.visitante_inscripcion_id where en.id=$1`, [enc.id]);
+    const sur = [EQ['Sur Águilas'], EQ['Sur Halcones']];
+    const localEsSur = sur.includes(eq.l);
+    const rival = (await su(`select jugador_id from equipo_miembro where equipo_id=$1 limit 1`, [localEsSur ? eq.v : eq.l]))[0].jugador_id;
+    const body = JSON.stringify({ partidos: [{ orden: 1, local: [localEsSur ? ajeno : rival], visitante: [localEsSur ? rival : ajeno], sets: [[6, 1], [6, 1]] }] });
     await falla(U.entS, `select registrar_resultado('${enc.id}', $1::jsonb)`, /no pertenece al equipo/, [body]);
   });
   test('NO puede crear equipos, jugadores, invitar, ni generar calendario', async () => {
@@ -395,5 +400,71 @@ describe('REGRESIÓN 0003', () => {
     await su(`update competicion set estado='INSCRIPCION_ABIERTA' where id=$1`, [liga]);
     await falla(U.org, `select inscribir_equipo($1,$2)`, /sin permiso|privada/, [liga, EQ['Sur Águilas']]); // y por la RPC tampoco
     await rpc(U.admN, `select inscribir_equipo($1,$2)`, [liga, EQ['Norte Rojo']]); // el flujo legítimo sigue funcionando
+  });
+});
+
+// ═══════════════════════════ REGRESIÓN 0004 (robustez de datos) ═══════════════════════════
+describe('REGRESIÓN 0004', () => {
+  test('el entrenador registra solo con los jugadores de SU lado (no puede leer la plantilla rival)', async () => {
+    const [enc] = await su(`select en.id, il.equipo_id l, iv.equipo_id v from encuentro en join inscripcion il on il.id=en.local_inscripcion_id
+       join inscripcion iv on iv.id=en.visitante_inscripcion_id join jornada j on j.id=en.jornada_id join categoria ca on ca.id=j.categoria_id
+       where ca.competicion_id=$1 and en.estado='PROGRAMADO' and (il.equipo_id=$2 or iv.equipo_id=$2) limit 1`, [LIGA, EQ['Este Cometas']]);
+    const propios = (await su(`select jugador_id from equipo_miembro where equipo_id=$1 order by jugador_id`, [EQ['Este Cometas']])).map((r) => r.jugador_id);
+    const lado = enc.l === EQ['Este Cometas'] ? 'local' : 'visitante';
+    const body = JSON.stringify({ partidos: [{ orden: 1, [lado]: [propios[0]], sets: [[6, 2], [6, 3]] }] });
+    await rpc(U.entE, `select registrar_resultado('${enc.id}', $1::jsonb)`, [body]);
+    assert.equal((await su(`select estado from encuentro where id=$1`, [enc.id]))[0].estado, 'FINALIZADO');
+  });
+  test('un partido con sets pero sin ningún jugador se rechaza', async () => {
+    const [enc] = await su(`select en.id, il.equipo_id l from encuentro en join inscripcion il on il.id=en.local_inscripcion_id
+       join jornada j on j.id=en.jornada_id join categoria ca on ca.id=j.categoria_id where ca.competicion_id=$1 and en.estado='PROGRAMADO' limit 1`, [LIGA]);
+    const dueno = (await su(`select usuario_id from entrenador_equipo where equipo_id=$1`, [enc.l]))[0].usuario_id;
+    await falla(dueno, `select registrar_resultado('${enc.id}', $1::jsonb)`, /faltan los jugadores/, [JSON.stringify({ partidos: [{ orden: 1, sets: [[6, 0], [6, 0]] }] })]);
+  });
+  test('marcadores: 30-0 y super tie-break 10-8 valen; 31-0, 99-0 y más de 5 sets no', async () => {
+    const [enc] = await su(`select en.id, il.equipo_id l from encuentro en join inscripcion il on il.id=en.local_inscripcion_id
+       join jornada j on j.id=en.jornada_id join categoria ca on ca.id=j.categoria_id where ca.competicion_id=$1 and en.estado='PROGRAMADO' limit 1`, [LIGA]);
+    const dueno = (await su(`select usuario_id from entrenador_equipo where equipo_id=$1`, [enc.l]))[0].usuario_id;
+    const j = (await su(`select jugador_id from equipo_miembro where equipo_id=$1 limit 1`, [enc.l]))[0].jugador_id;
+    const enviar = (sets) => rpc(dueno, `select registrar_resultado('${enc.id}', $1::jsonb)`, [JSON.stringify({ partidos: [{ orden: 1, local: [j], sets }] })]);
+    await falla(dueno, `select registrar_resultado('${enc.id}', $1::jsonb)`, /marcador de set no válido/, [JSON.stringify({ partidos: [{ orden: 1, local: [j], sets: [[31, 0]] }] })]);
+    await assert.rejects(() => enviar([[99, 0]]), /marcador de set no válido/);
+    await assert.rejects(() => enviar([[6, 0], [0, 6], [6, 0], [0, 6], [6, 0], [0, 6]]), /demasiados sets/);
+    await enviar([[6, 4], [3, 6], [10, 8]]);
+  });
+  test('jugador repetido y borrado de un jugador con partidos dan mensajes claros', async () => {
+    const [enc] = await su(`select en.id, il.equipo_id l from encuentro en join inscripcion il on il.id=en.local_inscripcion_id
+       join jornada j on j.id=en.jornada_id join categoria ca on ca.id=j.categoria_id where ca.competicion_id=$1 and en.estado='PROGRAMADO' limit 1`, [LIGA]);
+    const dueno = (await su(`select usuario_id from entrenador_equipo where equipo_id=$1`, [enc.l]))[0].usuario_id;
+    const j = (await su(`select jugador_id from equipo_miembro where equipo_id=$1 limit 1`, [enc.l]))[0].jugador_id;
+    await falla(dueno, `select registrar_resultado('${enc.id}', $1::jsonb)`, /jugador repetido/, [JSON.stringify({ partidos: [{ orden: 3, local: [j, j], sets: [[6, 0]] }] })]);
+    const jugo = (await su(`select pj.jugador_id, j.organizacion_id from partido_jugador pj join jugador j on j.id=pj.jugador_id limit 1`))[0];
+    const adm = (await su(`select usuario_id from asignacion_rol ar join rol r on r.id=ar.rol_id where r.codigo='ADMIN_ESCUELAS' and ar.organizacion_id=$1`, [jugo.organizacion_id]))[0].usuario_id;
+    await falla(adm, `delete from jugador where id='${jugo.jugador_id}'`, /JUGADOR_CON_PARTIDOS/);
+  });
+  test('competición: no se cambia organización/organizador; deporte y tipo solo en borrador sin equipos', async () => {
+    const c = (await rpc(U.org, `select crear_competicion('${ORG.N}','Borrador 0004','TENIS','ESCUELA') id`)).rows[0].id;
+    await rpc(U.org, `update competicion set deporte='PADEL', tipo='ENTRE_ESCUELAS', nombre='Renombrada' where id='${c}'`); // borrador sin equipos: libre
+    await falla(U.org, `update competicion set organizacion_id='${ORG.S}' where id='${c}'`, /no se puede cambiar la organización/);
+    await falla(U.org, `update competicion set organizador_id='${U.admN}' where id='${c}'`, /no se puede cambiar la organización/);
+    await rpc(U.org, `update competicion set estado='INSCRIPCION_ABIERTA' where id='${c}'`);
+    await falla(U.org, `update competicion set deporte='TENIS' where id='${c}'`, /no se pueden cambiar/);
+    await rpc(U.super, `update competicion set organizacion_id='${ORG.N}', nombre='Admin puede' where id='${c}'`);
+  });
+  test('invitar tutor/jugador exige la ficha', async () => {
+    await falla(U.admN, `select invitar_usuario('${ORG.N}','sin.ficha@x.es','TUTOR')`, /falta la ficha/);
+    await falla(U.admN, `select invitar_usuario('${ORG.N}','sin.ficha@x.es','JUGADOR')`, /falta la ficha/);
+  });
+  test('las invitaciones caducan a los 30 días y «perfil» no distingue mayúsculas', async () => {
+    await rpc(U.admN, `select invitar_usuario('${ORG.N}','caduca@x.es','ENTRENADOR')`);
+    const [inv] = await su(`select caduca_en > now() + interval '29 days' as ok from invitacion where email='caduca@x.es'`);
+    assert.equal(inv.ok, true);
+    await db.exec(`set app.alta_libre = ''`);
+    try {
+      await su(`update invitacion set caduca_en = now() - interval '1 day' where email='caduca@x.es'`);
+      await assert.rejects(() => db.query(`insert into auth.users(id,email) values ('10000000-0000-0000-0000-0000000000c1','caduca@x.es')`), /REGISTRO_SOLO_INVITACION/);
+      await db.query(`insert into auth.users(id,email,raw_user_meta_data) values ('10000000-0000-0000-0000-0000000000c2','mayus@x.es','{"perfil":"Escuela","entidad":"Escuela Mayúsculas"}')`);
+      assert.equal((await su(`select 1 from organizacion where nombre='Escuela Mayúsculas'`)).length, 1);
+    } finally { await db.exec(`set app.alta_libre = 'on'`); }
   });
 });

@@ -1,5 +1,5 @@
 // Pruebas exploratorias: buscan puntos débiles. Cada test afirma el comportamiento DESEABLE;
-// si falla, es un hallazgo (ver INFORME_PRUEBAS_ROLES.md). Ejecutar: node --test hallazgos.check.js
+// si falla, es un hallazgo (ver INFORME_PRUEBAS_ROLES.md). Ejecutar: node --test hallazgos.test.js
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

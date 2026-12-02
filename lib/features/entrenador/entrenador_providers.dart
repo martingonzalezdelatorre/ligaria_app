@@ -72,5 +72,8 @@ String mensajeErrorEntrenador(Object e) {
   if (t.contains('sin permiso')) return 'No tienes permiso para registrar este resultado.';
   if (t.contains('marcador de set')) return 'Hay un marcador de set no válido.';
   if (t.contains('demasiados jugadores')) return 'Hay demasiados jugadores en un partido.';
+  if (t.contains('demasiados sets')) return 'Hay demasiados sets en un partido.';
+  if (t.contains('jugador repetido')) return 'Un jugador está repetido en el mismo partido.';
+  if (t.contains('faltan los jugadores')) return 'Indica quién jugó cada partido con sets.';
   return 'No se pudo guardar el resultado. Inténtalo de nuevo.';
 }

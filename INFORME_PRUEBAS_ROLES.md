@@ -1,20 +1,21 @@
 # Informe de pruebas por rol — Ligaria Escuelas
 
-Fecha: 2026-12-02 · Rama `main` (commit `69b1544`) · Flutter 3.44.2 · PGlite (Postgres en WASM)
+Fecha: 2026-12-02 · Rama `main` (sobre el commit `4322144`, con cambios sin commitear) · Flutter 3.44.2 · PGlite (Postgres en WASM)
 
 ## 1. Resumen ejecutivo
+
+Última ejecución completa (todo repetido desde cero el 2026-12-02):
 
 | Área | Resultado |
 |---|---|
 | Análisis estático (`flutter analyze`) | **Sin incidencias** |
-| Tests Flutter existentes (42) | **42 / 42 OK** |
-| Tests SQL existentes (RLS, calendario, seed) (21) | **21 / 21 OK** |
-| **Nuevos** · UI por rol (`test/roles_ui_test.dart`) | **16 / 16 OK** |
-| **Nuevos** · permisos por rol sobre el seed (`supabase/tests/roles.test.js`) | **57 / 57 OK** (54 + 3 de regresión de la migración 0003) |
-| **Nuevos** · exploratorios (`supabase/tests/hallazgos.check.js`) | 9 OK · **8 señalan un punto débil** (§4; H1, H2 y H3 ya corregidos) |
-| Humo en navegador (build demo, `main_demo.dart`) | Arranca, navega entre áreas, 0 errores de consola |
+| Tests Flutter (`flutter test`, incluye 21 de UI por rol y Friends) | **63 / 63 OK** |
+| Tests SQL (`npm test` en `supabase/tests`: RLS, seed, permisos por rol, regresión 0003, hallazgos H1–H12 ya corregidos, lógica de liga) | **102 / 102 OK** |
+| **Nuevo** · Ligaria Friends en SQL (`supabase/tests/friends.check.js`) | 7 OK · **4 señalan un problema** (§4, F1–F4) |
+| **Nuevo** · Ligaria Friends en UI (`test/roles_ui_test.dart`) | **5 / 5 OK** |
+| Humo en navegador (build demo, `main_demo.dart`; probado en la 1.ª ronda) | Arranca, navega entre áreas, 0 errores de consola |
 
-**Conclusión:** las funciones de los seis roles trabajan como está diseñado y el aislamiento entre organizaciones es sólido. Los 2 hallazgos de seguridad (H1 y H2/H3) **se han corregido en la migración `0003_endurecer_permisos.sql`** (ver §7); quedan hallazgos menores de robustez de datos (§4), ninguno bloquea el uso normal.
+**Conclusión:** los seis roles de escuela/ayuntamiento funcionan como está diseñado y el aislamiento entre organizaciones es sólido; los hallazgos H1–H12 de la 1.ª ronda están corregidos en las migraciones 0003 y 0004 (con tests). **Ligaria Friends tiene un problema de producto importante:** el organizador de un grupo de amigos puede crear ligas pero **no puede crear equipos, jugadores ni invitar a nadie**, así que no puede montar su propia liga sin ayuda del administrador de la plataforma (F3/F4 en §4). Además, el servidor no valida el tipo de liga según el tipo de organización (F1/F2).
 
 ## 2. Alcance y limitaciones
 
@@ -65,7 +66,18 @@ Usuarios del seed. ✅ = comprobado y correcto.
 - ✅ Ficha propia (nivel, mano dominante), su equipo y la clasificación.
 - ✅ Totalmente de solo lectura (fichas, resultados, invitaciones, ligas, calendario).
 
-### 3.8 Transversal
+### 3.8 Ligaria Friends (organizador de un grupo de amigos)
+
+Es el alta web con perfil `organizador`: crea una organización `GRUPO_AMIGOS` y da el rol `ORGANIZADOR_LIGAS`. No existe un rol propio de Friends.
+- ✅ El alta crea el grupo (con nombre propio o «Ligas de <nombre>» si no se indica) y el rol correcto; la app muestra una única área «Organización» solo con ligas (móvil, escritorio y 320 px, sin errores).
+- ✅ Crea una liga «Entre amigos» (en la app, único tipo ofrecido).
+- ✅ Con equipos y jugadores ya creados en su grupo: abre inscripción, inscribe equipos, genera calendario, registra resultados y la clasificación es correcta (3-0, 3 puntos).
+- ✅ **Aislamiento:** otro organizador de amigos y las escuelas no ven nada de su grupo; él no ve organizaciones, ligas ni fichas de otras; no puede gestionar la liga de otro grupo.
+- ❌ **No puede crear equipos ni jugadores ni invitar** (F3, F4): los equipos de la liga tendría que crearlos el administrador de la plataforma «a mano».
+- ❌ El servidor acepta que un grupo de amigos cree una liga `MUNICIPAL` o `ENTRE_ESCUELAS` (F1, F2).
+- ⚠️ **Sin probar:** la web `landing_friends/` es solo una lista de espera (correo `mailto:` con dirección *placeholder* `hola@ligariafriends.app`; no hay `waitlistUrl`); no da de alta a nadie. El alta de organizador sale de `landing/` (opción «Organizador de liga»), no de la web Friends.
+
+### 3.9 Transversal
 - ✅ Todas las tablas de `public` tienen RLS activada.
 - ✅ Usuario autenticado sin rol: no ve nada y no puede escribir.
 - ✅ Anónimo (con permisos por defecto de Supabase): no lee nada y las RPC rechazan con «sin permiso»; las vistas `v_*` devuelven «permission denied».
@@ -75,7 +87,17 @@ Usuarios del seed. ✅ = comprobado y correcto.
 
 ## 4. Hallazgos (ordenados por gravedad)
 
-Se reproducen con `cd supabase/tests && node --test hallazgos.check.js` (cada test afirma el comportamiento deseable; los que fallan son hallazgos).
+### Abiertos — Ligaria Friends (2.ª ronda)
+Se reproducen con `cd supabase/tests && node --test friends.check.js` (cada test afirma el comportamiento deseable; los 4 que fallan son los hallazgos).
+
+**Alta · F3/F4 — El organizador de Friends no puede preparar su liga.** Sus permisos (`ORGANIZADOR_LIGAS`) solo cubren competiciones. Crear equipos (`equipo_mod`), jugadores (`jugador_mod`) e invitar (`invitar_usuario`) exigen `ADMIN_ESCUELAS` (`app.admin_org`). Reproducido: insertar un equipo da *row-level security*; invitar da «sin permiso para invitar». La app tampoco ofrece esas pantallas (solo `LigasTab`). Sin equipos no hay inscripciones ni calendario. *Decisión de producto necesaria:* (a) dar al organizador de `GRUPO_AMIGOS` también `ADMIN_ESCUELAS` en el alta web, o (b) hacer que `admin_org` incluya al organizador cuando la organización es `GRUPO_AMIGOS`, y en ambos casos añadir las pantallas de equipos/jugadores/invitar a su área.
+
+**Media-baja · F1/F2 — El servidor no valida el tipo de liga según el tipo de organización.** `crear_competicion` solo comprueba `gestiona(org)`. Reproducido: un `GRUPO_AMIGOS` creó ligas `MUNICIPAL` y `ENTRE_ESCUELAS`, y una `ESCUELA` una `MUNICIPAL`. La app solo ofrece el tipo correcto (`tiposCompeticionDe`), pero por API se puede saltar; las ligas `MUNICIPAL`/`ENTRE_ESCUELAS` se muestran como abiertas a todas las escuelas, es decir, un grupo de amigos podría publicar ligas en el escaparate de las escuelas. *Corrección:* validar en `crear_competicion` que `p_tipo` es válido para `tipo` de la organización.
+
+**Observación Friends — formato de encuentro fijo.** La app siempre genera encuentros de 2 individuales + 1 dobles (parámetros por defecto de `generar_calendario`; la app no los envía). Para una liga de pádel por parejas, habitual entre amigos, el formato no es configurable. Comprobar con negocio.
+
+### Primera ronda (H1–H12) — corregidos
+Se reproducían con `hallazgos.check.js`; ese fichero es ahora `supabase/tests/hallazgos.test.js` y todos sus tests pasan (la migración 0004 corrige H4–H12; el resumen de lo que decía cada uno se conserva abajo como histórico).
 
 ### Media — ✅ CORREGIDO en 0003
 **H2/H3 · Un usuario puede cambiar su propio correo en `public.usuario` y capturar una invitación ajena.**
@@ -86,10 +108,10 @@ La política `usuario_edita_su_perfil` permite actualizar cualquier columna, inc
 **H1 · Un organizador puede inscribir cualquier equipo por inserción directa.** `insc_ins` solo exige `gestiona_comp`; se salta las reglas de `inscribir_equipo` (liga privada, misma organización). Reproducido en liga de tipo `ESCUELA` con un equipo de otra escuela. Necesita el UUID del equipo, pero la otra escuela pasaría a ver la liga y su equipo aparecería en la clasificación.
 *Corrección:* quitar el `INSERT` directo (la RPC es `security definer` y seguiría funcionando) o exigir `admin_org(org_de_equipo(equipo_id))` / reglas de tipo en la política.
 
-### Baja
+### Baja — ✅ corregidos en 0004 (histórico)
 - **H4 · Campos estructurales editables:** el organizador puede mover su competición a otra `organizacion_id` por `UPDATE` directo (también `organizador_id`, `tipo`, `deporte`). *Corrección:* permisos por columna o trigger.
 - **H5 · Marcadores sin validar:** se acepta un set 99-0; solo se rechaza el empate y los negativos. Tampoco hay límite de sets por partido. *Corrección:* `check` o validación en `escribir_resultado`.
-- **H6 · Resultado sin jugadores puntúa:** un partido con sets pero sin jugadores asignados cuenta. Puede ser intencionado (los jugadores son opcionales); confirmar con negocio.
+- **H6 · Resultado sin jugadores puntúa:** un partido con sets pero sin jugadores asignados cuenta. Puede ser intencionado (los jugadores son opcionales); confirmar con negocio. **Resuelto en 0004:** cada partido con sets exige al menos un jugador asignado; basta un lado, porque el entrenador no puede leer la plantilla del rival (exigir ambos lados impedía registrar resultados y rompía los tests de la app).
 - **H7/H8 · Errores técnicos en la API:** jugador repetido en un partido → `duplicate key…`; borrar un jugador que ya jugó → violación de clave foránea. La app ya los traduce a mensajes genéricos y no tiene botón de borrar jugador, así que solo afecta a llamadas directas.
 - **H9 · Invitación `JUGADOR` sin ficha** posible por API (la UI siempre exige elegir persona).
 - **H10 · Invitaciones sin caducidad:** quedan pendientes indefinidamente y se aplican a quien se registre con ese correo; es más delicado si el proyecto Supabase no obliga a confirmar el correo (no verificable aquí).
@@ -105,16 +127,18 @@ La política `usuario_edita_su_perfil` permite actualizar cualquier columna, inc
 
 ```powershell
 flutter analyze
-flutter test
-cd supabase/tests; npm install; npm test                  # 78 tests (21 + 57)
-node --test hallazgos.check.js                             # exploratorios: 8 fallos = hallazgos menores abiertos
+flutter test                                               # 63 tests
+cd supabase/tests; npm install; npm test                   # 102 tests
+node --test friends.check.js                               # exploratorio Friends: 4 fallos = hallazgos abiertos F1–F4
 ```
 
 ## 6. Ficheros añadidos
 
-- `test/roles_ui_test.dart` — 16 tests de UI por rol.
-- `supabase/tests/roles.test.js` — 57 tests de permisos por rol sobre el seed (incluye regresión de 0003).
-- `supabase/tests/hallazgos.check.js` — 17 pruebas exploratorias (8 hallazgos abiertos).
+- `test/roles_ui_test.dart` — tests de UI por rol (21, incluidos 5 de Friends).
+- `supabase/tests/roles.test.js` — 64 tests de permisos por rol sobre el seed (incluye regresión de 0003 y 0004).
+- `supabase/tests/hallazgos.test.js` — pruebas de los hallazgos H1–H12 y de lógica de liga, ya corregidos (entran en `npm test`).
+- `supabase/tests/friends.check.js` — 11 pruebas de Ligaria Friends (4 hallazgos abiertos; no entra en `npm test` porque falla a propósito).
+- `supabase/migrations/0004_robustez_datos.sql` — corrección de H4–H12 (también en `supabase/aplicar_todo.sql` y el README; **sin commitear**).
 - `INFORME_PRUEBAS_ROLES.md` — este informe.
 - `supabase/migrations/0003_endurecer_permisos.sql` — corrección de H1 y H2/H3 (también añadida a `supabase/aplicar_todo.sql` y al README).
 
@@ -125,4 +149,6 @@ node --test hallazgos.check.js                             # exploratorios: 8 fa
 | H2/H3 correo editable | `revoke update` sobre `usuario` y `grant update (nombre, apellidos, telefono)` | un usuario sigue editando nombre/teléfono; cambiar `email` da «permission denied»; la invitación ya no se captura |
 | H1 inscripción directa | se elimina la política `insc_ins`; solo se inscribe con `inscribir_equipo()` | el `INSERT` directo falla por RLS; la RPC sigue funcionando para el flujo legítimo |
 
-**Pendiente de aplicar:** la migración no se ha subido a Supabase (`scripts/supabase.sh simular` y luego `subir`). La app Flutter no usa ninguna de las dos vías cerradas, así que no requiere cambios. H4–H12 siguen abiertos (gravedad baja).
+**Estado en Supabase:** la 0003 ya está subida. La **0004 está pendiente** de subir (`scripts/supabase.sh simular` y luego `subir`); añade la columna `invitacion.caduca_en` (las invitaciones pendientes caducan a los 30 días de aplicarla) y ya consta en `supabase/aplicar_todo.sql` y en el README. La app Flutter muestra mensajes para los nuevos errores de la 0004 y valida en el formulario de resultado «quién jugó» y el máximo de 30 juegos por set.
+
+**Estado del repositorio:** al ejecutar `flutter test` se regeneran ficheros de plugins (`linux/`, `macos/`, `windows/…generated_plugin*`); son ruido y conviene descartarlos antes de hacer commit.
