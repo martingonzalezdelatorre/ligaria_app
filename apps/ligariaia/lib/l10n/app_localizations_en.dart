@@ -2818,4 +2818,81 @@ class AppL10nEn extends AppL10n {
   String jugadoresFueraCategoria(String nombres) {
     return 'Too old or too young for this category: $nombres';
   }
+
+  @override
+  String get consentTitulo => 'Guardian consent';
+
+  @override
+  String consentTexto(String escuela, String nombre) {
+    return 'I authorise $escuela to process $nombre\'s data for their participation in the leagues, as set out in the privacy policy. I can withdraw this at any time.';
+  }
+
+  @override
+  String consentOtorgado(String fecha) {
+    return 'Consent given on $fecha';
+  }
+
+  @override
+  String get consentPendiente => 'Your consent as guardian is missing';
+
+  @override
+  String get consentRetirado => 'Consent withdrawn';
+
+  @override
+  String get darConsentimiento => 'Give my consent';
+
+  @override
+  String get retirarConsentimiento => 'Withdraw consent';
+
+  @override
+  String get consentGuardado => 'Consent recorded.';
+
+  @override
+  String get errConsentimiento => 'The consent could not be saved.';
+
+  @override
+  String get misDatos => 'My data';
+
+  @override
+  String get misDatosAyuda =>
+      'You can download a copy of your data or delete your account. A minor\'s unused profile is deleted; if it already appears in teams or matches it is anonymised and the results are kept.';
+
+  @override
+  String get descargarDatos => 'Download my data';
+
+  @override
+  String get tusDatosTitulo => 'Your data';
+
+  @override
+  String get copiar => 'Copy';
+
+  @override
+  String get copiado => 'Copied';
+
+  @override
+  String get errExportar => 'Your data could not be retrieved.';
+
+  @override
+  String get eliminarCuenta => 'Delete my account';
+
+  @override
+  String get eliminarCuentaAviso =>
+      'Your account and personal data will be deleted, including the profiles of your children who have no other guardian. This cannot be undone.';
+
+  @override
+  String get eliminarCuentaBtn => 'Delete permanently';
+
+  @override
+  String get errEliminarCuenta => 'The account could not be deleted.';
+
+  @override
+  String get errUnicoAdmin =>
+      'You are the only administrator of your organisation: appoint another before deleting your account.';
+
+  @override
+  String get errOrganizaLigas =>
+      'You organise leagues: transfer or delete them before deleting your account.';
+
+  @override
+  String get consentSinConsentimiento => 'No guardian consent';
 }

@@ -3,7 +3,9 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/auth.dart';
 import '../../core/idioma.dart';
+import 'package:flutter/services.dart';
 import '../../data/cuenta_repository.dart';
+import '../../data/derechos_repository.dart';
 
 final _perfilProvider = FutureProvider.autoDispose<PerfilCuenta>(
   (ref) => ref.watch(cuentaRepositoryProvider).perfil(),
@@ -274,6 +276,15 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
         ),
       ),
       (context.l10n.cambiarContrasena, password),
+      (
+        context.l10n.misDatos,
+        _seccion(
+          context,
+          Icons.privacy_tip_outlined,
+          context.l10n.misDatos,
+          const _MisDatos(),
+        ),
+      ),
     ];
     final ancho = MediaQuery.sizeOf(context).width >= 700;
 
@@ -629,4 +640,126 @@ class _FormOrgState extends ConsumerState<_FormOrg> {
       ],
     ),
   );
+}
+
+/// Derechos sobre los datos personales: descargar una copia y eliminar la cuenta.
+class _MisDatos extends ConsumerStatefulWidget {
+  const _MisDatos();
+  @override
+  ConsumerState<_MisDatos> createState() => _MisDatosState();
+}
+
+class _MisDatosState extends ConsumerState<_MisDatos> {
+  bool _ocupado = false;
+
+  Future<void> _descargar() async {
+    final l = context.l10n;
+    final mensajero = ScaffoldMessenger.of(context);
+    setState(() => _ocupado = true);
+    try {
+      final json = await ref.read(derechosRepositoryProvider).exportar();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: Text(l.tusDatosTitulo),
+          content: SizedBox(
+            width: 520,
+            child: SingleChildScrollView(child: SelectableText(json)),
+          ),
+          actions: [
+            TextButton(
+              key: const Key('copiar-datos'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: json));
+                mensajero.showSnackBar(SnackBar(content: Text(l.copiado)));
+              },
+              child: Text(l.copiar),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(d),
+              child: Text(l.cerrar),
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      mensajero.showSnackBar(SnackBar(content: Text(l.errExportar)));
+    } finally {
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  Future<void> _eliminar() async {
+    final l = context.l10n;
+    final mensajero = ScaffoldMessenger.of(context);
+    final si = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(l.eliminarCuenta),
+        content: Text(l.eliminarCuentaAviso),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(d, false),
+            child: Text(l.cancelar),
+          ),
+          FilledButton(
+            key: const Key('confirmar-eliminar-cuenta'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(d, true),
+            child: Text(l.eliminarCuentaBtn),
+          ),
+        ],
+      ),
+    );
+    if (si != true || !mounted) return;
+    setState(() => _ocupado = true);
+    try {
+      await ref.read(derechosRepositoryProvider).eliminarMiCuenta();
+      await ref.read(authRepositoryProvider).cerrarSesion();
+    } catch (e) {
+      final t = e.toString();
+      mensajero.showSnackBar(
+        SnackBar(
+          content: Text(
+            t.contains('único administrador')
+                ? l.errUnicoAdmin
+                : t.contains('organizas ligas')
+                ? l.errOrganizaLigas
+                : l.errEliminarCuenta,
+          ),
+        ),
+      );
+      if (mounted) setState(() => _ocupado = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l.misDatosAyuda, style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(
+          key: const Key('descargar-datos'),
+          onPressed: _ocupado ? null : _descargar,
+          icon: const Icon(Icons.download_outlined),
+          label: Text(l.descargarDatos),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          key: const Key('eliminar-cuenta'),
+          onPressed: _ocupado ? null : _eliminar,
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: Text(l.eliminarCuenta),
+          style: TextButton.styleFrom(foregroundColor: cs.error),
+        ),
+      ],
+    );
+  }
 }

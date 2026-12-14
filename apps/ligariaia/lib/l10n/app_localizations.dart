@@ -81,8 +81,7 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5084,6 +5081,144 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Por edad no encajan en esta categoría: {nombres}'**
   String jugadoresFueraCategoria(String nombres);
+
+  /// No description provided for @consentTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento del tutor'**
+  String get consentTitulo;
+
+  /// No description provided for @consentTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Autorizo a {escuela} a tratar los datos de {nombre} para su participación en las ligas, según la política de privacidad. Puedo retirarlo cuando quiera.'**
+  String consentTexto(String escuela, String nombre);
+
+  /// No description provided for @consentOtorgado.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento otorgado el {fecha}'**
+  String consentOtorgado(String fecha);
+
+  /// No description provided for @consentPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta tu consentimiento como tutor'**
+  String get consentPendiente;
+
+  /// No description provided for @consentRetirado.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento retirado'**
+  String get consentRetirado;
+
+  /// No description provided for @darConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Dar mi consentimiento'**
+  String get darConsentimiento;
+
+  /// No description provided for @retirarConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Retirar el consentimiento'**
+  String get retirarConsentimiento;
+
+  /// No description provided for @consentGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento registrado.'**
+  String get consentGuardado;
+
+  /// No description provided for @errConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar el consentimiento.'**
+  String get errConsentimiento;
+
+  /// No description provided for @misDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos'**
+  String get misDatos;
+
+  /// No description provided for @misDatosAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes descargar una copia de tus datos o eliminar tu cuenta. La ficha de un menor sin uso se borra; si ya consta en equipos o partidos se anonimiza y se conservan los resultados.'**
+  String get misDatosAyuda;
+
+  /// No description provided for @descargarDatos.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos'**
+  String get descargarDatos;
+
+  /// No description provided for @tusDatosTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get tusDatosTitulo;
+
+  /// No description provided for @copiar.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get copiar;
+
+  /// No description provided for @copiado.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiado'**
+  String get copiado;
+
+  /// No description provided for @errExportar.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido obtener tus datos.'**
+  String get errExportar;
+
+  /// No description provided for @eliminarCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta'**
+  String get eliminarCuenta;
+
+  /// No description provided for @eliminarCuentaAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará tu cuenta y tus datos personales, también las fichas de tus hijos que no tengan otro tutor. No se puede deshacer.'**
+  String get eliminarCuentaAviso;
+
+  /// No description provided for @eliminarCuentaBtn.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar definitivamente'**
+  String get eliminarCuentaBtn;
+
+  /// No description provided for @errEliminarCuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido eliminar la cuenta.'**
+  String get errEliminarCuenta;
+
+  /// No description provided for @errUnicoAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Eres el único administrador de tu organización: nombra a otro antes de borrar tu cuenta.'**
+  String get errUnicoAdmin;
+
+  /// No description provided for @errOrganizaLigas.
+  ///
+  /// In es, this message translates to:
+  /// **'Organizas ligas: transfiérelas o elimínalas antes de borrar tu cuenta.'**
+  String get errOrganizaLigas;
+
+  /// No description provided for @consentSinConsentimiento.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin consentimiento del tutor'**
+  String get consentSinConsentimiento;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

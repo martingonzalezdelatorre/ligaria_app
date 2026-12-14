@@ -2838,4 +2838,82 @@ class AppL10nFr extends AppL10n {
   String jugadoresFueraCategoria(String nombres) {
     return 'Leur âge ne correspond pas à cette catégorie : $nombres';
   }
+
+  @override
+  String get consentTitulo => 'Consentement du tuteur';
+
+  @override
+  String consentTexto(String escuela, String nombre) {
+    return 'J\'autorise $escuela à traiter les données de $nombre pour sa participation aux ligues, conformément à la politique de confidentialité. Je peux le retirer à tout moment.';
+  }
+
+  @override
+  String consentOtorgado(String fecha) {
+    return 'Consentement donné le $fecha';
+  }
+
+  @override
+  String get consentPendiente => 'Votre consentement de tuteur est manquant';
+
+  @override
+  String get consentRetirado => 'Consentement retiré';
+
+  @override
+  String get darConsentimiento => 'Donner mon consentement';
+
+  @override
+  String get retirarConsentimiento => 'Retirer le consentement';
+
+  @override
+  String get consentGuardado => 'Consentement enregistré.';
+
+  @override
+  String get errConsentimiento =>
+      'Le consentement n\'a pas pu être enregistré.';
+
+  @override
+  String get misDatos => 'Mes données';
+
+  @override
+  String get misDatosAyuda =>
+      'Vous pouvez télécharger une copie de vos données ou supprimer votre compte. La fiche d\'un mineur non utilisée est supprimée ; si elle figure déjà dans des équipes ou des matchs, elle est anonymisée et les résultats sont conservés.';
+
+  @override
+  String get descargarDatos => 'Télécharger mes données';
+
+  @override
+  String get tusDatosTitulo => 'Vos données';
+
+  @override
+  String get copiar => 'Copier';
+
+  @override
+  String get copiado => 'Copié';
+
+  @override
+  String get errExportar => 'Vos données n\'ont pas pu être récupérées.';
+
+  @override
+  String get eliminarCuenta => 'Supprimer mon compte';
+
+  @override
+  String get eliminarCuentaAviso =>
+      'Votre compte et vos données personnelles seront supprimés, y compris les fiches de vos enfants qui n\'ont pas d\'autre tuteur. Action irréversible.';
+
+  @override
+  String get eliminarCuentaBtn => 'Supprimer définitivement';
+
+  @override
+  String get errEliminarCuenta => 'Le compte n\'a pas pu être supprimé.';
+
+  @override
+  String get errUnicoAdmin =>
+      'Vous êtes le seul administrateur de votre organisation : nommez-en un autre avant de supprimer votre compte.';
+
+  @override
+  String get errOrganizaLigas =>
+      'Vous organisez des ligues : transférez-les ou supprimez-les avant de supprimer votre compte.';
+
+  @override
+  String get consentSinConsentimiento => 'Sans consentement du tuteur';
 }

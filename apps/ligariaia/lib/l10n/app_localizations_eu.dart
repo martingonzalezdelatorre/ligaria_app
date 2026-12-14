@@ -2817,4 +2817,81 @@ class AppL10nEu extends AppL10n {
   String jugadoresFueraCategoria(String nombres) {
     return 'Adinagatik ez dira kategoria honetan sartzen: $nombres';
   }
+
+  @override
+  String get consentTitulo => 'Tutorearen baimena';
+
+  @override
+  String consentTexto(String escuela, String nombre) {
+    return '$escuela(r)i baimena ematen diot $nombre(r)en datuak ligetan parte hartzeko tratatzeko, pribatutasun-politikaren arabera. Nahi dudanean kendu dezaket.';
+  }
+
+  @override
+  String consentOtorgado(String fecha) {
+    return 'Baimena emana: $fecha';
+  }
+
+  @override
+  String get consentPendiente => 'Zure baimena falta da tutore gisa';
+
+  @override
+  String get consentRetirado => 'Baimena kenduta';
+
+  @override
+  String get darConsentimiento => 'Eman nire baimena';
+
+  @override
+  String get retirarConsentimiento => 'Kendu baimena';
+
+  @override
+  String get consentGuardado => 'Baimena erregistratu da.';
+
+  @override
+  String get errConsentimiento => 'Ezin izan da baimena gorde.';
+
+  @override
+  String get misDatos => 'Nire datuak';
+
+  @override
+  String get misDatosAyuda =>
+      'Zure datuen kopia bat deskarga dezakezu edo kontua ezabatu. Erabili gabeko adingabearen fitxa ezabatzen da; taldeetan edo partidetan badago, anonimizatu egiten da eta emaitzak gordetzen dira.';
+
+  @override
+  String get descargarDatos => 'Deskargatu nire datuak';
+
+  @override
+  String get tusDatosTitulo => 'Zure datuak';
+
+  @override
+  String get copiar => 'Kopiatu';
+
+  @override
+  String get copiado => 'Kopiatuta';
+
+  @override
+  String get errExportar => 'Ezin izan dira zure datuak lortu.';
+
+  @override
+  String get eliminarCuenta => 'Ezabatu nire kontua';
+
+  @override
+  String get eliminarCuentaAviso =>
+      'Zure kontua eta datu pertsonalak ezabatuko dira, baita beste tutorerik ez duten zure seme-alaben fitxak ere. Ezin da desegin.';
+
+  @override
+  String get eliminarCuentaBtn => 'Behin betiko ezabatu';
+
+  @override
+  String get errEliminarCuenta => 'Ezin izan da kontua ezabatu.';
+
+  @override
+  String get errUnicoAdmin =>
+      'Zure erakundeko administratzaile bakarra zara: izendatu beste bat kontua ezabatu aurretik.';
+
+  @override
+  String get errOrganizaLigas =>
+      'Ligak antolatzen dituzu: transferitu edo ezabatu itzazu kontua ezabatu aurretik.';
+
+  @override
+  String get consentSinConsentimiento => 'Tutorearen baimenik gabe';
 }

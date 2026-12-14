@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:ligariaia/data/derechos_repository.dart';
 import 'package:ligariaia/data/liga_repository.dart';
 import 'package:ligariaia/core/auth.dart';
 import 'package:ligariaia/core/config.dart';
@@ -55,6 +56,8 @@ class FakeAuth implements AuthRepository {
 }
 
 class MockLigas extends Mock implements LigaRepository {}
+
+class MockDerechos extends Mock implements DerechosRepository {}
 
 MockLigas ligasMock() => MockLigas();
 
@@ -374,6 +377,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.nuevaPass, 'una-larga-123');
     expect(find.text('Contraseña actualizada.'), findsOneWidget);
+  });
+
+  testWidgets('mi cuenta: descarga mis datos y elimina la cuenta', (tester) async {
+    tester.view.physicalSize = const Size(420, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeAuth();
+    final derechos = MockDerechos();
+    when(() => derechos.exportar()).thenAnswer((_) async => '{"cuenta": 1}');
+    when(() => derechos.eliminarMiCuenta()).thenAnswer((_) async {});
+    await tester.pumpWidget(
+      app(
+        repo,
+        const CuentaPage(),
+        overrides: [derechosRepositoryProvider.overrideWithValue(derechos)],
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('descargar-datos')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('descargar-datos')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tus datos'), findsOneWidget);
+    expect(find.textContaining('cuenta'), findsWidgets);
+    await tester.tap(find.text('Cerrar'));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('eliminar-cuenta')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('eliminar-cuenta')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmar-eliminar-cuenta')));
+    await tester.pumpAndSettle();
+    verify(() => derechos.eliminarMiCuenta()).called(1);
+    expect(repo.cierres, 1);
   });
 
   testWidgets('mi cuenta: en pantallas anchas se muestra en pestañas', (

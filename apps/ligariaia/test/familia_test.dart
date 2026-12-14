@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ligariaia/core/idioma.dart';
+import 'package:ligariaia/data/derechos_repository.dart';
 import 'package:ligariaia/data/liga_repository.dart';
 import 'package:ligariaia/data/models.dart' hide ResumenLiga;
 import 'package:ligariaia/data/tutores_repository.dart';
@@ -13,6 +14,8 @@ import 'package:mocktail/mocktail.dart';
 class MockRepo extends Mock implements LigaRepository {}
 
 class MockTutores extends Mock implements TutoresRepository {}
+
+class MockDerechos extends Mock implements DerechosRepository {}
 
 MiEquipo equipo(String id, String nombre, String rol) => MiEquipo(
   equipoId: id,
@@ -27,11 +30,13 @@ MiEquipo equipo(String id, String nombre, String rol) => MiEquipo(
 void main() {
   late MockRepo repo;
   late MockTutores tutores;
+  late MockDerechos derechos;
 
   Widget envuelve(Widget home) => ProviderScope(
     overrides: [
       ligaRepositoryProvider.overrideWithValue(repo),
       tutoresRepositoryProvider.overrideWithValue(tutores),
+      derechosRepositoryProvider.overrideWithValue(derechos),
     ],
     child: MaterialApp(
       localizationsDelegates: AppL10n.localizationsDelegates,
@@ -44,6 +49,8 @@ void main() {
   setUp(() {
     repo = MockRepo();
     tutores = MockTutores();
+    derechos = MockDerechos();
+    when(() => derechos.consentimientos()).thenAnswer((_) async => {});
     when(() => repo.misEquipos()).thenAnswer(
       (_) async => [
         equipo('A', 'Alevín', 'tutor'),
@@ -142,5 +149,72 @@ void main() {
     await tester.tap(find.byKey(const Key('confirmar-borrar-hijo')));
     await tester.pumpAndSettle();
     expect(find.textContaining('pide a tu escuela'), findsOneWidget);
+  });
+
+  testWidgets('el tutor da y retira el consentimiento de un menor de 14 años', (
+    tester,
+  ) async {
+    when(() => repo.misFichas()).thenAnswer(
+      (_) async => [
+        Ficha(
+          jugadorId: '1',
+          escuela: 'Escuela Norte',
+          nombre: 'Leo',
+          apellidos: 'Gómez',
+          fechaNacimiento: DateTime.now().subtract(const Duration(days: 365 * 9)),
+          relacion: 'tutor',
+        ),
+      ],
+    );
+    var dado = false;
+    when(() => derechos.consentimientos()).thenAnswer(
+      (_) async => {
+        '1': ConsentimientoEstado(
+          estado: dado ? 'otorgado' : 'pendiente',
+          requerido: true,
+          otorgadoEn: dado ? DateTime(2026, 12, 14) : null,
+        ),
+      },
+    );
+    when(() => derechos.darConsentimiento('1')).thenAnswer((_) async => dado = true);
+    when(() => derechos.retirarConsentimiento('1')).thenAnswer((_) async => dado = false);
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(envuelve(const FichaDetallePage(jugadorId: '1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tarjeta-consentimiento')), findsOneWidget);
+    expect(find.textContaining('Escuela Norte a tratar los datos'), findsOneWidget);
+    expect(find.text('Falta tu consentimiento como tutor'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('dar-consentimiento')));
+    await tester.pumpAndSettle();
+    verify(() => derechos.darConsentimiento('1')).called(1);
+    expect(find.textContaining('Consentimiento otorgado el'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('retirar-consentimiento')));
+    await tester.pumpAndSettle();
+    verify(() => derechos.retirarConsentimiento('1')).called(1);
+    expect(find.text('Falta tu consentimiento como tutor'), findsOneWidget);
+  });
+
+  testWidgets('un menor de 14 años sin servidor 0028 no muestra la tarjeta', (
+    tester,
+  ) async {
+    when(() => repo.misFichas()).thenAnswer(
+      (_) async => [
+        Ficha(
+          jugadorId: '1',
+          nombre: 'Leo',
+          apellidos: 'Gómez',
+          fechaNacimiento: DateTime.now().subtract(const Duration(days: 365 * 9)),
+          relacion: 'tutor',
+        ),
+      ],
+    );
+    when(() => derechos.consentimientos()).thenThrow(Exception('no existe'));
+    await tester.pumpWidget(envuelve(const FichaDetallePage(jugadorId: '1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tarjeta-consentimiento')), findsNothing);
   });
 }

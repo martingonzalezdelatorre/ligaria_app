@@ -2812,4 +2812,81 @@ class AppL10nGl extends AppL10n {
   String jugadoresFueraCategoria(String nombres) {
     return 'Por idade non encaixan nesta categoría: $nombres';
   }
+
+  @override
+  String get consentTitulo => 'Consentimento do titor';
+
+  @override
+  String consentTexto(String escuela, String nombre) {
+    return 'Autorizo a $escuela a tratar os datos de $nombre para a súa participación nas ligas, segundo a política de privacidade. Podo retiralo cando queira.';
+  }
+
+  @override
+  String consentOtorgado(String fecha) {
+    return 'Consentimento outorgado o $fecha';
+  }
+
+  @override
+  String get consentPendiente => 'Falta o teu consentimento como titor';
+
+  @override
+  String get consentRetirado => 'Consentimento retirado';
+
+  @override
+  String get darConsentimiento => 'Dar o meu consentimento';
+
+  @override
+  String get retirarConsentimiento => 'Retirar o consentimento';
+
+  @override
+  String get consentGuardado => 'Consentimento rexistrado.';
+
+  @override
+  String get errConsentimiento => 'Non se puido gardar o consentimento.';
+
+  @override
+  String get misDatos => 'Os meus datos';
+
+  @override
+  String get misDatosAyuda =>
+      'Podes descargar unha copia dos teus datos ou eliminar a túa conta. A ficha dun menor sen uso bórrase; se xa consta en equipos ou partidos anonimízase e consérvanse os resultados.';
+
+  @override
+  String get descargarDatos => 'Descargar os meus datos';
+
+  @override
+  String get tusDatosTitulo => 'Os teus datos';
+
+  @override
+  String get copiar => 'Copiar';
+
+  @override
+  String get copiado => 'Copiado';
+
+  @override
+  String get errExportar => 'Non se puideron obter os teus datos.';
+
+  @override
+  String get eliminarCuenta => 'Eliminar a miña conta';
+
+  @override
+  String get eliminarCuentaAviso =>
+      'Eliminarase a túa conta e os teus datos persoais, tamén as fichas dos teus fillos que non teñan outro titor. Non se pode desfacer.';
+
+  @override
+  String get eliminarCuentaBtn => 'Eliminar definitivamente';
+
+  @override
+  String get errEliminarCuenta => 'Non se puido eliminar a conta.';
+
+  @override
+  String get errUnicoAdmin =>
+      'Es o único administrador da túa organización: nomea a outro antes de borrar a túa conta.';
+
+  @override
+  String get errOrganizaLigas =>
+      'Organizas ligas: transfíreas ou elimínaas antes de borrar a túa conta.';
+
+  @override
+  String get consentSinConsentimiento => 'Sen consentimento do titor';
 }

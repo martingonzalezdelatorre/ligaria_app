@@ -24,7 +24,8 @@ f.addEventListener('submit', async (e) => {
       body: JSON.stringify({
         email: d.email.trim(), password: d.password,
         // Invitados (familias, entrenadores, jugadores): sin perfil; el alta solo prospera si hay una invitación para ese correo.
-        data: invitado ? { nombre: d.nombre.trim() } : { nombre: d.nombre.trim(), perfil: d.perfil, entidad: (d.escuela || '').trim() },
+        // Se guarda cuándo y qué versión de los términos (y del contrato de encargo) se aceptó.
+        data: { ...(invitado ? { nombre: d.nombre.trim() } : { nombre: d.nombre.trim(), perfil: d.perfil, entidad: (d.escuela || '').trim() }), terminos_aceptados_en: new Date().toISOString(), terminos_version: '2026-12-14' },
       }),
     });
     const j = await r.json().catch(() => ({}));

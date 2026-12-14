@@ -6,6 +6,7 @@ import '../../core/idioma.dart';
 import '../../core/widgets.dart';
 import '../../data/categoria_edad.dart';
 import '../../data/liga_repository.dart';
+import '../../data/derechos_repository.dart';
 import '../../data/tutores_repository.dart';
 import '../../data/models.dart';
 import 'escuela_providers.dart';
@@ -111,6 +112,13 @@ class PersonasTab extends ConsumerWidget {
           if (nac != null) ...[
             const SizedBox(width: 8),
             Insignia(categoriaPorEdad(nac), color: cs.primary),
+          ],
+          if (nac != null &&
+              edadDe(nac) < 14 &&
+              ref.watch(consentimientosOrgProvider(escuelaId)).value?[p.id]?.otorgado ==
+                  false) ...[
+            const SizedBox(width: 8),
+            Insignia(context.l10n.consentSinConsentimiento, color: cs.error),
           ],
         ],
       ),
