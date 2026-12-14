@@ -71,6 +71,7 @@ void main() {
     await tester.tap(find.text('Ligas'));
     await tester.pumpAndSettle();
     expect(find.text('Liga infantil'), findsOneWidget);
-    expect(find.text('Tenis · En curso'), findsOneWidget);
+    expect(find.text('Tenis'), findsOneWidget);
+    expect(find.text('En curso'), findsOneWidget);
   });
 }
