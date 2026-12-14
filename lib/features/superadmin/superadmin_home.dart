@@ -9,8 +9,20 @@ class SuperadminHome extends ConsumerWidget {
   const SuperadminHome({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => const AreaTabs(secciones: [
-        SeccionArea(Icons.apartment_outlined, 'Organizaciones', OrganizacionesTab(), iconoActivo: Icons.apartment),
-        SeccionArea(Icons.emoji_events_outlined, 'Ligas', LigasSaTab(), iconoActivo: Icons.emoji_events),
-      ]);
+  Widget build(BuildContext context, WidgetRef ref) => const AreaTabs(
+    secciones: [
+      SeccionArea(
+        Icons.apartment_outlined,
+        'Organizaciones',
+        OrganizacionesTab(),
+        iconoActivo: Icons.apartment,
+      ),
+      SeccionArea(
+        Icons.emoji_events_outlined,
+        'Ligas',
+        LigasSaTab(),
+        iconoActivo: Icons.emoji_events,
+      ),
+    ],
+  );
 }

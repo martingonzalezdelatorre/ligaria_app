@@ -144,13 +144,17 @@ const roles = <String, ({Pertenencia p, List<String> ve, List<String> noVe})>{
   ),
 };
 
+const _cortas = {'Jugadores y tutores': 'Personas', 'Mis ligas': 'Organizar'};
+
 void main() {
   for (final entrada in roles.entries) {
     for (final (nombre, tam) in [('móvil', const Size(390, 844)), ('escritorio', const Size(1366, 800))]) {
       testWidgets('${entrada.key} · $nombre: abre su área sin errores y solo con sus secciones', (t) async {
         await abrir(t, [entrada.value.p], tam: tam);
         expect(tester(t), isNull, reason: 'excepción al pintar el área');
-        for (final s in entrada.value.ve) {
+        for (final s0 in entrada.value.ve) {
+          // En móvil la barra inferior usa etiquetas abreviadas.
+          final s = nombre == 'móvil' ? (_cortas[s0] ?? s0) : s0;
           expect(find.text(s), findsWidgets, reason: 'debería ver la sección «$s»');
         }
         for (final s in entrada.value.noVe) {

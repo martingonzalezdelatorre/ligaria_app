@@ -1,0 +1,48 @@
+using System.Net;
+using System.Net.Mail;
+using IberiaTechnology.Ligariaia.Services.Application.Abstractions;
+using IberiaTechnology.Ligariaia.Services.Domain.Entities;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Security;
+
+public sealed class ResetOptions
+{
+    public const string Section = "Reset";
+    /// <summary>URL de la pantalla de restablecer contraseña de la app/landing; recibe ?email=…&token=….</summary>
+    public string UrlBase { get; set; } = "";
+    /// <summary>Solo desarrollo: escribe el enlace en el log cuando no hay SMTP.</summary>
+    public bool LogLinks { get; set; }
+    public string SmtpHost { get; set; } = "";
+    public int SmtpPort { get; set; } = 587;
+    public string SmtpUser { get; set; } = "";
+    public string SmtpPassword { get; set; } = "";
+    public bool SmtpSsl { get; set; } = true;
+    public string From { get; set; } = "";
+}
+
+public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, ILogger<SmtpPasswordResetNotifier> log) : IPasswordResetNotifier
+{
+    public async Task EnviarAsync(Usuario usuario, string token, CancellationToken ct)
+    {
+        var o = options.Value;
+        var enlace = $"{o.UrlBase}{(o.UrlBase.Contains('?') ? '&' : '?')}email={Uri.EscapeDataString(usuario.Email)}&token={Uri.EscapeDataString(token)}";
+
+        if (string.IsNullOrWhiteSpace(o.SmtpHost))
+        {
+            if (o.LogLinks) log.LogWarning("Enlace de recuperación para {Email}: {Enlace}", usuario.Email, enlace);
+            else log.LogError("SMTP no configurado (Reset:SmtpHost): no se pudo enviar la recuperación de contraseña.");
+            return;
+        }
+
+        using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
+        if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
+        using var msg = new MailMessage(o.From, usuario.Email)
+        {
+            Subject = "Restablece tu contraseña",
+            Body = $"Hola{(string.IsNullOrWhiteSpace(usuario.Nombre) ? "" : " " + usuario.Nombre)},\n\nPara elegir una contraseña nueva abre este enlace (caduca en 1 hora):\n{enlace}\n\nSi no lo has pedido tú, ignora este mensaje.",
+        };
+        await smtp.SendMailAsync(msg, ct);
+    }
+}

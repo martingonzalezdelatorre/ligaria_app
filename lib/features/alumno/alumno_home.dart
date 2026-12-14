@@ -9,8 +9,20 @@ class AlumnoHome extends ConsumerWidget {
   const AlumnoHome({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => const AreaTabs(secciones: [
-        SeccionArea(Icons.emoji_events_outlined, 'Liga', LigaTab(), iconoActivo: Icons.emoji_events),
-        SeccionArea(Icons.badge_outlined, 'Mi ficha', FichaTab(), iconoActivo: Icons.badge),
-      ]);
+  Widget build(BuildContext context, WidgetRef ref) => const AreaTabs(
+    secciones: [
+      SeccionArea(
+        Icons.emoji_events_outlined,
+        'Liga',
+        LigaTab(),
+        iconoActivo: Icons.emoji_events,
+      ),
+      SeccionArea(
+        Icons.badge_outlined,
+        'Mi ficha',
+        FichaTab(),
+        iconoActivo: Icons.badge,
+      ),
+    ],
+  );
 }

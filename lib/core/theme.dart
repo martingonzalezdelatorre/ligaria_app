@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _acento = Color(0xFFFF8A3D); // naranja
-
 /// Anchos de referencia para el diseño adaptable.
 class Pantalla {
   static const double compacta = 600;
@@ -12,214 +10,328 @@ class Pantalla {
   static bool esAncha(BuildContext c) => MediaQuery.sizeOf(c).width >= media;
 }
 
-/// Paleta "punch" (compartida con Socio+).
-const tinta = Color(0xFF06110E);
-const lima = Color(0xFFC6FF3D);
-const menta = Color(0xFF14C79A);
-const verdeMarca = Color(0xFF0E7C66);
-const cristal = Color(0x0FFFFFFF); // blanco 6 %
-const bordeCristal = Color(0x1FFFFFFF); // blanco 12 %
-const superficieOscura = Color(0xFF101D19);
+/// Paleta: claro y limpio. Verde pista como único color de marca; el resto, neutros.
+const tinta = Color(0xFF14201B); // texto principal
+const verdeMarca = Color(0xFF0B7A5A); // acción principal
+const verdeMarcaOscuro = Color(0xFF085C44);
+const verdeSuave = Color(0xFFE5F3ED); // fondos de énfasis suave
+const fondoApp = Color(0xFFF6F7F6); // fondo de pantalla
+const superficieClara = Colors.white; // tarjetas
+const bordeSuave = Color(0xFFE4E8E6);
+const textoSecundario = Color(0xFF5B6B64);
+const _acento = Color(0xFFE8A317); // ámbar: destacados puntuales
 
-/// Tema único, oscuro, con lima eléctrico como color principal.
-ThemeData _construir(Brightness _) {
-  final cs = ColorScheme.fromSeed(seedColor: lima, brightness: Brightness.dark).copyWith(
-    primary: lima,
-    onPrimary: tinta,
-    primaryContainer: const Color(0xFF2B3F10),
-    onPrimaryContainer: lima,
-    secondary: menta,
-    onSecondary: tinta,
-    tertiary: _acento,
-    onTertiary: tinta,
-    surface: tinta,
-    onSurface: Colors.white,
-    onSurfaceVariant: const Color(0xFFD3E0DA),
-    outline: const Color(0xFF3F524A),
-    outlineVariant: const Color(0xFF26372F),
-    surfaceContainerLowest: tinta,
-    surfaceContainerLow: const Color(0xFF0C1814),
-    surfaceContainer: superficieOscura,
-    surfaceContainerHigh: const Color(0xFF16261F),
-    surfaceContainerHighest: const Color(0xFF1C2F27),
+ThemeData _construir(Brightness brillo) {
+  final claro = brillo == Brightness.light;
+  final cs = claro
+      ? ColorScheme.fromSeed(
+          seedColor: verdeMarca,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: verdeMarca,
+          onPrimary: Colors.white,
+          primaryContainer: verdeSuave,
+          onPrimaryContainer: verdeMarcaOscuro,
+          secondary: const Color(0xFF3D5A80),
+          onSecondary: Colors.white,
+          tertiary: _acento,
+          onTertiary: tinta,
+          surface: fondoApp,
+          onSurface: tinta,
+          onSurfaceVariant: textoSecundario,
+          outline: const Color(0xFFB9C4BF),
+          outlineVariant: bordeSuave,
+          surfaceContainerLowest: superficieClara,
+          surfaceContainerLow: const Color(0xFFFAFBFA),
+          surfaceContainer: const Color(0xFFF0F3F1),
+          surfaceContainerHigh: const Color(0xFFEAEEEC),
+          surfaceContainerHighest: const Color(0xFFE3E8E6),
+        )
+      : ColorScheme.fromSeed(
+          seedColor: verdeMarca,
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: const Color(0xFF4FD1A5),
+          onPrimary: const Color(0xFF00291D),
+          surface: const Color(0xFF111715),
+          surfaceContainerLowest: const Color(0xFF0D1311),
+          surfaceContainerLow: const Color(0xFF161D1A),
+          surfaceContainer: const Color(0xFF1A2220),
+          surfaceContainerHigh: const Color(0xFF1F2825),
+          surfaceContainerHighest: const Color(0xFF26302D),
+          outlineVariant: const Color(0xFF2B3632),
+        );
+
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: cs,
+    brightness: brillo,
   );
-
-  final base = ThemeData(useMaterial3: true, colorScheme: cs);
-  final t = base.textTheme.apply(bodyColor: Colors.white, displayColor: Colors.white);
+  final t = base.textTheme.apply(
+    bodyColor: cs.onSurface,
+    displayColor: cs.onSurface,
+  );
   final tt = t.copyWith(
-    displaySmall: t.displaySmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1.5),
-    headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
-    headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.8),
-    titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-    titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-    labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+    displaySmall: t.displaySmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: -1,
+    ),
+    headlineMedium: t.headlineMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: -.6,
+    ),
+    headlineSmall: t.headlineSmall?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: -.4,
+    ),
+    titleLarge: t.titleLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: -.2,
+    ),
+    titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    titleSmall: t.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+    labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w600),
   );
-  const borde = bordeCristal;
-  RoundedRectangleBorder redondo(double r) => RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
-  OutlineInputBorder campo(Color c, [double w = 1]) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
+  final borde = cs.outlineVariant;
+  final fondo = cs.surface;
+  final tarjeta = claro ? superficieClara : cs.surfaceContainer;
+  RoundedRectangleBorder redondo(double r) =>
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
+  OutlineInputBorder campo(Color c, [double w = 1]) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(12),
+    borderSide: BorderSide(color: c, width: w),
+  );
 
   return base.copyWith(
-    scaffoldBackgroundColor: tinta,
+    scaffoldBackgroundColor: fondo,
     textTheme: tt,
     visualDensity: VisualDensity.adaptivePlatformDensity,
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: tarjeta,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: tt.titleLarge?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -.5, color: Colors.white),
+      shape: Border(bottom: BorderSide(color: borde)),
+      titleTextStyle: tt.titleLarge?.copyWith(color: cs.onSurface),
     ),
     cardTheme: CardThemeData(
-      color: cristal,
+      color: tarjeta,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: borde)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: borde),
+      ),
       clipBehavior: Clip.antiAlias,
     ),
-    iconTheme: const IconThemeData(color: Colors.white),
+    iconTheme: IconThemeData(color: cs.onSurface),
     tabBarTheme: TabBarThemeData(
-      dividerColor: Colors.transparent,
-      indicatorSize: TabBarIndicatorSize.tab,
-      indicator: BoxDecoration(
-        color: lima,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [BoxShadow(color: lima.withValues(alpha: .35), blurRadius: 12)],
+      dividerColor: borde,
+      indicatorSize: TabBarIndicatorSize.label,
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(color: cs.primary, width: 3),
+        borderRadius: BorderRadius.circular(3),
       ),
-      labelColor: tinta,
-      unselectedLabelColor: Colors.white70,
+      labelColor: cs.primary,
+      unselectedLabelColor: cs.onSurfaceVariant,
       labelStyle: tt.labelLarge,
-      splashBorderRadius: BorderRadius.circular(999),
-      labelPadding: const EdgeInsets.symmetric(horizontal: 18),
-      overlayColor: WidgetStatePropertyAll(lima.withValues(alpha: .08)),
+      unselectedLabelStyle: tt.labelLarge,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+      overlayColor: WidgetStatePropertyAll(cs.primary.withValues(alpha: .06)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: cristal,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: campo(borde),
-      enabledBorder: campo(borde),
-      focusedBorder: campo(lima, 1.5),
+      fillColor: claro ? superficieClara : cs.surfaceContainerHigh,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      border: campo(cs.outline.withValues(alpha: .6)),
+      enabledBorder: campo(cs.outline.withValues(alpha: .6)),
+      focusedBorder: campo(cs.primary, 2),
       errorBorder: campo(cs.error),
       focusedErrorBorder: campo(cs.error, 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: lima,
-        foregroundColor: tinta,
+        backgroundColor: cs.primary,
+        foregroundColor: cs.onPrimary,
         minimumSize: const Size(64, 48),
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        shape: redondo(16),
-        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        shape: redondo(12),
+        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(backgroundColor: lima, foregroundColor: tinta, minimumSize: const Size(64, 48), shape: redondo(16)),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: cs.primary,
+        foregroundColor: cs.onPrimary,
+        minimumSize: const Size(64, 48),
+        shape: redondo(12),
+        elevation: 0,
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-          foregroundColor: lima, side: BorderSide(color: lima.withValues(alpha: .6)), minimumSize: const Size(64, 48), shape: redondo(16)),
+        foregroundColor: cs.onSurface,
+        side: BorderSide(color: cs.outline),
+        minimumSize: const Size(64, 48),
+        shape: redondo(12),
+      ),
     ),
-    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: lima, shape: redondo(12))),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: lima, foregroundColor: tinta, shape: redondo(16)),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: cs.primary,
+        shape: redondo(10),
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: cs.primary,
+      foregroundColor: cs.onPrimary,
+      elevation: 2,
+      shape: redondo(16),
+    ),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(),
-      side: BorderSide(color: lima.withValues(alpha: .4)),
-      backgroundColor: lima.withValues(alpha: .12),
-      labelStyle: const TextStyle(color: lima, fontWeight: FontWeight.w700, fontSize: 12),
+      side: BorderSide(color: borde),
+      backgroundColor: claro ? superficieClara : cs.surfaceContainerHigh,
+      selectedColor: cs.primaryContainer,
+      labelStyle: TextStyle(
+        color: cs.onSurface,
+        fontWeight: FontWeight.w500,
+        fontSize: 13,
+      ),
     ),
-    listTileTheme: ListTileThemeData(shape: redondo(16), iconColor: lima),
+    listTileTheme: ListTileThemeData(
+      shape: redondo(12),
+      iconColor: cs.onSurfaceVariant,
+    ),
     dialogTheme: DialogThemeData(
-      backgroundColor: superficieOscura,
+      backgroundColor: tarjeta,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28), side: const BorderSide(color: borde)),
+      shape: redondo(20),
       constraints: const BoxConstraints(minWidth: 400, maxWidth: 560),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       actionsPadding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      titleTextStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+      titleTextStyle: tt.titleLarge,
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: superficieOscura,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: tarjeta,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: lima,
-      contentTextStyle: const TextStyle(color: tinta, fontWeight: FontWeight.w700),
-      shape: redondo(16),
+      backgroundColor: tinta,
+      contentTextStyle: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w500,
+      ),
+      shape: redondo(12),
       insetPadding: const EdgeInsets.all(12),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: tinta.withValues(alpha: .85),
+      backgroundColor: tarjeta,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: lima,
-      height: 68,
+      elevation: 0,
+      indicatorColor: cs.primaryContainer,
+      height: 66,
       iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? tinta : Colors.white70)),
-      labelTextStyle: WidgetStateProperty.resolveWith((s) =>
-          TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.contains(WidgetState.selected) ? lima : Colors.white70)),
+        (s) => IconThemeData(
+          color: s.contains(WidgetState.selected)
+              ? cs.primary
+              : cs.onSurfaceVariant,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
+          fontSize: 12,
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: s.contains(WidgetState.selected)
+              ? cs.primary
+              : cs.onSurfaceVariant,
+        ),
+      ),
     ),
-    navigationRailTheme: NavigationRailThemeData(
-      backgroundColor: tinta.withValues(alpha: .6),
-      indicatorColor: lima,
-      selectedIconTheme: const IconThemeData(color: tinta),
-      unselectedIconTheme: const IconThemeData(color: Colors.white70),
-      selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.w800, color: lima),
-      unselectedLabelTextStyle: const TextStyle(color: Colors.white70),
-    ),
-    drawerTheme: const DrawerThemeData(
-      backgroundColor: superficieOscura,
+    drawerTheme: DrawerThemeData(
+      backgroundColor: tarjeta,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(right: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(20)),
+      ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: lima),
-    dividerTheme: const DividerThemeData(color: borde, space: 1, thickness: 1),
-    extensions: const [Marca(acento: _acento, borde: borde, superficie: cristal)],
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: cs.primary),
+    dividerTheme: DividerThemeData(color: borde, space: 1, thickness: 1),
+    extensions: [Marca(acento: _acento, borde: borde, superficie: tarjeta)],
   );
 }
 
-/// Colores de marca adicionales: `Theme.of(context).extension<Marca>()!`.
+/// Colores de marca adicionales: `Marca.de(context)`.
 class Marca extends ThemeExtension<Marca> {
-  const Marca({required this.acento, required this.borde, required this.superficie});
+  const Marca({
+    required this.acento,
+    required this.borde,
+    required this.superficie,
+  });
   final Color acento, borde, superficie;
   static Marca de(BuildContext c) =>
-      Theme.of(c).extension<Marca>() ?? const Marca(acento: _acento, borde: bordeCristal, superficie: cristal);
+      Theme.of(c).extension<Marca>() ??
+      const Marca(
+        acento: _acento,
+        borde: bordeSuave,
+        superficie: superficieClara,
+      );
   @override
-  Marca copyWith({Color? acento, Color? borde, Color? superficie}) =>
-      Marca(acento: acento ?? this.acento, borde: borde ?? this.borde, superficie: superficie ?? this.superficie);
+  Marca copyWith({Color? acento, Color? borde, Color? superficie}) => Marca(
+    acento: acento ?? this.acento,
+    borde: borde ?? this.borde,
+    superficie: superficie ?? this.superficie,
+  );
   @override
   Marca lerp(Marca? other, double t) => other == null
       ? this
       : Marca(
           acento: Color.lerp(acento, other.acento, t)!,
           borde: Color.lerp(borde, other.borde, t)!,
-          superficie: Color.lerp(superficie, other.superficie, t)!);
+          superficie: Color.lerp(superficie, other.superficie, t)!,
+        );
 }
 
 ThemeData temaClaro() => _construir(Brightness.light);
 ThemeData temaOscuro() => _construir(Brightness.dark);
 
-/// Modo de tema (sistema / claro / oscuro), persistido localmente.
+/// Modo de tema (sistema / claro / oscuro), persistido localmente. Por defecto, claro.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   static const _clave = 'theme_mode';
 
   @override
   ThemeMode build() {
     _cargar();
-    return ThemeMode.dark;
+    return ThemeMode.light;
   }
 
-  Future<void> _cargar() async {}
+  Future<void> _cargar() async {
+    try {
+      final v = (await SharedPreferences.getInstance()).getString(_clave);
+      final m = ThemeMode.values.where((x) => x.name == v).firstOrNull;
+      if (m != null) state = m;
+    } catch (_) {}
+  }
 
   Future<void> set(ThemeMode modo) async {
     state = modo;
     try {
-      await (await SharedPreferences.getInstance()).setString(_clave, modo.name);
+      await (await SharedPreferences.getInstance()).setString(
+        _clave,
+        modo.name,
+      );
     } catch (_) {}
   }
 }
 
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+  ThemeModeNotifier.new,
+);

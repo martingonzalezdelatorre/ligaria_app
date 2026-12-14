@@ -14,17 +14,21 @@ class LigasSaTab extends ConsumerWidget {
       value: ref.watch(saLigasProvider),
       onRetry: () => ref.invalidate(saLigasProvider),
       builder: (lista) => lista.isEmpty
-          ? const EstadoVacio(icono: Icons.emoji_events_outlined, texto: 'Todavía no hay ligas.')
+          ? const EstadoVacio(
+              icono: Icons.emoji_events_outlined,
+              texto: 'Todavía no hay ligas.',
+            )
           : RefreshIndicator(
               onRefresh: () => ref.refresh(saLigasProvider.future),
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
                   for (final l in lista)
-                    ListTile(
-                      leading: const Icon(Icons.emoji_events_outlined),
-                      title: Text(l.nombre),
-                      subtitle: Text('${l.deporte ?? 'Liga'} · ${etiquetaEstadoLiga(l.estado)}'),
+                    FilaLista(
+                      avatar: const Icon(Icons.emoji_events_outlined),
+                      titulo: l.nombre,
+                      subtitulo: l.deporte ?? 'Liga',
+                      trailing: Insignia(etiquetaEstadoLiga(l.estado)),
                     ),
                 ],
               ),

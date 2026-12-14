@@ -13,40 +13,48 @@ class _Marco extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: FondoBlobs(
-          child: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+    body: FondoApp(
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          Row(children: [
-                            const LogoLigaria(tam: 32),
-                            const SizedBox(width: 10),
-                            Text('Ligaria', style: Theme.of(context).textTheme.titleLarge),
-                          ]),
-                          const SizedBox(height: 20),
-                          Text(titulo, style: Theme.of(context).textTheme.headlineSmall),
-                          const SizedBox(height: 16),
-                          child,
+                          const LogoLigaria(tam: 32),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Ligaria',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                      Text(
+                        titulo,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 16),
+                      child,
+                    ],
                   ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Paso 1: pedir el correo para recibir el enlace.
@@ -78,7 +86,11 @@ class _RecuperarState extends ConsumerState<RecuperarPasswordPage> {
       await ref.read(authRepositoryProvider).enviarRecuperacion(_email.text);
       if (mounted) setState(() => _enviado = true);
     } catch (_) {
-      if (mounted) setState(() => _error = 'No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.');
+      if (mounted)
+        setState(
+          () => _error =
+              'No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.',
+        );
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -90,46 +102,69 @@ class _RecuperarState extends ConsumerState<RecuperarPasswordPage> {
     if (_enviado) {
       return _Marco(
         titulo: 'Revisa tu correo',
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(
-            'Si existe una cuenta con ${_email.text.trim()}, te hemos enviado un enlace para elegir una contraseña nueva. '
-            'Caduca en poco tiempo; mira también la carpeta de spam.',
-            style: TextStyle(color: cs.onSurfaceVariant),
-          ),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: () => context.go('/login'), child: const Text('Volver a iniciar sesión')),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Si existe una cuenta con ${_email.text.trim()}, te hemos enviado un enlace para elegir una contraseña nueva. '
+              'Caduca en poco tiempo; mira también la carpeta de spam.',
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: () => context.go('/login'),
+              child: const Text('Volver a iniciar sesión'),
+            ),
+          ],
+        ),
       );
     }
     return _Marco(
       titulo: 'Recuperar contraseña',
       child: Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.',
-              style: TextStyle(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(labelText: 'Correo electrónico', prefixIcon: Icon(Icons.mail_outline)),
-            validator: (v) => (v == null || !v.contains('@')) ? 'Introduce un correo válido' : null,
-            onFieldSubmitted: (_) => _enviar(),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: cs.error)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.',
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                prefixIcon: Icon(Icons.mail_outline),
+              ),
+              validator: (v) => (v == null || !v.contains('@'))
+                  ? 'Introduce un correo válido'
+                  : null,
+              onFieldSubmitted: (_) => _enviar(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: cs.error)),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _cargando ? null : _enviar,
+              child: _cargando
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Enviar enlace'),
+            ),
+            TextButton(
+              onPressed: () => context.go('/login'),
+              child: const Text('Volver'),
+            ),
           ],
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _cargando ? null : _enviar,
-            child: _cargando
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Enviar enlace'),
-          ),
-          TextButton(onPressed: () => context.go('/login'), child: const Text('Volver')),
-        ]),
+        ),
       ),
     );
   }
@@ -165,9 +200,15 @@ class _NuevaState extends ConsumerState<NuevaPasswordPage> {
     try {
       await ref.read(authRepositoryProvider).cambiarPassword(_nueva.text);
       if (!mounted) return;
-      ref.read(recuperacionProvider.notifier).terminar(); // el router nos lleva al inicio
+      ref
+          .read(recuperacionProvider.notifier)
+          .terminar(); // el router nos lleva al inicio
     } catch (_) {
-      if (mounted) setState(() => _error = 'No se pudo cambiar la contraseña. El enlace puede haber caducado: pide uno nuevo.');
+      if (mounted)
+        setState(
+          () => _error =
+              'No se pudo cambiar la contraseña. El enlace puede haber caducado: pide uno nuevo.',
+        );
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
@@ -185,36 +226,51 @@ class _NuevaState extends ConsumerState<NuevaPasswordPage> {
       titulo: 'Elige tu nueva contraseña',
       child: Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextFormField(
-            controller: _nueva,
-            obscureText: true,
-            autofillHints: const [AutofillHints.newPassword],
-            decoration: const InputDecoration(labelText: 'Nueva contraseña', prefixIcon: Icon(Icons.lock_outline)),
-            validator: (v) => (v == null || v.length < 8) ? 'Mínimo 8 caracteres' : null,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _repite,
-            obscureText: true,
-            autofillHints: const [AutofillHints.newPassword],
-            decoration: const InputDecoration(labelText: 'Repite la contraseña', prefixIcon: Icon(Icons.lock_reset)),
-            validator: (v) => v != _nueva.text ? 'Las contraseñas no coinciden' : null,
-            onFieldSubmitted: (_) => _guardar(),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: cs.error)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _nueva,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(
+                labelText: 'Nueva contraseña',
+                prefixIcon: Icon(Icons.lock_outline),
+              ),
+              validator: (v) =>
+                  (v == null || v.length < 8) ? 'Mínimo 8 caracteres' : null,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _repite,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(
+                labelText: 'Repite la contraseña',
+                prefixIcon: Icon(Icons.lock_reset),
+              ),
+              validator: (v) =>
+                  v != _nueva.text ? 'Las contraseñas no coinciden' : null,
+              onFieldSubmitted: (_) => _guardar(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: TextStyle(color: cs.error)),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _cargando ? null : _guardar,
+              child: _cargando
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Guardar contraseña'),
+            ),
+            TextButton(onPressed: _cancelar, child: const Text('Cancelar')),
           ],
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: _cargando ? null : _guardar,
-            child: _cargando
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Guardar contraseña'),
-          ),
-          TextButton(onPressed: _cancelar, child: const Text('Cancelar')),
-        ]),
+        ),
       ),
     );
   }

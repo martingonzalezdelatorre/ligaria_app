@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/auth.dart';
 import '../../core/formulario.dart';
-import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
 class CuentaPage extends ConsumerStatefulWidget {
@@ -33,21 +33,31 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
     }
   }
 
-  Widget _seccion(BuildContext context, IconData icono, String titulo, Widget hijo) {
+  Widget _seccion(
+    BuildContext context,
+    IconData icono,
+    String titulo,
+    Widget hijo,
+  ) {
     final tema = Theme.of(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Icon(icono, color: tema.colorScheme.primary, size: 22),
-            const SizedBox(width: 10),
-            Text(titulo, style: tema.textTheme.titleMedium),
-          ]),
-          const SizedBox(height: 14),
-          hijo,
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(icono, color: tema.colorScheme.primary, size: 22),
+                const SizedBox(width: 10),
+                Text(titulo, style: tema.textTheme.titleMedium),
+              ],
+            ),
+            const SizedBox(height: 14),
+            hijo,
+          ],
+        ),
       ),
     );
   }
@@ -64,18 +74,32 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [lima.withValues(alpha: .16), menta.withValues(alpha: .04)]),
+          color: cs.primaryContainer.withValues(alpha: .5),
         ),
-        child: Row(children: [
-          AvatarEquipo(email.isEmpty ? '?' : email, tam: 56),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tu cuenta', style: tema.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
-              Text(email, style: tema.textTheme.titleMedium, overflow: TextOverflow.ellipsis),
-            ]),
-          ),
-        ]),
+        child: Row(
+          children: [
+            AvatarEquipo(email.isEmpty ? '?' : email, tam: 56),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Tu cuenta',
+                    style: tema.textTheme.labelMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    email,
+                    style: tema.textTheme.titleMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -85,22 +109,37 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
       'Cambiar contraseña',
       Form(
         key: _form,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          TextFormField(
-            controller: _nueva,
-            obscureText: true,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _cambiar(),
-            decoration: decoracionCampo('Nueva contraseña', Icons.password, ayuda: 'Al menos 8 caracteres'),
-            validator: (v) => (v == null || v.length < 8) ? 'Mínimo 8 caracteres' : null,
-          ),
-          const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerRight,
-            child: FilledButton(onPressed: _cambiar, child: const Text('Actualizar')),
-          ),
-          if (_mensaje != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_mensaje!)),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _nueva,
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _cambiar(),
+              decoration: decoracionCampo(
+                'Nueva contraseña',
+                Icons.password,
+                ayuda: 'Al menos 8 caracteres',
+              ),
+              validator: (v) =>
+                  (v == null || v.length < 8) ? 'Mínimo 8 caracteres' : null,
+            ),
+            const SizedBox(height: 14),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: _cambiar,
+                child: const Text('Actualizar'),
+              ),
+            ),
+            if (_mensaje != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_mensaje!),
+              ),
+          ],
+        ),
       ),
     );
 
@@ -118,8 +157,19 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
           children: [
             cabecera,
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.help_outline),
+                title: const Text('Tutorial de la app'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/tutorial'),
+              ),
+            ),
             password,
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: salir),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: salir,
+            ),
           ],
         ),
       ),

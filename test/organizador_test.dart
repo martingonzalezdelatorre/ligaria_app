@@ -108,7 +108,7 @@ void main() {
 
     await tester.pumpWidget(_app(repo, const Scaffold(body: LigasTab(escuelaId: 'e1'))));
     await tester.pumpAndSettle();
-    expect(find.text('Tenis · Abierta a inscripción'), findsOneWidget);
+    expect(find.text('Abierta a inscripción'), findsOneWidget);
 
     await tester.tap(find.text('Generar calendario'));
     await tester.pumpAndSettle();

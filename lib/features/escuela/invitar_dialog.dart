@@ -9,11 +9,20 @@ import 'escuela_providers.dart';
 
 /// Diálogo para invitar a un usuario por email con un rol.
 /// Con [rolFijo] y [jugadorFijo] (desde la ficha de una persona) solo pide el correo.
-Future<void> mostrarInvitar(BuildContext context, WidgetRef ref, String escuelaId,
-    {Rol? rolFijo, JugadorLite? jugadorFijo}) async {
+Future<void> mostrarInvitar(
+  BuildContext context,
+  WidgetRef ref,
+  String escuelaId, {
+  Rol? rolFijo,
+  JugadorLite? jugadorFijo,
+}) async {
   final ok = await mostrarFormulario<bool>(
     context,
-    (_) => _InvitarDialog(escuelaId: escuelaId, rolFijo: rolFijo, jugadorFijo: jugadorFijo),
+    (_) => _InvitarDialog(
+      escuelaId: escuelaId,
+      rolFijo: rolFijo,
+      jugadorFijo: jugadorFijo,
+    ),
   );
   if (ok == true) {
     ref.invalidate(usuariosEscuelaProvider(escuelaId));
@@ -22,7 +31,11 @@ Future<void> mostrarInvitar(BuildContext context, WidgetRef ref, String escuelaI
 }
 
 class _InvitarDialog extends ConsumerStatefulWidget {
-  const _InvitarDialog({required this.escuelaId, this.rolFijo, this.jugadorFijo});
+  const _InvitarDialog({
+    required this.escuelaId,
+    this.rolFijo,
+    this.jugadorFijo,
+  });
   final String escuelaId;
   final Rol? rolFijo;
   final JugadorLite? jugadorFijo;
@@ -47,10 +60,18 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
 
   Future<void> _enviar() async {
     if (!_form.currentState!.validate()) return;
-    final jugadorId = widget.jugadorFijo?.id ?? (_requierePersona ? _jugadorId : null);
+    final jugadorId =
+        widget.jugadorFijo?.id ?? (_requierePersona ? _jugadorId : null);
     setState(() => _enviando = true);
     try {
-      await ref.read(ligaRepositoryProvider).invitar(widget.escuelaId, _email.text.trim(), _rol, jugadorId: jugadorId);
+      await ref
+          .read(ligaRepositoryProvider)
+          .invitar(
+            widget.escuelaId,
+            _email.text.trim(),
+            _rol,
+            jugadorId: jugadorId,
+          );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -61,7 +82,10 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
   }
 
   static const _roles = <Rol, (IconData, String)>{
-    Rol.adminEscuela: (Icons.admin_panel_settings_outlined, 'Gestiona la escuela'),
+    Rol.adminEscuela: (
+      Icons.admin_panel_settings_outlined,
+      'Gestiona la escuela',
+    ),
     Rol.entrenador: (Icons.sports, 'Dirige equipos'),
     Rol.alumno: (Icons.sports_soccer, 'Juega y ve su liga'),
     Rol.tutor: (Icons.family_restroom, 'Padre, madre o tutor'),
@@ -70,7 +94,9 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final personas = ref.watch(jugadoresOrgProvider(widget.escuelaId)).value ?? const <JugadorLite>[];
+    final personas =
+        ref.watch(jugadoresOrgProvider(widget.escuelaId)).value ??
+        const <JugadorLite>[];
     final fija = widget.jugadorFijo;
     return HojaFormulario(
       formKey: _form,
@@ -92,8 +118,14 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
           autofillHints: const [AutofillHints.email],
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => _enviar(),
-          decoration: decoracionCampo('Correo electrónico', Icons.alternate_email, ayuda: 'nombre@ejemplo.com'),
-          validator: (v) => (v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()))
+          decoration: decoracionCampo(
+            'Correo electrónico',
+            Icons.alternate_email,
+            ayuda: 'nombre@ejemplo.com',
+          ),
+          validator: (v) =>
+              (v == null ||
+                  !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim()))
               ? 'Introduce un correo válido'
               : null,
         ),
@@ -105,8 +137,13 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
             onCambio: (r) => setState(() => _rol = r),
             opciones: [
               for (final e in _roles.entries)
-                OpcionTarjeta(e.key, etiquetaRol(e.key), e.value.$1,
-                    descripcion: e.value.$2, clave: Key('invitar-rol-${e.key.name}')),
+                OpcionTarjeta(
+                  e.key,
+                  etiquetaRol(e.key),
+                  e.value.$1,
+                  descripcion: e.value.$2,
+                  clave: Key('invitar-rol-${e.key.name}'),
+                ),
             ],
           ),
         ],
@@ -116,8 +153,14 @@ class _InvitarDialogState extends ConsumerState<_InvitarDialog> {
             key: const Key('invitar-persona'),
             initialValue: _jugadorId,
             isExpanded: true,
-            decoration: decoracionCampo(_rol == Rol.tutor ? 'Tutor de…' : 'Ficha del alumno', Icons.person_search_outlined),
-            items: [for (final p in personas) DropdownMenuItem(value: p.id, child: Text(p.nombreCompleto))],
+            decoration: decoracionCampo(
+              _rol == Rol.tutor ? 'Tutor de…' : 'Ficha del alumno',
+              Icons.person_search_outlined,
+            ),
+            items: [
+              for (final p in personas)
+                DropdownMenuItem(value: p.id, child: Text(p.nombreCompleto)),
+            ],
             validator: (v) => v == null ? 'Elige una persona' : null,
             onChanged: (v) => setState(() => _jugadorId = v),
           ),

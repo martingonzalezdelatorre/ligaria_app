@@ -24,17 +24,29 @@ class UsuariosTab extends ConsumerWidget {
         value: datos,
         onRetry: () => ref.invalidate(usuariosEscuelaProvider(escuelaId)),
         builder: (lista) => lista.isEmpty
-            ? const EstadoVacio(icono: Icons.people_outline, texto: 'Aún no hay usuarios en esta escuela.')
+            ? const EstadoVacio(
+                icono: Icons.people_outline,
+                texto: 'Aún no hay usuarios en esta escuela.',
+              )
             : RefreshIndicator(
-                onRefresh: () async => ref.invalidate(usuariosEscuelaProvider(escuelaId)),
-                child: ListView(padding: const EdgeInsets.only(bottom: 88), children: [
-                  for (final u in lista)
-                    ListTile(
-                      leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                      title: Text(u.nombre?.isNotEmpty == true ? u.nombre! : u.email),
-                      subtitle: Text('${u.email} · ${_rolLegible(u.rol)}'),
-                    ),
-                ]),
+                onRefresh: () async =>
+                    ref.invalidate(usuariosEscuelaProvider(escuelaId)),
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  children: [
+                    for (final u in lista)
+                      FilaLista(
+                        avatar: AvatarEquipo(
+                          u.nombre?.isNotEmpty == true ? u.nombre! : u.email,
+                          tam: 42,
+                        ),
+                        titulo: u.nombre?.isNotEmpty == true
+                            ? u.nombre!
+                            : u.email,
+                        subtitulo: '${u.email} · ${_rolLegible(u.rol)}',
+                      ),
+                  ],
+                ),
               ),
       ),
     );

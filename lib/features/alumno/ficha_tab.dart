@@ -22,7 +22,10 @@ class FichaTab extends ConsumerWidget {
       onRetry: () => ref.invalidate(misFichasProvider),
       builder: (fichas) {
         if (fichas.isEmpty) {
-          return const EstadoVacio(icono: Icons.badge_outlined, texto: 'No hay fichas asociadas a tu cuenta.');
+          return const EstadoVacio(
+            icono: Icons.badge_outlined,
+            texto: 'No hay fichas asociadas a tu cuenta.',
+          );
         }
         return RefreshIndicator(
           onRefresh: () async {
@@ -34,12 +37,18 @@ class FichaTab extends ConsumerWidget {
             children: [
               for (final f in fichas)
                 ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.person_outline),
+                  ),
                   title: Text(f.nombreCompleto),
-                  subtitle: Text('${f.escuela ?? 'Sin organización'} · ${f.relacion == 'tutor' ? 'Tutelado/a' : 'Mi ficha'}'),
+                  subtitle: Text(
+                    '${f.escuela ?? 'Sin organización'} · ${f.relacion == 'tutor' ? 'Tutelado/a' : 'Mi ficha'}',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => FichaDetallePage(jugadorId: f.jugadorId)),
+                    MaterialPageRoute<void>(
+                      builder: (_) => FichaDetallePage(jugadorId: f.jugadorId),
+                    ),
                   ),
                 ),
             ],
@@ -65,7 +74,11 @@ class FichaDetallePage extends ConsumerWidget {
           ? AsyncView<List<Ficha>>(
               value: fichas,
               onRetry: () => ref.invalidate(misFichasProvider),
-              builder: (_) => const EstadoVacio(icono: Icons.badge_outlined, texto: 'Ficha no disponible.'))
+              builder: (_) => const EstadoVacio(
+                icono: Icons.badge_outlined,
+                texto: 'Ficha no disponible.',
+              ),
+            )
           : _contenido(context, ref, f),
     );
   }
@@ -74,30 +87,50 @@ class FichaDetallePage extends ConsumerWidget {
     final tema = Theme.of(context);
     final nac = f.fechaNacimiento;
     final equipos = ref.watch(misEquiposProvider).value ?? const <MiEquipo>[];
-    final suyos = equipos.where((e) => e.rol != 'entrenador').map((e) => e.equipo).toSet();
+    final suyos = equipos
+        .where((e) => e.rol != 'entrenador')
+        .map((e) => e.equipo)
+        .toSet();
     Widget dato(IconData i, String etiqueta, String valor) => ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(i),
-          title: Text(etiqueta, style: tema.textTheme.bodySmall),
-          subtitle: Text(valor, style: tema.textTheme.bodyLarge),
-        );
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(i),
+      title: Text(etiqueta, style: tema.textTheme.bodySmall),
+      subtitle: Text(valor, style: tema.textTheme.bodyLarge),
+    );
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(f.nombreCompleto, style: tema.textTheme.headlineSmall),
-        Text(f.escuela ?? 'Sin organización',
-            style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
+        Text(
+          f.escuela ?? 'Sin organización',
+          style: tema.textTheme.bodyMedium?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 16),
-        if (nac != null) dato(Icons.cake_outlined, 'Edad', '${edadDe(nac)} años · ${fechaLarga(nac)}'),
+        if (nac != null)
+          dato(
+            Icons.cake_outlined,
+            'Edad',
+            '${edadDe(nac)} años · ${fechaLarga(nac)}',
+          ),
         dato(Icons.leaderboard_outlined, 'Nivel', f.nivel ?? '—'),
-        dato(Icons.front_hand_outlined, 'Mano dominante', etiquetaMano(f.manoDominante)),
+        dato(
+          Icons.front_hand_outlined,
+          'Mano dominante',
+          etiquetaMano(f.manoDominante),
+        ),
         dato(Icons.wc_outlined, 'Género', etiquetaGenero(f.genero)),
-        if (suyos.isNotEmpty) dato(Icons.groups_outlined, 'Equipos', suyos.join(' · ')),
+        if (suyos.isNotEmpty)
+          dato(Icons.groups_outlined, 'Equipos', suyos.join(' · ')),
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Text(
-              'Otras escuelas que compiten contra tu equipo solo ven tu nombre y la inicial del apellido junto a los resultados.',
-              style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant)),
+            'Otras escuelas que compiten contra tu equipo solo ven tu nombre y la inicial del apellido junto a los resultados.',
+            style: tema.textTheme.bodySmall?.copyWith(
+              color: tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
       ],
     );

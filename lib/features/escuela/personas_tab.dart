@@ -26,12 +26,17 @@ class PersonasTab extends ConsumerWidget {
         value: datos,
         onRetry: () => ref.invalidate(jugadoresOrgProvider(escuelaId)),
         builder: (lista) => lista.isEmpty
-            ? const EstadoVacio(icono: Icons.child_care, texto: 'Todavía no hay jugadores. Añade el primero.')
+            ? const EstadoVacio(
+                icono: Icons.child_care,
+                texto: 'Todavía no hay jugadores. Añade el primero.',
+              )
             : RefreshIndicator(
-                onRefresh: () async => ref.invalidate(jugadoresOrgProvider(escuelaId)),
-                child: ListView(padding: const EdgeInsets.only(bottom: 88), children: [
-                  for (final p in lista) _fila(context, ref, p),
-                ]),
+                onRefresh: () async =>
+                    ref.invalidate(jugadoresOrgProvider(escuelaId)),
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  children: [for (final p in lista) _fila(context, ref, p)],
+                ),
               ),
       ),
     );
@@ -39,14 +44,21 @@ class PersonasTab extends ConsumerWidget {
 
   Widget _fila(BuildContext context, WidgetRef ref, JugadorLite p) {
     final nac = p.fechaNacimiento;
-    return ListTile(
-      leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-      title: Text(p.nombreCompleto),
-      subtitle: Text(nac == null ? 'Sin fecha de nacimiento' : '${edadDe(nac)} años · ${fechaLarga(nac)}'),
+    return FilaLista(
+      avatar: AvatarEquipo(p.nombreCompleto, tam: 42),
+      titulo: p.nombreCompleto,
+      subtitulo: nac == null
+          ? 'Sin fecha de nacimiento'
+          : '${edadDe(nac)} años · ${fechaLarga(nac)}',
       trailing: PopupMenuButton<String>(
         tooltip: 'Invitar',
-        onSelected: (v) => mostrarInvitar(context, ref, escuelaId,
-            rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno, jugadorFijo: p),
+        onSelected: (v) => mostrarInvitar(
+          context,
+          ref,
+          escuelaId,
+          rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno,
+          jugadorFijo: p,
+        ),
         itemBuilder: (_) => const [
           PopupMenuItem(value: 'tutor', child: Text('Invitar a su tutor')),
           PopupMenuItem(value: 'alumno', child: Text('Invitar como alumno')),
@@ -56,7 +68,10 @@ class PersonasTab extends ConsumerWidget {
   }
 
   Future<void> _nueva(BuildContext context, WidgetRef ref) async {
-    final ok = await mostrarFormulario<bool>(context, (_) => _NuevaPersonaDialog(escuelaId: escuelaId));
+    final ok = await mostrarFormulario<bool>(
+      context,
+      (_) => _NuevaPersonaDialog(escuelaId: escuelaId),
+    );
     if (ok == true) {
       ref.invalidate(jugadoresOrgProvider(escuelaId));
       if (context.mounted) avisar(context, 'Persona añadida.');
@@ -68,7 +83,8 @@ class _NuevaPersonaDialog extends ConsumerStatefulWidget {
   const _NuevaPersonaDialog({required this.escuelaId});
   final String escuelaId;
   @override
-  ConsumerState<_NuevaPersonaDialog> createState() => _NuevaPersonaDialogState();
+  ConsumerState<_NuevaPersonaDialog> createState() =>
+      _NuevaPersonaDialogState();
 }
 
 class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
@@ -94,15 +110,25 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
       firstDate: DateTime(1940),
       lastDate: hoy,
     );
-    if (f != null) setState(() => _fecha.text = '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/${f.year}');
+    if (f != null)
+      setState(
+        () => _fecha.text =
+            '${f.day.toString().padLeft(2, '0')}/${f.month.toString().padLeft(2, '0')}/${f.year}',
+      );
   }
 
   Future<void> _guardar() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _enviando = true);
     try {
-      await ref.read(ligaRepositoryProvider).crearJugador(
-          widget.escuelaId, _nombre.text.trim(), _apellidos.text.trim(), parseFecha(_fecha.text)!);
+      await ref
+          .read(ligaRepositoryProvider)
+          .crearJugador(
+            widget.escuelaId,
+            _nombre.text.trim(),
+            _apellidos.text.trim(),
+            parseFecha(_fecha.text)!,
+          );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -124,7 +150,8 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
       textCapitalization: TextCapitalization.words,
       textInputAction: TextInputAction.next,
       decoration: decoracionCampo('Nombre', Icons.badge_outlined),
-      validator: (v) => (v == null || v.trim().isEmpty) ? 'Introduce el nombre' : null,
+      validator: (v) =>
+          (v == null || v.trim().isEmpty) ? 'Introduce el nombre' : null,
     );
     final apellidosCampo = TextFormField(
       key: const Key('persona-apellidos'),
@@ -137,7 +164,8 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
       formKey: _form,
       icono: Icons.person_add_alt_1_rounded,
       titulo: 'Nuevo jugador',
-      subtitulo: 'Añade al jugador a la organización. Podrás invitarlo a él o a su tutor después.',
+      subtitulo:
+          'Añade al jugador a la organización. Podrás invitarlo a él o a su tutor después.',
       etiquetaAccion: 'Guardar jugador',
       iconoAccion: Icons.check_rounded,
       enviando: _enviando,
@@ -145,11 +173,14 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
       children: [
         LayoutBuilder(
           builder: (context, c) => c.maxWidth >= 440
-              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(child: nombreCampo),
-                  const SizedBox(width: 12),
-                  Expanded(child: apellidosCampo),
-                ])
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: nombreCampo),
+                    const SizedBox(width: 12),
+                    Expanded(child: apellidosCampo),
+                  ],
+                )
               : Column(children: [nombreCampo, espacioCampo, apellidosCampo]),
         ),
         espacioCampo,
@@ -165,7 +196,11 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
             'Fecha de nacimiento',
             Icons.cake_outlined,
             ayuda: 'dd/mm/aaaa',
-            sufijo: IconButton(tooltip: 'Elegir en el calendario', icon: const Icon(Icons.calendar_month), onPressed: _elegirFecha),
+            sufijo: IconButton(
+              tooltip: 'Elegir en el calendario',
+              icon: const Icon(Icons.calendar_month),
+              onPressed: _elegirFecha,
+            ),
           ),
           validator: (v) {
             final f = parseFecha(v ?? '');
@@ -181,9 +216,17 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
               ? const SizedBox(width: double.infinity)
               : Padding(
                   padding: const EdgeInsets.only(top: 14),
-                  child: Wrap(spacing: 8, runSpacing: 8, children: [
-                    Insignia('$edad años', color: cs.secondary, icono: Icons.cake_outlined),
-                  ]),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      Insignia(
+                        '$edad años',
+                        color: cs.secondary,
+                        icono: Icons.cake_outlined,
+                      ),
+                    ],
+                  ),
                 ),
         ),
       ],
