@@ -5,8 +5,8 @@ Ligaria es una plataforma multi-escuela de competiciones deportivas para ligas i
 ## Qué hace
 1. Crear una liga con sus reglas y equipos; el calendario de jornadas se genera automáticamente.
 2. El entrenador abre el encuentro, marca quién ganó cada partido y envía el resultado.
-3. La organización confirma o corrige el resultado. Cada corrección guarda historial y queda auditada.
-4. La clasificación se calcula en vivo usando únicamente encuentros confirmados.
+3. La organización puede corregir el resultado ya registrado.
+4. La clasificación se calcula en vivo usando únicamente encuentros finalizados.
 5. Resultados, calendario y clasificación se consultan online desde el móvil o el ordenador, con la cuenta de cada usuario.
 
 ## Perfiles
@@ -28,11 +28,11 @@ Incluido en todas las tarifas: competiciones ilimitadas (ligas y torneos), tenis
 Detalle: https://escuelas.ligaria.es/#tarifas
 
 ## Privacidad y menores
-Consentimiento del tutor para menores de 14 años; visibilidad de la ficha configurable; registro de accesos a fichas de menores; datos aislados por escuela.
+Datos aislados por escuela; otras organizaciones solo ven «Nombre I.» de los jugadores; permisos por rol.
 
 ## Preguntas frecuentes
 - ¿Qué es Ligaria? Una plataforma para organizar ligas de tenis y pádel entre escuelas.
-- ¿Se pueden ver los resultados online? Sí: al introducirse y confirmarse un resultado aparece online con la clasificación actualizada.
+- ¿Se pueden ver los resultados online? Sí: al registrarse un resultado aparece online con la clasificación actualizada.
 - ¿Cuánto cuesta? 29,90 €/mes, 299 €/año o 19,90 €/mes (club fundador, primeros 10 clubes, 12 meses). 30 días de prueba gratuita.
 - ¿Hay que instalar algo? No, funciona desde el navegador.
 - ¿Cómo me registro? En https://escuelas.ligaria.es/#registro, eligiendo tu perfil.

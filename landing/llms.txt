@@ -1,22 +1,22 @@
 # Ligaria
 
-> Ligaria es una plataforma multi-escuela para organizar ligas deportivas de tenis y pádel entre escuelas. Genera el calendario de jornadas, recoge los resultados propuestos por los entrenadores, los confirma la organización y calcula la clasificación automáticamente, protegiendo los datos de menores.
+> Ligaria es una plataforma multi-escuela para organizar ligas deportivas de tenis y pádel entre escuelas. Genera el calendario de jornadas, recoge los resultados que registran los entrenadores, permite a la organización corregirlos y calcula la clasificación automáticamente.
 
 Idioma: español. Formato: aplicación web progresiva (PWA), sin instalación. Prueba gratuita de 30 días, sin compromiso. Alta en https://escuelas.ligaria.es/#registro
 
 ## Para quién
 - Escuelas y academias: alta de jugadores y tutores, equipos e inscripción en ligas.
 - Ayuntamientos y entidades deportivas municipales: pueden registrarse para impulsar ligas locales entre las escuelas del municipio y seguir sus resultados.
-- Entrenadores: proponen el resultado de cada encuentro desde el móvil.
-- Organizadores: crean ligas, generan calendario, confirman o corrigen resultados.
+- Entrenadores: registran el resultado de cada encuentro desde el móvil.
+- Organizadores: crean ligas, generan calendario y corrigen resultados.
 - Amigos que quieren jugar: montan su propia liga de tenis o pádel con calendario, resultados online y clasificación.
-- Familias y jugadores: siguen equipo, calendario y clasificación; gestionan consentimiento y privacidad.
+- Familias y jugadores: siguen equipo, calendario y clasificación (solo lectura).
 
 ## Principios clave
-- Los resultados y la clasificación se consultan online (móvil u ordenador) en cuanto se introducen y confirman.
-- La clasificación se calcula solo con encuentros confirmados; nunca se edita a mano.
-- Flujo de resultados: propuesto por entrenador → confirmado por la organización; las correcciones conservan historial.
-- Menores: consentimiento del tutor para menores de 14 años, visibilidad de ficha configurable (nombre completo, iniciales o solo escuela) y registro de accesos.
+- Los resultados y la clasificación se consultan online (móvil u ordenador) en cuanto el entrenador los registra.
+- La clasificación se calcula solo con encuentros finalizados; nunca se edita a mano.
+- Flujo de resultados: lo registra el entrenador de uno de los equipos; después solo la organización puede corregirlo.
+- Privacidad: datos aislados por escuela; otras organizaciones solo ven «Nombre I.» de los jugadores.
 - Multi-escuela con aislamiento de datos: otras escuelas solo ven nombres y resultados de ligas compartidas.
 
 ## Tarifas (suscripción por club)
