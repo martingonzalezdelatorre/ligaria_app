@@ -13,6 +13,7 @@ Cada app tiene su carpeta `<app>/dotnet/` con su API .NET. Son dos backends inde
 |---|---|---|
 | `ConnectionStrings__LigariaIA` / `__LigariaFriends` | user-secrets o variable | variable de entorno |
 | `Jwt__Key` (≥ 32 caracteres) | opcional: se genera una clave efímera al arrancar | **obligatoria**; sin ella la API no arranca |
+| `Reset__FamiliasUrl`, `Reset__RegistroUrl` | opcionales (enlaces a localhost si se sirve la landing en local) | páginas de la web a las que apuntan los correos de invitación de familias y del resto de roles; reciben `?email=…&token=…` |
 | `Reset__UrlBase`, `Reset__From`, `Reset__SmtpHost/Port/User/Password/Ssl` | `Reset:LogLinks=true` escribe el enlace en el log | obligatorias para enviar el correo de recuperación |
 
 Generar una clave: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))`
@@ -48,3 +49,10 @@ y tienen un límite de 30 peticiones por minuto y por IP (política `publico` en
 hay que configurar los encabezados reenviados, o todas las peticiones compartirán IP. La solicitud de presentación
 admite además 3 por correo y día y 100 por hora en total (429 `DEMASIADAS_SOLICITUDES`).
 Las webs estáticas llaman a estos endpoints desde otro dominio: ponlo en `Cors:Origins` (separados por comas).
+
+## Invitaciones y verificación del correo
+
+El token de invitación (HMAC del correo con `Jwt:Key`) no se guarda en base de datos: se recalcula al reenviar el correo y al
+validar el alta. **Cambiar `Jwt:Key` invalida los enlaces de invitación ya enviados** (habría que reinvitar).
+Límite conocido: las cuentas nuevas no verifican su correo. Quien se registra con un correo ajeno *antes* de que lo inviten puede
+recibir luego la invitación en esa cuenta, porque si el correo ya existe la invitación se aplica al instante.

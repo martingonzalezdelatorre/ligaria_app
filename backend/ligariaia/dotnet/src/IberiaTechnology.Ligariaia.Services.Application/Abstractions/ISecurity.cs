@@ -36,3 +36,21 @@ public interface INotificacionEmailSender
     bool Disponible { get; }
     Task EnviarAsync(string destino, string titulo, string cuerpo, CancellationToken ct);
 }
+
+/// <summary>
+/// Prueba de que quien se registra es dueño del buzón al que se envió una invitación: el correo de invitación lleva un
+/// token que solo puede calcular el servidor (HMAC con su clave secreta). Sin él, el alta no aplica ninguna invitación.
+/// </summary>
+public interface IInvitacionTokens
+{
+    string Crear(string email);
+    bool Valido(string email, string? token);
+}
+
+/// <summary>Avisa por correo a quien aún no tiene cuenta de que lo han invitado, con el enlace que lleva el token.</summary>
+public interface IInvitacionNotifier
+{
+    /// <param name="descripcion">Qué se le invita a ser, p. ej. «entrenador/a» u «organizador/a de la liga Primavera».</param>
+    /// <returns>true si el correo salió.</returns>
+    Task<bool> EnviarAsync(string email, string escuela, string descripcion, CancellationToken ct);
+}

@@ -3,6 +3,16 @@ C.apiUrl = (C.apiUrl || '').replace(/\/+$/, '');
 document.getElementById('y').textContent = new Date().getFullYear();
 const f = document.getElementById('form'), msg = f.querySelector('.msg'), btn = f.querySelector('button');
 
+// Enlace del correo de invitación (entrenador, jugador, organizador…): /?email=…&token=…#registro.
+// El token demuestra que la invitación llegó a ese buzón; se guarda en memoria y se borra de la barra de direcciones.
+const params = new URLSearchParams(location.search);
+const invitacionToken = (params.get('token') || '').trim();
+if (params.has('token')) {
+  f.email.value = (params.get('email') || '').trim();
+  const p = f.querySelector('[name=perfil]'); p.value = 'invitado';
+  history.replaceState(null, '', location.pathname + location.hash);
+}
+
 // Versión vigente de los términos y del contrato de encargo: el servidor guarda cuándo se aceptó.
 const TERMINOS_VERSION = '2026-12-14';
 // Mensaje único a propósito: no revelar si un correo o una escuela ya existen.
@@ -27,6 +37,7 @@ f.addEventListener('submit', async (e) => {
         // Invitados (familias, entrenadores, jugadores): sin perfil; el alta solo prospera si hay una invitación para ese correo.
         ...(invitado ? {} : { perfil: d.perfil, entidad: (d.escuela || '').trim() }),
         terminosVersion: TERMINOS_VERSION,
+        invitacionToken: invitacionToken || null,
       }),
     });
     if (!r.ok) {
@@ -49,3 +60,4 @@ sel.addEventListener('change', () => {
   document.getElementById('lescuela').hidden = inv;
   document.getElementById('ayudaInvitado').hidden = !inv;
 });
+if (invitacionToken) sel.dispatchEvent(new Event('change')); // llegó por invitación: ya sabemos que es «Invitado»

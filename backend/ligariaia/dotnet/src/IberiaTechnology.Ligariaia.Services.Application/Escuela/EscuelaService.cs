@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IberiaTechnology.Ligariaia.Services.Application.Escuela;
 
 /// <summary>Personas, equipos y usuarios de una organización (sustituye a las tablas/vistas/RPC de Supabase).</summary>
-public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider clock)
+public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider clock, IInvitacionNotifier? invitaciones = null)
 {
     private static readonly string[] Categorias = ["BENJAMIN", "ALEVIN", "INFANTIL", "CADETE", "JUNIOR", "ABSOLUTO", "VETERANOS"];
     private static readonly Regex EmailRx = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);
@@ -119,6 +119,16 @@ public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider
         return await db.Invitaciones.AnyAsync(i => i.OrganizacionId == org && i.Rol.Codigo == "ENTRENADOR", ct);
     }
 
+    internal static string DescribirRol(string codigo) => codigo switch
+    {
+        "ADMIN_ESCUELAS" => "administrador/a de la escuela",
+        "ORGANIZADOR_LIGAS" => "organizador/a de ligas",
+        "ENTRENADOR" => "entrenador/a",
+        "JUGADOR" => "jugador/a",
+        "TUTOR" => "madre, padre o tutor/a",
+        _ => "miembro",
+    };
+
     public async Task<Guid> InvitarAsync(Guid uid, Guid org, InvitarRequest req, CancellationToken ct)
     {
         var rolCodigo = (req.Rol ?? "").Trim().ToUpperInvariant();
@@ -157,6 +167,12 @@ public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider
             inv.AplicadaEn = ahora;
         }
         await db.SaveChangesAsync(ct);
+        // Sin cuenta todavía: el correo de invitación lleva el enlace con el token con el que podrá darse de alta.
+        if (usuarioId is null && invitaciones is not null)
+        {
+            var escuela = await db.Organizaciones.Where(o => o.Id == org).Select(o => o.Nombre).FirstAsync(ct);
+            await invitaciones.EnviarAsync(mail, escuela, DescribirRol(rolCodigo), ct);
+        }
         return inv.Id;
     }
 

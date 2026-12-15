@@ -76,6 +76,12 @@ organización invita desde la app. La persona se registra **sin `perfil`**, con 
 invitado (si ya tenía cuenta, se le asigna al instante). Sin invitación vigente el alta se rechaza con
 `REGISTRO_SOLO_INVITACION`.
 
+El correo de invitación lleva un enlace personal con `?email=…&token=…`. El `token` (`invitacionToken` en el registro) es un HMAC
+del correo con la clave secreta de la API: demuestra que quien se registra es dueño de ese buzón. **Sin token válido el alta
+no aplica ninguna invitación pendiente**, aunque el correo esté invitado. Lo envían las invitaciones de la escuela (entrenador,
+jugador, tutor, administrador, organizador) y la de co-organizador de una liga cuando el correo aún no tiene cuenta; las familias
+tienen además su botón de reenviar. Si el correo ya tiene cuenta, la invitación se aplica al momento y no hace falta token.
+
 Ligaria Friends: el registro es abierto. Con `nombreTienda` se crea una cuenta de tienda (con su comercio);
 sin él, una cuenta de jugador.
 
@@ -102,7 +108,7 @@ final; vacía = los formularios dicen «no configurado todavía») y `appUrl`. *
 | Formulario | Endpoint |
 |---|---|
 | Alta de escuela / ayuntamiento / organizador (`landing/index.html`) | `POST api/auth/registro` |
-| Alta de familias con invitación (`landing/familias.html`) | `POST api/auth/registro` (sin `perfil`) |
+| Alta de familias con invitación (`landing/familias.html`) | `POST api/auth/registro` (sin `perfil`, con `invitacionToken` del enlace) |
 | Solicitar presentación (páginas por segmento) | `POST api/publico/solicitudes-presentacion` (las lee el ADMINISTRADOR en `GET api/admin/solicitudes-presentacion`) |
 | Alta de Friends (`landing_friends`) | `POST api/auth/registro` de la API de Friends |
 

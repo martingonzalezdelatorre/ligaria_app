@@ -6,14 +6,14 @@ using Microsoft.Extensions.Options;
 
 namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Security;
 
-/// <summary>Invitación a familias por SMTP (mismas credenciales que la recuperación de contraseña). El enlace lleva el correo ya escrito.</summary>
-public sealed class SmtpInvitacionFamiliaNotifier(IOptions<ResetOptions> options, ILogger<SmtpInvitacionFamiliaNotifier> log) : IInvitacionFamiliaNotifier
+/// <summary>Invitación a familias por SMTP (mismas credenciales que la recuperación de contraseña). El enlace lleva el correo ya escrito y el token que demuestra que la invitación llegó a ese buzón.</summary>
+public sealed class SmtpInvitacionFamiliaNotifier(IOptions<ResetOptions> options, IInvitacionTokens tokens, ILogger<SmtpInvitacionFamiliaNotifier> log) : IInvitacionFamiliaNotifier
 {
     public async Task<bool> EnviarAsync(string email, string? nombre, string escuela, IReadOnlyList<string> hijos, CancellationToken ct)
     {
         var o = options.Value;
         var baseUrl = string.IsNullOrWhiteSpace(o.FamiliasUrl) ? "https://escuelas.ligaria.es/familias.html" : o.FamiliasUrl;
-        var enlace = $"{baseUrl}{(baseUrl.Contains('?') ? '&' : '?')}email={Uri.EscapeDataString(email)}";
+        var enlace = $"{baseUrl}{(baseUrl.Contains('?') ? '&' : '?')}email={Uri.EscapeDataString(email)}&token={tokens.Crear(email)}";
         if (string.IsNullOrWhiteSpace(o.SmtpHost))
         {
             if (o.LogLinks) { log.LogWarning("Invitación de familia para {Email}: {Enlace}", email, enlace); return true; }

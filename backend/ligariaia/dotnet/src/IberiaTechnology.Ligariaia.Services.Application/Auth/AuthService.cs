@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IberiaTechnology.Ligariaia.Services.Application.Auth;
 
 /// <summary>Autenticación contra la tabla usuario de la propia base de datos.</summary>
-public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IPasswordResetNotifier notifier, TimeProvider clock)
+public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IPasswordResetNotifier notifier, IInvitacionTokens invitacionTokens, TimeProvider clock)
 {
     private const int MaxIntentos = 5;
     private static readonly TimeSpan Bloqueo = TimeSpan.FromMinutes(15);
@@ -60,10 +60,13 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
             throw new AuthException("EMAIL_EXISTE", "Ya existe una cuenta con ese correo.", 409);
 
         var ahora = clock.GetUtcNow();
-        var invitaciones = await db.Invitaciones
-            .Where(i => i.Email == mail && i.AplicadaEn == null && i.CaducaEn > ahora).ToListAsync(ct);
+        // Las invitaciones pendientes solo se aplican si el alta trae el token del correo de invitación: demuestra que
+        // quien se registra es dueño de ese buzón (si no, bastaría conocer un correo invitado para quedarse con su rol).
+        var invitaciones = invitacionTokens.Valido(mail, req.InvitacionToken)
+            ? await db.Invitaciones.Where(i => i.Email == mail && i.AplicadaEn == null && i.CaducaEn > ahora).ToListAsync(ct)
+            : [];
         if (perfil is null && invitaciones.Count == 0)
-            throw new AuthException("REGISTRO_SOLO_INVITACION", "No hay ninguna invitación vigente para este correo.", 403);
+            throw new AuthException("REGISTRO_SOLO_INVITACION", "Para registrarte por invitación usa el enlace del correo que recibiste; puede haber caducado.", 403);
 
         var nombre = Recortar(req.Nombre, 120);
         var u = new Usuario
@@ -77,7 +80,7 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
         var roles = await db.Roles.ToDictionaryAsync(r => r.Codigo, r => r.Id, ct);
         foreach (var inv in invitaciones)
         {
-            db.AsignacionesRol.Add(new AsignacionRol { Id = Guid.NewGuid(), UsuarioId = u.Id, RolId = inv.RolId, OrganizacionId = inv.OrganizacionId, CreatedAt = ahora });
+            db.AsignacionesRol.Add(new AsignacionRol { Id = Guid.NewGuid(), UsuarioId = u.Id, RolId = inv.RolId, OrganizacionId = inv.OrganizacionId, CompeticionId = inv.CompeticionId, CreatedAt = ahora });
             if (inv.JugadorId is { } jid)
             {
                 if (inv.RolId == roles["TUTOR"])

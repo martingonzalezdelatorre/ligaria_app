@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IberiaTechnology.Ligariaia.Services.Application.Ligas;
 
 /// <summary>Ligas (competiciones): alta y configuración, categorías, inscripciones, invitaciones y organizadores.</summary>
-public sealed class LigasService(IAppDbContext db, Acceso acceso, TimeProvider clock, Notificaciones.Notificador? avisos = null)
+public sealed class LigasService(IAppDbContext db, Acceso acceso, TimeProvider clock, Notificaciones.Notificador? avisos = null, IInvitacionNotifier? invitaciones = null)
 {
     private static readonly string[] Categorias = ["BENJAMIN", "ALEVIN", "INFANTIL", "CADETE", "JUNIOR", "ABSOLUTO", "VETERANOS"];
     private static readonly string[] Desempates = ["ENFRENTAMIENTO", "DIF_PARTIDOS", "DIF_SETS", "DIF_JUEGOS"];
@@ -390,6 +390,11 @@ public sealed class LigasService(IAppDbContext db, Acceso acceso, TimeProvider c
                 throw NegocioException.Conflicto("YA_INVITADO", "Ya está invitado como organizador de esta liga.");
             db.Invitaciones.Add(new Invitacion { Id = Guid.NewGuid(), OrganizacionId = c.OrganizacionId, Email = mail, RolId = rol.Id, CompeticionId = comp, CreatedAt = ahora, CaducaEn = ahora.AddDays(30) });
             await db.SaveChangesAsync(ct);
+            if (invitaciones is not null)
+            {
+                var escuela = await db.Organizaciones.Where(o => o.Id == c.OrganizacionId).Select(o => o.Nombre).FirstAsync(ct);
+                await invitaciones.EnviarAsync(mail, escuela, $"organizador/a de la liga «{c.Nombre}»", ct);
+            }
             return "invitado";
         }
         if (await db.AsignacionesRol.AnyAsync(a => a.UsuarioId == u && a.OrganizacionId == c.OrganizacionId && (a.Rol.Codigo == "ADMIN_ESCUELAS" || a.Rol.Codigo == "ORGANIZADOR_LIGAS"), ct))

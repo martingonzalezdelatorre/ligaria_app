@@ -22,6 +22,8 @@ public sealed class ResetOptions
     public string From { get; set; } = "";
     /// <summary>Página de registro de familias (recibe ?email=…).</summary>
     public string FamiliasUrl { get; set; } = "";
+    /// <summary>Página de alta por invitación (entrenadores, jugadores, organizadores): recibe ?email=…&token=… y el ancla #registro.</summary>
+    public string RegistroUrl { get; set; } = "";
 }
 
 public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, ILogger<SmtpPasswordResetNotifier> log) : IPasswordResetNotifier
