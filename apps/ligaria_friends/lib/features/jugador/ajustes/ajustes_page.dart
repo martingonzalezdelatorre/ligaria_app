@@ -109,13 +109,13 @@ class _AjustesPageState extends State<AjustesPage> {
   }
 
   Future<void> _cambiarPassword() async {
-    final nueva = await showDialog<String>(
+    final cambio = await showDialog<(String, String)>(
       context: context,
       builder: (_) => const _DialogoPassword(),
     );
-    if (nueva == null || !mounted) return;
+    if (cambio == null || !mounted) return;
     try {
-      await widget.auth!.cambiarPassword(nueva);
+      await widget.auth!.cambiarPassword(cambio.$2, actual: cambio.$1);
       if (mounted) avisar(context, context.l10n.contrasenaActualizada);
     } on AuthException catch (e) {
       if (mounted) avisar(context, e.mensaje);
@@ -509,12 +509,14 @@ class _DialogoPassword extends StatefulWidget {
 
 class _DialogoPasswordState extends State<_DialogoPassword> {
   final _form = GlobalKey<FormState>();
+  final _actual = TextEditingController();
   final _nueva = TextEditingController();
   final _repetir = TextEditingController();
   bool _ver = false;
 
   @override
   void dispose() {
+    _actual.dispose();
     _nueva.dispose();
     _repetir.dispose();
     super.dispose();
@@ -531,9 +533,16 @@ class _DialogoPasswordState extends State<_DialogoPassword> {
           mainAxisSize: MainAxisSize.min,
           children: [
             CampoTextoForm(
-              controller: _nueva,
+              controller: _actual,
               obscureText: !_ver,
               autofocus: true,
+              decoration: InputDecoration(labelText: context.l10n.contrasenaActual),
+              validator: (v) => (v ?? '').isEmpty ? context.l10n.introduceContrasena : null,
+            ),
+            const SizedBox(height: 14),
+            CampoTextoForm(
+              controller: _nueva,
+              obscureText: !_ver,
               decoration: InputDecoration(
                 labelText: context.l10n.contrasenaNueva,
                 suffixIcon: IconButton(
@@ -565,7 +574,7 @@ class _DialogoPasswordState extends State<_DialogoPassword> {
       FilledButton(
         onPressed: () {
           if (_form.currentState!.validate()) {
-            Navigator.pop(context, _nueva.text);
+            Navigator.pop(context, (_actual.text, _nueva.text));
           }
         },
         child: Text(context.l10n.cambiar),

@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../grupos/grupos_repositorio.dart';
 import '../ligas/ligas_repositorio.dart';
 import '../../../core/idioma.dart';
@@ -45,7 +44,7 @@ class Amistoso {
   );
 }
 
-/// Acceso a amistosos. [AmistososSupabase] en producción, [AmistososDemo] sin configuración.
+/// Acceso a amistosos. [ApiAmistosos] en producción, [AmistososDemo] sin configuración.
 abstract class AmistososRepositorio {
   /// [grupoId] `null`: los amistosos sin grupo.
   Future<List<Amistoso>> amistosos(String? grupoId);
@@ -68,85 +67,6 @@ abstract class AmistososRepositorio {
     List<List<int>> sets, {
     String? puntos,
   });
-}
-
-class AmistososSupabase implements AmistososRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  @override
-  Future<List<Amistoso>> amistosos(String? grupoId) => _traducir(() async {
-    final base = _c.from('v_amistosos').select();
-    final filas =
-        await (grupoId == null
-                ? base.filter('grupo_id', 'is', null)
-                : base.eq('grupo_id', grupoId))
-            .order('created_at', ascending: false);
-    return filas.map(Amistoso.desdeFila).toList();
-  });
-
-  @override
-  Future<void> crear({
-    String? grupoId,
-    required Deporte deporte,
-    required List<String> local,
-    required List<String> visitante,
-    required int setsParaGanar,
-    DateTime? fechaHora,
-    String? lugar,
-  }) => _traducir(
-    () => _c.rpc(
-      'crear_amistoso',
-      params: {
-        'p_grupo': grupoId,
-        'p_deporte': deporte.codigo,
-        'p_local': local,
-        'p_visitante': visitante,
-        'p_fecha': fechaHora?.toUtc().toIso8601String(),
-        'p_lugar': lugar,
-        'p_sets_para_ganar': setsParaGanar,
-      },
-    ),
-  );
-
-  @override
-  Future<void> registrarResultado(
-    String amistosoId,
-    List<List<int>> sets, {
-    String? puntos,
-  }) async {
-    await _traducir(
-      () => _c.rpc(
-        'registrar_resultado_amistoso',
-        params: {
-          'p_amistoso': amistosoId,
-          'p_sets': [
-            for (final s in sets) {'local': s[0], 'visitante': s[1]},
-          ],
-        },
-      ),
-    );
-    if (puntos == null || puntos.isEmpty) return;
-    try {
-      await _c.rpc(
-        'guardar_puntos',
-        params: {
-          'p_amistoso': amistosoId,
-          'p_partido': null,
-          'p_puntos': puntos,
-        },
-      );
-    } on PostgrestException {
-      // El resultado ya está guardado; sin los puntos solo faltan las estadísticas de puntos.
-    }
-  }
-
-  Future<T> _traducir<T>(Future<T> Function() accion) async {
-    try {
-      return await accion();
-    } on PostgrestException catch (e) {
-      throw LigasException(e.message);
-    }
-  }
 }
 
 /// En memoria; los nombres salen de los miembros del grupo demo.

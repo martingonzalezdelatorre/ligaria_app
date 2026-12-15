@@ -1,21 +1,33 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:ligaria_notificaciones/ligaria_notificaciones.dart' show NotificacionesServicio;
 import 'package:ligaria_ui/ligaria_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+import 'core/api.dart';
 import 'core/config.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/idioma.dart';
 import 'core/invitacion.dart';
+import 'core/notificaciones.dart';
+import 'features/auth/api_auth.dart';
 import 'features/auth/registro_page.dart';
 import 'features/auth/auth_repositorio.dart';
 import 'features/auth/login_page.dart';
 import 'features/auth/nueva_password_page.dart';
-import 'features/auth/supabase_auth.dart';
 import 'features/jugador/amistosos/amistosos_repositorio.dart';
+import 'features/jugador/amistosos/api_amistosos.dart';
+import 'features/jugador/ajustes/api_ajustes.dart';
+import 'features/jugador/estadisticas/api_estadisticas.dart';
+import 'features/jugador/grupos/api_grupos.dart';
 import 'features/jugador/jugador_shell.dart';
+import 'features/jugador/ligas/api_confirmacion.dart';
+import 'features/jugador/ligas/api_ligas.dart';
+import 'features/jugador/ligas/api_marcador.dart';
+import 'features/jugador/ranking/api_ranking.dart';
+import 'features/jugador/social/api_social.dart';
+import 'features/jugador/store/api_store.dart';
 import 'features/jugador/store/store_repositorio.dart';
+import 'features/tienda/api_tienda.dart';
 import 'features/tienda/tienda_repositorio.dart';
 import 'features/tienda/tienda_shell.dart';
 import 'features/jugador/grupos/grupos_repositorio.dart';
@@ -30,13 +42,15 @@ import 'features/jugador/social/social_repositorio.dart';
 /// Acento propio de Friends; el resto del estilo viene de `ligaria_ui`.
 const acentoFriends = Color(0xFF8B5CF6);
 
-/// Lo fija `main()` si la app se abrió desde el enlace de recuperación (el evento puede llegar
-/// antes de que exista ningún listener).
+/// Lo fija `main()` si la app se abrió desde el enlace de recuperación (`?email=…&token=…`).
 bool recuperacionInicial = false;
+
+/// Cliente de la API de la sesión actual; `null` en modo demo.
+ApiClient? apiActual;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Pantalla de carga inmediata mientras se inicializan idioma, Supabase y repositorios.
+  // Pantalla de carga inmediata mientras se inicializan idioma, sesión y repositorios.
   runApp(const AppCargaInicial(nombre: 'Ligaria Friends', acento: acentoFriends));
   final AuthRepositorio auth;
   final GruposRepositorio grupos;
@@ -44,29 +58,29 @@ Future<void> main() async {
   final AmistososRepositorio amistosos;
   await Invitacion.cargar();
   await IdiomaControl.instancia.cargar();
-  if (AppConfig.usaSupabase) {
-    // Si venimos del enlace del correo de recuperación, hay que recordarlo antes de que Supabase consuma la URL.
-    recuperacionInicial =
-        kIsWeb &&
-        (Uri.base.fragment.contains('type=recovery') ||
-            // Invitado por email: llega con sesión pero aún sin contraseña.
-            Uri.base.fragment.contains('type=invite'));
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      publishableKey: AppConfig.supabaseAnonKey,
-    );
-    auth = SupabaseAuth();
-    grupos = GruposSupabase();
-    ligas = LigasSupabase();
-    amistosos = AmistososSupabase();
-    MarcadorRepositorio.instancia = MarcadorSupabase();
-    ConfirmacionRepositorio.instancia = ConfirmacionSupabase();
-    StoreRepositorio.instancia = StoreSupabase();
-    TiendaRepositorio.instancia = TiendaSupabase();
-    RankingRepositorio.instancia = RankingSupabase();
-    EstadisticasRepositorio.instancia = EstadisticasSupabase();
-    AjustesRepositorio.instancia = AjustesSupabase();
-    SocialRepositorio.instancia = SocialSupabase();
+  if (!AppConfig.demo) {
+    final api = ApiClient();
+    await api.cargar();
+    apiActual = api;
+    final apiAuth = ApiAuth(api);
+    // Enlace del correo de «recuperar contraseña»: la app se abre con ?email=…&token=… y pide la contraseña nueva.
+    final q = Uri.base.queryParameters;
+    if ((q['email'] ?? '').isNotEmpty && (q['token'] ?? '').isNotEmpty) {
+      apiAuth.abrirEnlaceRecuperacion(q['email']!, q['token']!);
+      recuperacionInicial = true;
+    }
+    auth = apiAuth;
+    grupos = ApiGrupos(api);
+    ligas = ApiLigas(api);
+    amistosos = ApiAmistosos(api);
+    MarcadorRepositorio.instancia = ApiMarcador(api);
+    ConfirmacionRepositorio.instancia = ApiConfirmacion(api);
+    StoreRepositorio.instancia = ApiStore(api);
+    TiendaRepositorio.instancia = ApiTienda(api);
+    RankingRepositorio.instancia = ApiRanking(api);
+    EstadisticasRepositorio.instancia = ApiEstadisticas(api);
+    AjustesRepositorio.instancia = ApiAjustes(api);
+    SocialRepositorio.instancia = ApiSocial(api);
   } else {
     // Modo demo (demo@ligaria.es / demo1234): en memoria y con datos de ejemplo.
     auth = AuthDemo();
@@ -233,7 +247,21 @@ class _SegunPerfil extends StatefulWidget {
 }
 
 class _SegunPerfilState extends State<_SegunPerfil> {
-  late final Future<TipoCuenta> _tipo = widget.auth.tipoCuenta();
+  NotificacionesServicio? _notificaciones;
+  late final Future<TipoCuenta> _tipo = _cargar();
+
+  Future<TipoCuenta> _cargar() async {
+    final api = apiActual;
+    if (api != null) _notificaciones = await crearServicioNotificaciones(api);
+    return widget.auth.tipoCuenta();
+  }
+
+  @override
+  void dispose() {
+    final n = _notificaciones;
+    if (n != null) unawaited(n.liberar());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => FutureBuilder<TipoCuenta>(
@@ -246,6 +274,7 @@ class _SegunPerfilState extends State<_SegunPerfil> {
         return TiendaShell(
           repo: TiendaRepositorio.instancia,
           onSalir: widget.auth.cerrarSesion,
+          notificaciones: _notificaciones,
         );
       }
       return _UnirseAlEntrar(
@@ -253,6 +282,7 @@ class _SegunPerfilState extends State<_SegunPerfil> {
         grupos: widget.grupos,
         ligas: widget.ligas,
         amistosos: widget.amistosos,
+        notificaciones: _notificaciones,
         onSalir: widget.auth.cerrarSesion,
       );
     },
@@ -295,12 +325,14 @@ class _UnirseAlEntrar extends StatefulWidget {
     required this.ligas,
     required this.amistosos,
     required this.onSalir,
+    this.notificaciones,
   });
   final AuthRepositorio auth;
   final GruposRepositorio grupos;
   final LigasRepositorio ligas;
   final AmistososRepositorio amistosos;
   final VoidCallback onSalir;
+  final NotificacionesServicio? notificaciones;
   @override
   State<_UnirseAlEntrar> createState() => _UnirseAlEntrarState();
 }
@@ -340,6 +372,7 @@ class _UnirseAlEntrarState extends State<_UnirseAlEntrar> {
         ligas: widget.ligas,
         amistosos: widget.amistosos,
         onSalir: widget.onSalir,
+        notificaciones: widget.notificaciones,
       );
     },
   );

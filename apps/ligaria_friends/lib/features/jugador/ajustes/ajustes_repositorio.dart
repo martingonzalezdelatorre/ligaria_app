@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../ligas/ligas_repositorio.dart';
 
 /// Provincias de España (para elegir la del usuario y que el ranking provincial coincida).
 const provinciasEspana = [
@@ -153,7 +151,7 @@ class PerfilUsuario {
       );
 }
 
-/// Ajustes de la cuenta del jugador. [AjustesSupabase] en modo real, [AjustesDemo] en demo.
+/// Ajustes de la cuenta del jugador. [ApiAjustes] en producción, [AjustesDemo] en demo.
 abstract class AjustesRepositorio {
   /// Lo fija `main()`; por defecto, en memoria.
   static AjustesRepositorio instancia = AjustesDemo();
@@ -170,61 +168,6 @@ abstract class AjustesRepositorio {
   });
 
   Future<void> establecer(Preferencia preferencia, bool valor);
-}
-
-class AjustesSupabase implements AjustesRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  Future<T> _traducir<T>(Future<T> Function() accion) async {
-    try {
-      return await accion();
-    } on PostgrestException catch (e) {
-      throw LigasException(e.message);
-    }
-  }
-
-  @override
-  Future<PerfilUsuario> perfil() => _traducir(() async {
-    final user = _c.auth.currentUser!;
-    final fila = await _c
-        .from('perfil')
-        .select(
-          'nombre, apellidos, localidad, provincia, ranking_global, '
-          'ranking_provincia, ranking_localidad, notificaciones, telefono, buscable, '
-          'telefono_visible',
-        )
-        .eq('id', user.id)
-        .maybeSingle();
-    return PerfilUsuario.desdeFila(fila ?? const {}, user.email ?? '');
-  });
-
-  @override
-  Future<void> guardarDatos({
-    required String nombre,
-    required String apellidos,
-    required String localidad,
-    required String provincia,
-    String telefono = '',
-  }) => _traducir(
-    () => _c
-        .from('perfil')
-        .update({
-          'nombre': nombre.trim(),
-          'apellidos': apellidos.trim(),
-          'localidad': localidad.trim(),
-          'provincia': provincia.trim(),
-          'telefono': telefono.trim().isEmpty ? null : telefono.trim(),
-        })
-        .eq('id', _c.auth.currentUser!.id),
-  );
-
-  @override
-  Future<void> establecer(Preferencia preferencia, bool valor) => _traducir(
-    () => _c
-        .from('perfil')
-        .update({preferencia.columna: valor})
-        .eq('id', _c.auth.currentUser!.id),
-  );
 }
 
 class AjustesDemo implements AjustesRepositorio {

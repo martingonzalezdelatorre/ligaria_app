@@ -545,6 +545,9 @@ class AppL10nFr extends AppL10n {
   String get contrasenaNueva => 'Nouveau mot de passe';
 
   @override
+  String get contrasenaActual => 'Mot de passe actuel';
+
+  @override
   String get cambiar => 'Changer';
 
   @override

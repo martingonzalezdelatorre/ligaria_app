@@ -540,6 +540,9 @@ class AppL10nCa extends AppL10n {
   String get contrasenaNueva => 'Contrasenya nova';
 
   @override
+  String get contrasenaActual => 'Contrasenya actual';
+
+  @override
   String get cambiar => 'Canvia';
 
   @override

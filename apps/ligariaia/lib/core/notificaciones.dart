@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ligaria_notificaciones/ligaria_notificaciones.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../data/api_notificaciones_repository.dart';
+import 'api.dart';
 import 'auth.dart';
 import 'config.dart';
 import 'idioma.dart';
@@ -19,14 +20,14 @@ Map<String, String> get tiposNotificacion => {
   'convocatoria': l10nActual.notifConvocatorias,
 };
 
-/// Servicio de notificaciones del usuario con sesión; `null` sin sesión o sin Supabase (demo/tests).
+/// Servicio de notificaciones del usuario con sesión; `null` sin sesión o sin API configurada (demo/tests).
 final notificacionesProvider = FutureProvider<NotificacionesServicio?>((
   ref,
 ) async {
   final uid = ref.watch(sesionProvider).value;
   if (uid == null || !AppConfig.configurada) return null;
   final servicio = NotificacionesServicio(
-    repo: NotificacionesSupabase(Supabase.instance.client),
+    repo: ApiNotificacionesRepository(ref.watch(apiProvider), usuarioId: uid),
     avisos: AvisosLocales(),
     prefs: await SharedPreferences.getInstance(),
   );

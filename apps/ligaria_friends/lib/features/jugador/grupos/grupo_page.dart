@@ -31,7 +31,7 @@ class _GrupoPageState extends State<GrupoPage> {
   late Future<List<Miembro>> _miembros = widget.repo.miembros(widget.grupo.id);
   bool _regenerando = false;
 
-  /// Pide el destinatario. Email: lo envía Supabase con su plantilla. WhatsApp: abre el chat con el mensaje.
+  /// Pide el destinatario. Email: lo envía el servidor. WhatsApp: abre el chat con el mensaje.
   Future<void> _compartir({required bool porEmail}) async {
     final destino = await showDialog<String>(
       context: context,

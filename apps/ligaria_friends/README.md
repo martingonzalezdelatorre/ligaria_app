@@ -20,7 +20,7 @@ samples, guidance on mobile development, and a full API reference.
 
 | Modo | Comando | Qué hace |
 |---|---|---|
-| **Normal** | `flutter run` | Supabase real (config por defecto en `lib/core/config.dart`), sin datos de ejemplo. Es también lo que se compila para las tiendas. |
-| **Demo** | `flutter run --dart-define=MODO=demo` | Todo en memoria con datos de ejemplo (`demo@ligaria.es` / `demo1234`). No toca Supabase. |
+| **Normal** | `flutter run` | API .NET de Friends (por defecto `http://localhost:5153`, ver `lib/core/config.dart`), sin datos de ejemplo. Es también lo que se compila para las tiendas con `--dart-define=API_URL=…`. |
+| **Demo** | `flutter run --dart-define=MODO=demo` | Todo en memoria con datos de ejemplo (`demo@ligaria.es` / `demo1234`). No usa la API. |
 
-Para apuntar a otro proyecto Supabase (staging): `flutter run --dart-define-from-file=env.json`.
+Para apuntar a otra API (staging, producción): `flutter run --dart-define=API_URL=https://…` o `--dart-define-from-file=env.json` (copia `env.example.json`).

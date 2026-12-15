@@ -537,6 +537,9 @@ class AppL10nGl extends AppL10n {
   String get contrasenaNueva => 'Contrasinal novo';
 
   @override
+  String get contrasenaActual => 'Contrasinal actual';
+
+  @override
   String get cambiar => 'Cambiar';
 
   @override

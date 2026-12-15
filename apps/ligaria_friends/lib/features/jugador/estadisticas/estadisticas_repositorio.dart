@@ -1,6 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../ligas/ligas_repositorio.dart';
 
 /// Estadísticas de un jugador sobre sus partidos con resultado confirmado.
 ///
@@ -66,7 +64,7 @@ class EstadisticasJugador {
   }
 }
 
-/// Estadísticas por jugador. [EstadisticasSupabase] en modo real, [EstadisticasDemo] en demo.
+/// Estadísticas por jugador. [ApiEstadisticas] en producción, [EstadisticasDemo] en demo.
 abstract class EstadisticasRepositorio {
   /// Lo fija `main()`; por defecto, datos de demostración.
   static EstadisticasRepositorio instancia = EstadisticasDemo();
@@ -76,37 +74,6 @@ abstract class EstadisticasRepositorio {
 
   /// Las de todos los miembros de un grupo, de más a menos victorias.
   Future<List<EstadisticasJugador>> grupo(String grupoId);
-}
-
-class EstadisticasSupabase implements EstadisticasRepositorio {
-  Future<List<EstadisticasJugador>> _rpc(
-    String funcion, [
-    Map<String, dynamic>? params,
-  ]) async {
-    try {
-      final filas = await Supabase.instance.client.rpc(funcion, params: params);
-      return [
-        for (final f in filas as List)
-          EstadisticasJugador.desdeFila(f as Map<String, dynamic>),
-      ];
-    } on PostgrestException catch (e) {
-      throw LigasException(e.message);
-    }
-  }
-
-  @override
-  Future<EstadisticasJugador> mias() async {
-    final filas = await _rpc('estadisticas_mias');
-    return filas.isEmpty
-        ? const EstadisticasJugador(usuarioId: '', nombre: '')
-        : filas.first;
-  }
-
-  @override
-  Future<List<EstadisticasJugador>> grupo(String grupoId) async =>
-      ordenarEstadisticas(
-        await _rpc('estadisticas_grupo', {'p_grupo': grupoId}),
-      );
 }
 
 /// Orden del grupo: victorias, luego porcentaje de victorias y partidos jugados.

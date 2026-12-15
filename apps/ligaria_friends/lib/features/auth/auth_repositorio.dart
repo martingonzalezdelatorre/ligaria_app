@@ -5,7 +5,7 @@ import '../../core/idioma.dart';
 enum TipoCuenta { jugador, tienda }
 
 /// Contrato de autenticación de Friends. Las pantallas solo dependen de esto:
-/// [SupabaseAuth] (producción) o [AuthDemo] (sin configuración / tests).
+/// [ApiAuth] (producción) o [AuthDemo] (sin configuración / tests).
 abstract class AuthRepositorio {
   /// Emite `true` cuando hay sesión y `false` cuando no (incluye el estado inicial).
   Stream<bool> get sesion;
@@ -32,7 +32,8 @@ abstract class AuthRepositorio {
   Stream<void> get recuperacion;
 
   /// Fija la contraseña nueva (requiere la sesión de recuperación).
-  Future<void> cambiarPassword(String nueva);
+  /// Con el enlace de recuperación basta la nueva; con la sesión abierta hay que dar también la [actual].
+  Future<void> cambiarPassword(String nueva, {String? actual});
   Future<void> cerrarSesion();
 }
 
@@ -113,7 +114,7 @@ class AuthDemo implements AuthRepositorio {
   Stream<void> get recuperacion => const Stream.empty();
 
   @override
-  Future<void> cambiarPassword(String nueva) => _latencia();
+  Future<void> cambiarPassword(String nueva, {String? actual}) => _latencia();
 
   @override
   Future<void> cerrarSesion() async => _fijar(false);

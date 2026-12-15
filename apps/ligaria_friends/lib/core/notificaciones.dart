@@ -1,6 +1,7 @@
 import 'package:ligaria_notificaciones/ligaria_notificaciones.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'api.dart';
+import 'api_notificaciones.dart';
 import 'config.dart';
 import 'idioma.dart';
 
@@ -18,11 +19,11 @@ Map<String, String> get tiposNotificacion {
   };
 }
 
-/// Servicio de notificaciones de la sesión actual; `null` en modo demo (sin Supabase).
-Future<NotificacionesServicio?> crearServicioNotificaciones() async {
-  if (!AppConfig.usaSupabase) return null;
+/// Servicio de notificaciones de la sesión actual; `null` en modo demo.
+Future<NotificacionesServicio?> crearServicioNotificaciones(ApiClient api) async {
+  if (AppConfig.demo) return null;
   return NotificacionesServicio(
-    repo: NotificacionesSupabase(Supabase.instance.client),
+    repo: ApiNotificaciones(api),
     avisos: AvisosLocales(),
     prefs: await SharedPreferences.getInstance(),
   );

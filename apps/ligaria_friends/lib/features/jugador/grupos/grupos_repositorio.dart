@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/idioma.dart';
 
 /// Grupo de amigos tal como lo expone la vista `v_mis_grupos`.
@@ -60,7 +59,7 @@ class GruposException implements Exception {
   String toString() => mensaje;
 }
 
-/// Contrato de acceso a grupos. [GruposSupabase] en producción, [GruposDemo] sin configuración / tests.
+/// Contrato de acceso a grupos. [ApiGrupos] en producción, [GruposDemo] sin configuración / tests.
 abstract class GruposRepositorio {
   /// Id del usuario actual (va en los enlaces de invitación para que quede como contacto).
   String? get yo;
@@ -87,177 +86,12 @@ abstract class GruposRepositorio {
   /// Genera un código de invitación nuevo (solo administradores) y lo devuelve.
   Future<String> regenerarCodigo(String grupoId);
 
-  /// Envía por email (plantilla de Supabase) una invitación al grupo. [urlApp]: dirección de la app.
+  /// Envía por email una invitación al grupo. [urlApp]: dirección de la app.
   Future<void> invitarPorEmail({
     required String grupoId,
     required String email,
     required String urlApp,
   });
-}
-
-class GruposSupabase implements GruposRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  @override
-  String? get yo => _c.auth.currentUser?.id;
-
-  @override
-  Future<List<Grupo>> misGrupos() => _traducir(() async {
-    final filas = await _c.from('v_mis_grupos').select().order('nombre');
-    return filas.map(Grupo.desdeFila).toList();
-  });
-
-  @override
-  Future<void> crear({required String nombre, String? descripcion}) =>
-      _traducir(
-        () => _c.rpc(
-          'crear_grupo',
-          params: {'p_nombre': nombre.trim(), 'p_descripcion': descripcion},
-        ),
-      );
-
-  @override
-  Future<void> unirse(String codigo, {String? invitador}) => _traducir(
-    () => _c.rpc(
-      'unirse_a_grupo',
-      params: {'p_codigo': codigo.trim(), 'p_invitador': invitador},
-    ),
-  );
-
-  @override
-  Future<List<Contacto>> contactos() => _traducir(() async {
-    final filas = await _c.from('v_mis_contactos').select().order('nombre');
-    return [
-      for (final f in filas)
-        Contacto(id: f['id'] as String, nombre: f['nombre'] as String),
-    ];
-  });
-
-  @override
-  Future<List<Miembro>> jugadoresPosibles() => _traducir(() async {
-    final yo = _c.auth.currentUser?.id;
-    final porId = <String, Miembro>{};
-    // La RLS de grupo_miembro deja ver solo los miembros de mis grupos.
-    final filas = await _c
-        .from('grupo_miembro')
-        .select('usuario_id, alias, perfil(nombre, apodo)');
-    for (final f in filas) {
-      final perfil = f['perfil'] as Map<String, dynamic>?;
-      final id = f['usuario_id'] as String;
-      porId[id] = Miembro(
-        id: id,
-        nombre:
-            (perfil?['apodo'] as String?) ??
-            (perfil?['nombre'] as String?) ??
-            l10nActual.jugador,
-        esAdmin: false,
-        esYo: id == yo,
-      );
-    }
-    for (final c in await contactos()) {
-      porId.putIfAbsent(
-        c.id,
-        () => Miembro(id: c.id, nombre: c.nombre, esAdmin: false, esYo: false),
-      );
-    }
-    final lista = porId.values.toList()
-      ..sort(
-        (a, b) =>
-            a.esYo != b.esYo ? (a.esYo ? -1 : 1) : a.nombre.compareTo(b.nombre),
-      );
-    return lista;
-  });
-
-  @override
-  Future<void> anadirContacto(String grupoId, String usuarioId) => _traducir(
-    () => _c.rpc(
-      'anadir_contacto_a_grupo',
-      params: {'p_grupo': grupoId, 'p_usuario': usuarioId},
-    ),
-  );
-
-  @override
-  Future<List<Miembro>> miembros(String grupoId) => _traducir(() async {
-    final yo = _c.auth.currentUser?.id;
-    final creador =
-        (await _c
-                .from('grupo')
-                .select('creado_por')
-                .eq('id', grupoId)
-                .maybeSingle())?['creado_por']
-            as String?;
-    final filas = await _c
-        .from('grupo_miembro')
-        .select('usuario_id, rol, alias, perfil(nombre, apodo)')
-        .eq('grupo_id', grupoId);
-    final lista = filas.map((f) {
-      final perfil = f['perfil'] as Map<String, dynamic>?;
-      final nombre =
-          (f['alias'] as String?) ??
-          (perfil?['apodo'] as String?) ??
-          (perfil?['nombre'] as String?) ??
-          'Jugador';
-      return Miembro(
-        id: f['usuario_id'] as String,
-        nombre: nombre,
-        esAdmin: f['rol'] == 'ADMIN',
-        esYo: f['usuario_id'] == yo,
-        esCreador: f['usuario_id'] == creador,
-      );
-    }).toList();
-    lista.sort(
-      (a, b) => a.esAdmin == b.esAdmin
-          ? a.nombre.compareTo(b.nombre)
-          : (a.esAdmin ? -1 : 1),
-    );
-    return lista;
-  });
-
-  @override
-  Future<void> cambiarAdmin(String grupoId, String usuarioId, bool admin) =>
-      _traducir(
-        () => _c
-            .from('grupo_miembro')
-            .update({'rol': admin ? 'ADMIN' : 'MIEMBRO'})
-            .eq('grupo_id', grupoId)
-            .eq('usuario_id', usuarioId),
-      );
-
-  @override
-  Future<String> regenerarCodigo(String grupoId) => _traducir(
-    () async =>
-        await _c.rpc('regenerar_codigo', params: {'p_grupo': grupoId})
-            as String,
-  );
-
-  @override
-  Future<void> invitarPorEmail({
-    required String grupoId,
-    required String email,
-    required String urlApp,
-  }) async {
-    try {
-      await _c.functions.invoke(
-        'invitar',
-        body: {'grupo_id': grupoId, 'email': email, 'redirect_to': urlApp},
-      );
-    } on FunctionException catch (e) {
-      final d = e.details;
-      throw GruposException(
-        d is Map && d['error'] is String
-            ? d['error'] as String
-            : l10nActual.errInvitacion,
-      );
-    }
-  }
-
-  Future<T> _traducir<T>(Future<T> Function() accion) async {
-    try {
-      return await accion();
-    } on PostgrestException catch (e) {
-      throw GruposException(e.message);
-    }
-  }
 }
 
 /// En memoria; el código de invitación «DEMO000001» une a un grupo de ejemplo.

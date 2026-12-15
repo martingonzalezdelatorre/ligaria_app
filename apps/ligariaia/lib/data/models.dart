@@ -2,7 +2,7 @@ import '../core/idioma.dart';
 import 'categoria_edad.dart';
 export 'categoria_edad.dart' show CategoriaEquipo;
 
-// Modelos de lectura de la app (reflejan las vistas/RPC de supabase/migrations).
+// Modelos de lectura de la app (reflejan las respuestas de la API .NET).
 
 DateTime? _fecha(dynamic v) => v == null ? null : DateTime.parse(v as String);
 int? _int(dynamic v) => v == null ? null : (v as num).toInt();

@@ -314,7 +314,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  /// Campana de notificaciones; no aparece sin sesión de Supabase (demo y tests).
+  /// Campana de notificaciones; no aparece sin sesión (demo y tests).
   Widget _campana() {
     final servicio = ref.watch(notificacionesProvider).value;
     if (servicio == null) return const SizedBox.shrink();

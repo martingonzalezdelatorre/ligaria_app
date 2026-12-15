@@ -193,7 +193,7 @@ class _NuevaState extends ConsumerState<NuevaPasswordPage> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).cambiarPassword(_nueva.text);
+      await ref.read(authRepositoryProvider).restablecerPassword(_nueva.text);
       if (!mounted) return;
       ref
           .read(recuperacionProvider.notifier)

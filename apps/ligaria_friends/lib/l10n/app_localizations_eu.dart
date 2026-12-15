@@ -541,6 +541,9 @@ class AppL10nEu extends AppL10n {
   String get contrasenaNueva => 'Pasahitz berria';
 
   @override
+  String get contrasenaActual => 'Oraingo pasahitza';
+
+  @override
   String get cambiar => 'Aldatu';
 
   @override

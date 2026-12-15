@@ -52,11 +52,13 @@ class CuentaPage extends ConsumerStatefulWidget {
 
 class _CuentaPageState extends ConsumerState<CuentaPage> {
   final _form = GlobalKey<FormState>();
+  final _actual = TextEditingController();
   final _nueva = TextEditingController();
   String? _mensaje;
 
   @override
   void dispose() {
+    _actual.dispose();
     _nueva.dispose();
     super.dispose();
   }
@@ -64,7 +66,8 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
   Future<void> _cambiar() async {
     if (!_form.currentState!.validate()) return;
     try {
-      await ref.read(authRepositoryProvider).cambiarPassword(_nueva.text);
+      await ref.read(authRepositoryProvider).cambiarPassword(_actual.text, _nueva.text);
+      _actual.clear();
       _nueva.clear();
       setState(() => _mensaje = context.l10n.contrasenaActualizada);
     } catch (_) {
@@ -176,6 +179,18 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            TextFormField(
+              controller: _actual,
+              obscureText: true,
+              textInputAction: TextInputAction.next,
+              decoration: decoracionCampo(
+                context.l10n.contrasena,
+                Icons.lock_outline,
+              ),
+              validator: (v) =>
+                  (v == null || v.isEmpty) ? context.l10n.min8 : null,
+            ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _nueva,
               obscureText: true,

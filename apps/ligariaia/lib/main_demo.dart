@@ -1,4 +1,4 @@
-// Modo demo: arranca la app con datos de ejemplo, sin Supabase.
+// Modo demo: arranca la app con datos de ejemplo, sin API.
 //   flutter run -d chrome -t lib/main_demo.dart
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
@@ -60,7 +60,9 @@ class _AuthDemo implements AuthRepository {
   @override
   Future<void> cerrarSesion() async {}
   @override
-  Future<void> cambiarPassword(String nueva) async {}
+  Future<void> cambiarPassword(String actual, String nueva) async {}
+  @override
+  Future<void> restablecerPassword(String nueva) async {}
   @override
   Future<List<Pertenencia>> misPertenencias() async => const [
     Pertenencia(escuelaId: 'e1', escuela: 'Club Tenis Norte', rol: Rol.alumno),

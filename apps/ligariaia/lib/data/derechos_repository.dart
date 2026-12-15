@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/api.dart';
 
 /// Estado del consentimiento del tutor de un menor.
 class ConsentimientoEstado {
@@ -27,53 +27,43 @@ abstract class DerechosRepository {
   Future<void> eliminarMiCuenta();
 }
 
-class SupabaseDerechosRepository implements DerechosRepository {
-  SupabaseClient get _c => Supabase.instance.client;
+/// Implementación sobre la API .NET.
+class ApiDerechosRepository implements DerechosRepository {
+  ApiDerechosRepository(this._api);
+  final ApiClient _api;
 
   @override
-  Future<Map<String, ConsentimientoEstado>> consentimientos({
-    String? orgId,
-  }) async {
-    var q = _c
-        .from('v_consentimientos')
-        .select('jugador_id, estado, requerido, otorgado_en');
-    if (orgId != null) q = q.eq('organizacion_id', orgId);
-    final rows = await q;
+  Future<Map<String, ConsentimientoEstado>> consentimientos({String? orgId}) async {
+    final rows = (await _api.get('/api/consentimientos', query: {'organizacion': orgId}) as List).cast<Map<String, dynamic>>();
     return {
       for (final r in rows)
-        r['jugador_id'] as String: ConsentimientoEstado(
+        r['jugadorId'] as String: ConsentimientoEstado(
           estado: r['estado'] as String,
           requerido: r['requerido'] as bool? ?? false,
-          otorgadoEn: r['otorgado_en'] == null
-              ? null
-              : DateTime.parse(r['otorgado_en'] as String).toLocal(),
+          otorgadoEn: r['otorgadoEn'] == null ? null : DateTime.parse(r['otorgadoEn'] as String).toLocal(),
         ),
     };
   }
 
   @override
-  Future<void> darConsentimiento(String jugadorId) =>
-      _c.rpc('dar_consentimiento', params: {'p_jugador': jugadorId});
+  Future<void> darConsentimiento(String jugadorId) => _api.put('/api/jugadores/$jugadorId/consentimiento');
 
   @override
-  Future<void> retirarConsentimiento(String jugadorId) =>
-      _c.rpc('retirar_consentimiento', params: {'p_jugador': jugadorId});
+  Future<void> retirarConsentimiento(String jugadorId) => _api.delete('/api/jugadores/$jugadorId/consentimiento');
 
   @override
-  Future<String> exportar({String? jugadorId}) async {
-    final r = await _c.rpc(
-      'exportar_datos',
-      params: jugadorId == null ? null : {'p_jugador': jugadorId},
-    );
-    return const JsonEncoder.withIndent('  ').convert(r);
+  Future<String> exportar({String? jugadorId}) async =>
+      const JsonEncoder.withIndent('  ').convert(await _api.get('/api/mis-datos', query: {'jugador': jugadorId}));
+
+  @override
+  Future<void> eliminarMiCuenta() async {
+    await _api.delete('/api/mi-cuenta');
+    await _api.fijarToken(null); // la cuenta ya no existe: se cierra la sesión local
   }
-
-  @override
-  Future<void> eliminarMiCuenta() => _c.rpc('eliminar_mi_cuenta');
 }
 
 final derechosRepositoryProvider = Provider<DerechosRepository>(
-  (ref) => SupabaseDerechosRepository(),
+  (ref) => ApiDerechosRepository(ref.watch(apiProvider)),
 );
 
 /// Consentimientos de mis hijos. Si el servidor aún no tiene la migración 0028 devuelve vacío.

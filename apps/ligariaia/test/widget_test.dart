@@ -47,7 +47,9 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> cerrarSesion() async => cierres++;
   @override
-  Future<void> cambiarPassword(String nueva) async => nuevaPass = nueva;
+  Future<void> cambiarPassword(String actual, String nueva) async => nuevaPass = nueva;
+  @override
+  Future<void> restablecerPassword(String nueva) async => nuevaPass = nueva;
   @override
   Future<List<Pertenencia>> misPertenencias() async {
     consultas++;
@@ -364,13 +366,16 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.enterText(find.byType(TextFormField), 'corta');
+    await tester.enterText(find.byType(TextFormField).at(0), 'actual-123');
+    await tester.enterText(find.byType(TextFormField).at(1), 'corta');
+    await tester.ensureVisible(find.text('Actualizar'));
+    await tester.pump();
     await tester.tap(find.text('Actualizar'));
     await tester.pump();
     expect(find.text('Mínimo 8 caracteres'), findsOneWidget);
     expect(repo.nuevaPass, isNull);
 
-    await tester.enterText(find.byType(TextFormField), 'una-larga-123');
+    await tester.enterText(find.byType(TextFormField).at(1), 'una-larga-123');
     await tester.ensureVisible(find.text('Actualizar'));
     await tester.pump();
     await tester.tap(find.text('Actualizar'));

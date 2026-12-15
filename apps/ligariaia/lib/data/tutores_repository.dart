@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../core/api.dart';
 
 const parentescos = ['Madre', 'Padre', 'Tutor legal', 'Otro familiar'];
 
@@ -84,8 +84,24 @@ abstract class TutoresRepository {
 String _iso(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-class SupabaseTutoresRepository implements TutoresRepository {
-  SupabaseClient get _c => Supabase.instance.client;
+/// Implementación sobre la API .NET.
+class ApiTutoresRepository implements TutoresRepository {
+  ApiTutoresRepository(this._api);
+  final ApiClient _api;
+
+  Map<String, dynamic> _tutor(TutorNuevo t) => {
+    'nombre': t.nombre,
+    'parentesco': t.parentesco,
+    'email': t.email,
+    'telefono': t.telefono,
+  };
+
+  Map<String, dynamic> _hijo(String nombre, String apellidos, DateTime nacimiento, String? parentesco) => {
+    'nombre': nombre,
+    'apellidos': apellidos,
+    'fechaNacimiento': _iso(nacimiento),
+    'parentesco': parentesco,
+  };
 
   @override
   Future<void> crearJugador(
@@ -94,115 +110,28 @@ class SupabaseTutoresRepository implements TutoresRepository {
     String apellidos,
     DateTime nacimiento,
     List<TutorNuevo> tutores,
-  ) => _c.rpc(
-    'crear_jugador_con_tutores',
-    params: {
-      'p_org': orgId,
-      'p_nombre': nombre,
-      'p_apellidos': apellidos,
-      'p_fecha_nacimiento': _iso(nacimiento),
-      'p_tutores': [for (final t in tutores) t.toJson()],
-    },
-  );
+  ) => _api.post('/api/organizaciones/$orgId/jugadores-con-tutores', {
+    'nombre': nombre,
+    'apellidos': apellidos,
+    'fechaNacimiento': _iso(nacimiento),
+    'tutores': [for (final t in tutores) _tutor(t)],
+  });
 
   @override
   Future<String> anadirTutor(String jugadorId, TutorNuevo t) async =>
-      await _c.rpc(
-            'anadir_tutor',
-            params: {
-              'p_jugador': jugadorId,
-              'p_nombre': t.nombre,
-              'p_parentesco': t.parentesco,
-              'p_email': t.email,
-              'p_telefono': t.telefono,
-            },
-          )
-          as String;
+      (await _api.post('/api/jugadores/$jugadorId/tutores', _tutor(t))) as String;
 
   @override
-  Future<void> anadirHijo(
-    String orgId,
-    String nombre,
-    String apellidos,
-    DateTime nacimiento,
-    String parentesco,
-  ) => _c.rpc(
-    'anadir_hijo',
-    params: {
-      'p_org': orgId,
-      'p_nombre': nombre,
-      'p_apellidos': apellidos,
-      'p_fecha_nacimiento': _iso(nacimiento),
-      'p_parentesco': parentesco,
-    },
-  );
+  Future<String> editarTutorPendiente(String jugadorId, String emailActual, TutorNuevo t) async =>
+      (await _api.put('/api/jugadores/$jugadorId/tutores', {'emailActual': emailActual, 'tutor': _tutor(t)})) as String;
 
   @override
-  Future<void> editarHijo(
-    String jugadorId,
-    String nombre,
-    String apellidos,
-    DateTime nacimiento,
-  ) => _c.rpc(
-    'editar_hijo',
-    params: {
-      'p_jugador': jugadorId,
-      'p_nombre': nombre,
-      'p_apellidos': apellidos,
-      'p_fecha_nacimiento': _iso(nacimiento),
-    },
-  );
-
-  @override
-  Future<void> borrarHijo(String jugadorId) =>
-      _c.rpc('borrar_hijo', params: {'p_jugador': jugadorId});
-
-  @override
-  Future<String> editarTutorPendiente(
-    String jugadorId,
-    String emailActual,
-    TutorNuevo t,
-  ) async =>
-      await _c.rpc(
-            'editar_tutor_pendiente',
-            params: {
-              'p_jugador': jugadorId,
-              'p_email_actual': emailActual,
-              'p_nombre': t.nombre,
-              'p_parentesco': t.parentesco,
-              'p_email': t.email,
-              'p_telefono': t.telefono,
-            },
-          )
-          as String;
-
-  @override
-  Future<bool> enviarInvitaciones(String orgId, List<String> emails) async {
-    if (emails.isEmpty) return true;
-    try {
-      final r = await _c.functions.invoke(
-        'invitar-familia',
-        body: {'org_id': orgId, 'emails': emails},
-      );
-      final d = r.data;
-      return d is Map && (d['fallidos'] as List? ?? const []).isEmpty;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  @override
-  Future<Map<String, List<TutorJugador>>> tutoresDe(
-    List<String> jugadorIds,
-  ) async {
+  Future<Map<String, List<TutorJugador>>> tutoresDe(List<String> jugadorIds) async {
     if (jugadorIds.isEmpty) return {};
-    final filas = await _c
-        .from('v_tutores_jugador')
-        .select()
-        .inFilter('jugador_id', jugadorIds);
+    final filas = (await _api.post('/api/tutores/consulta', {'jugadores': jugadorIds}) as List).cast<Map<String, dynamic>>();
     final m = <String, List<TutorJugador>>{};
     for (final f in filas) {
-      (m[f['jugador_id'] as String] ??= []).add(
+      (m[f['jugadorId'] as String] ??= []).add(
         TutorJugador(
           nombre: (f['nombre'] as String?) ?? '',
           email: (f['email'] as String?) ?? '',
@@ -214,8 +143,30 @@ class SupabaseTutoresRepository implements TutoresRepository {
     }
     return m;
   }
+
+  @override
+  Future<bool> enviarInvitaciones(String orgId, List<String> emails) async {
+    if (emails.isEmpty) return true;
+    try {
+      final r = await _api.post('/api/organizaciones/$orgId/invitaciones-familia', {'emails': emails});
+      return r is Map && r['ok'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> anadirHijo(String orgId, String nombre, String apellidos, DateTime nacimiento, String parentesco) =>
+      _api.post('/api/organizaciones/$orgId/hijos', _hijo(nombre, apellidos, nacimiento, parentesco));
+
+  @override
+  Future<void> editarHijo(String jugadorId, String nombre, String apellidos, DateTime nacimiento) =>
+      _api.put('/api/hijos/$jugadorId', _hijo(nombre, apellidos, nacimiento, null));
+
+  @override
+  Future<void> borrarHijo(String jugadorId) => _api.delete('/api/hijos/$jugadorId');
 }
 
 final tutoresRepositoryProvider = Provider<TutoresRepository>(
-  (ref) => SupabaseTutoresRepository(),
+  (ref) => ApiTutoresRepository(ref.watch(apiProvider)),
 );

@@ -1,11 +1,10 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../compartido/store_modelos.dart';
 import '../../core/idioma.dart';
 
 export '../compartido/store_modelos.dart';
 
 /// Acceso del perfil Tienda: su comercio, su catálogo y los pedidos que recibe.
-/// [TiendaSupabase] en producción, [TiendaDemo] sin configuración.
+/// [ApiTienda] en producción, [TiendaDemo] sin configuración.
 abstract class TiendaRepositorio {
   /// Lo fija `main()`; por defecto, datos de demostración.
   static TiendaRepositorio instancia = TiendaDemo();
@@ -26,91 +25,6 @@ abstract class TiendaRepositorio {
 
   Future<List<Pedido>> pedidosRecibidos();
   Future<void> cambiarEstado(String pedidoId, EstadoPedido estado);
-}
-
-class TiendaSupabase implements TiendaRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  @override
-  Future<Comercio> miTienda() => _traducir(() async {
-    final uid = _c.auth.currentUser?.id;
-    final fila = uid == null
-        ? null
-        : await _c
-              .from('comercio')
-              .select()
-              .eq('owner_id', uid)
-              .eq('tipo', 'TIENDA')
-              .order('created_at')
-              .limit(1)
-              .maybeSingle();
-    if (fila == null) {
-      throw StoreException(l10nActual.errSinTienda);
-    }
-    return Comercio.desdeFila(fila);
-  });
-
-  @override
-  Future<List<Producto>> productos() => _traducir(() async {
-    final tienda = await miTienda();
-    final filas = await _c
-        .from('producto')
-        .select()
-        .eq('comercio_id', tienda.id)
-        .order('nombre');
-    return filas.map(Producto.desdeFila).toList();
-  });
-
-  @override
-  Future<void> guardarProducto({
-    String? id,
-    required String nombre,
-    required double precio,
-    String? categoria,
-    String? descripcion,
-    String? imagenUrl,
-  }) => _traducir(() async {
-    String? vacio(String? v) => (v?.trim().isEmpty ?? true) ? null : v!.trim();
-    final datos = {
-      'nombre': nombre.trim(),
-      'precio': precio,
-      'categoria': vacio(categoria),
-      'descripcion': vacio(descripcion),
-      'imagen_url': vacio(imagenUrl),
-    };
-    if (id == null) {
-      final tienda = await miTienda();
-      await _c.from('producto').insert({...datos, 'comercio_id': tienda.id});
-    } else {
-      await _c.from('producto').update(datos).eq('id', id);
-    }
-  });
-
-  @override
-  Future<void> eliminarProducto(String id) =>
-      _traducir(() => _c.from('producto').delete().eq('id', id));
-
-  @override
-  Future<List<Pedido>> pedidosRecibidos() => _traducir(() async {
-    final filas = await _c.rpc('pedidos_recibidos') as List;
-    return [for (final f in filas) Pedido.desdeFila(f as Map<String, dynamic>)];
-  });
-
-  @override
-  Future<void> cambiarEstado(String pedidoId, EstadoPedido estado) => _traducir(
-    () => _c.rpc(
-      'cambiar_estado_pedido',
-      params: {'p_pedido': pedidoId, 'p_estado': estado.codigo},
-    ),
-  );
-
-  Future<T> _traducir<T>(Future<T> Function() accion) async {
-    try {
-      return await accion();
-    } on PostgrestException catch (e) {
-      throw StoreException(e.message);
-    }
-  }
 }
 
 class TiendaDemo implements TiendaRepositorio {

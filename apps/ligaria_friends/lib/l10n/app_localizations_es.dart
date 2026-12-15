@@ -538,6 +538,9 @@ class AppL10nEs extends AppL10n {
   String get contrasenaNueva => 'Contraseña nueva';
 
   @override
+  String get contrasenaActual => 'Contraseña actual';
+
+  @override
   String get cambiar => 'Cambiar';
 
   @override

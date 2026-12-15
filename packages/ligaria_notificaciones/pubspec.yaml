@@ -1,5 +1,5 @@
 name: ligaria_notificaciones
-description: Notificaciones de Ligaria - bandeja, Realtime de Supabase y avisos locales (sin Firebase).
+description: Notificaciones de Ligaria - bandeja, consulta periódica a la API y avisos locales (sin Firebase).
 publish_to: none
 resolution: workspace
 
@@ -12,7 +12,6 @@ dependencies:
   flutter_local_notifications: ^22.3.3
   ligaria_ui:
   shared_preferences: ^2.5.6
-  supabase_flutter: ^2.18.3
 
 dev_dependencies:
   flutter_test:

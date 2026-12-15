@@ -1,5 +1,5 @@
 /// Modelos de Store compartidos por los perfiles Jugador y Tienda.
-/// No dependen de ninguna pantalla ni de Supabase.
+/// No dependen de ninguna pantalla.
 library;
 
 import '../../core/idioma.dart';

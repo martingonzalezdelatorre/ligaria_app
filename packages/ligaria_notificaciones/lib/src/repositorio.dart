@@ -19,7 +19,7 @@ abstract class NotificacionesRepositorio {
   Future<void> guardarPreferencia(String tipo, PreferenciaNotificacion pref);
 }
 
-/// Implementación en memoria para el modo demo (sin Supabase) y para los tests.
+/// Implementación en memoria para el modo demo (sin API) y para los tests.
 class NotificacionesDemo implements NotificacionesRepositorio {
   NotificacionesDemo({this.usuarioId = 'demo'});
 

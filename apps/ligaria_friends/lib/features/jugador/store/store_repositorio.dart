@@ -1,4 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../compartido/store_modelos.dart';
 import '../../../core/idioma.dart';
@@ -56,7 +55,7 @@ class Reserva {
   }
 }
 
-/// Acceso a Store. [StoreSupabase] en producción, [StoreDemo] sin configuración.
+/// Acceso a Store. [ApiStore] en producción, [StoreDemo] sin configuración.
 abstract class StoreRepositorio {
   /// Lo fija `main()`; por defecto, datos de demostración.
   static StoreRepositorio instancia = StoreDemo();
@@ -77,119 +76,6 @@ abstract class StoreRepositorio {
 
   /// El cliente cancela un pedido que sigue pendiente.
   Future<void> cancelarPedido(String pedidoId);
-}
-
-class StoreSupabase implements StoreRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  @override
-  Future<List<Comercio>> comercios() => _traducir(() async {
-    final filas = await _c.from('comercio').select().order('nombre');
-    return filas.map(Comercio.desdeFila).toList();
-  });
-
-  @override
-  Future<List<Producto>> productos(String comercioId) => _traducir(() async {
-    final filas = await _c
-        .from('producto')
-        .select()
-        .eq('comercio_id', comercioId)
-        .order('nombre');
-    return filas.map(Producto.desdeFila).toList();
-  });
-
-  @override
-  Future<List<Pista>> pistas(String comercioId) => _traducir(() async {
-    final filas = await _c
-        .from('pista')
-        .select()
-        .eq('comercio_id', comercioId)
-        .order('nombre');
-    return filas.map(Pista.desdeFila).toList();
-  });
-
-  @override
-  Future<Set<DateTime>> ocupadas(String pistaId, DateTime dia) =>
-      _traducir(() async {
-        final desde = DateTime(dia.year, dia.month, dia.day);
-        final hasta = DateTime(dia.year, dia.month, dia.day + 1);
-        final filas = await _c.rpc(
-          'pistas_ocupadas',
-          params: {
-            'p_pista': pistaId,
-            'p_desde': desde.toUtc().toIso8601String(),
-            'p_hasta': hasta.toUtc().toIso8601String(),
-          },
-        );
-        return {
-          for (final f in filas as List) DateTime.parse(f as String).toLocal(),
-        };
-      });
-
-  @override
-  Future<void> reservar(String pistaId, DateTime inicio) => _traducir(
-    () => _c.rpc(
-      'reservar_pista',
-      params: {
-        'p_pista': pistaId,
-        'p_inicio': inicio.toUtc().toIso8601String(),
-      },
-    ),
-  );
-
-  @override
-  Future<List<Reserva>> misReservas() => _traducir(() async {
-    final filas = await _c
-        .from('reserva')
-        .select('id, inicio, pista(nombre, precio_hora, comercio(nombre))')
-        .order('inicio');
-    return filas.map(Reserva.desdeFila).toList();
-  });
-
-  @override
-  Future<void> cancelar(String reservaId) =>
-      _traducir(() => _c.from('reserva').delete().eq('id', reservaId));
-
-  @override
-  Future<void> solicitar(String productoId, int cantidad, {String? nota}) =>
-      _traducir(
-        () => _c.rpc(
-          'solicitar_pedido',
-          params: {
-            'p_producto': productoId,
-            'p_cantidad': cantidad,
-            'p_nota': nota,
-          },
-        ),
-      );
-
-  @override
-  Future<List<Pedido>> misPedidos() => _traducir(() async {
-    final filas = await _c
-        .from('pedido')
-        .select(
-          'id, producto_nombre, cantidad, precio_unitario, nota, estado, '
-          'created_at, comercio(nombre)',
-        )
-        .order('created_at', ascending: false);
-    return filas.map(Pedido.desdeFila).toList();
-  });
-
-  @override
-  Future<void> cancelarPedido(String pedidoId) => _traducir(
-    () => _c.rpc(
-      'cambiar_estado_pedido',
-      params: {'p_pedido': pedidoId, 'p_estado': EstadoPedido.cancelado.codigo},
-    ),
-  );
-
-  Future<T> _traducir<T>(Future<T> Function() accion) async {
-    try {
-      return await accion();
-    } on PostgrestException catch (e) {
-      throw StoreException(e.message);
-    }
-  }
 }
 
 class StoreDemo implements StoreRepositorio {

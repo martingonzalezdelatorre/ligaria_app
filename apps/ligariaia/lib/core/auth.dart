@@ -1,7 +1,6 @@
 import 'idioma.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'api.dart';
 
 /// Roles de la app. Se corresponden con `rol.codigo` de la base de datos (asignacion_rol):
 /// ADMINISTRADOR → superadmin, ORGANIZADOR_LIGAS, ADMIN_ESCUELAS, ENTRENADOR, TUTOR, JUGADOR → alumno.
@@ -71,77 +70,78 @@ abstract class AuthRepository {
   Future<void> iniciarSesion(String email, String password);
   Future<void> enviarRecuperacion(String email);
   Future<void> cerrarSesion();
-  Future<void> cambiarPassword(String nueva);
+
+  /// Cambio desde la cuenta: exige la contraseña actual.
+  Future<void> cambiarPassword(String actual, String nueva);
+
+  /// Cambio desde el enlace del correo (lleva el correo y el token de un solo uso).
+  Future<void> restablecerPassword(String nueva);
   Future<List<Pertenencia>> misPertenencias();
 }
 
-class SupabaseAuthRepository implements AuthRepository {
-  SupabaseClient get _c => Supabase.instance.client;
+/// Datos del enlace de recuperación (`?email=…&token=…`) que abrió la app; los fija `main()`.
+({String email, String token})? enlaceRecuperacion;
+
+class ApiAuthRepository implements AuthRepository {
+  ApiAuthRepository(this._api);
+  final ApiClient _api;
 
   @override
-  String? get userId => _c.auth.currentUser?.id;
+  String? get userId => _api.haySesion ? _api.usuarioId : null;
   @override
-  String? get email => _c.auth.currentUser?.email;
+  String? get email => _api.haySesion ? _api.email : null;
   @override
-  Stream<String?> get cambios =>
-      _c.auth.onAuthStateChange.map((e) => e.session?.user.id);
+  Stream<String?> get cambios => _api.cambios;
+  @override
+  Stream<void> get recuperacion => const Stream.empty();
 
   @override
-  Stream<void> get recuperacion => _c.auth.onAuthStateChange.where(
-    (e) => e.event == AuthChangeEvent.passwordRecovery,
+  Future<void> iniciarSesion(String email, String password) async {
+    final r =
+        await _api.post('/api/auth/login', {
+              'email': email.trim(),
+              'password': password,
+            })
+            as Map<String, dynamic>;
+    await _api.fijarToken(r['accessToken'] as String);
+  }
+
+  /// El servidor envía por correo un enlace a la app con `?email=…&token=…`.
+  @override
+  Future<void> enviarRecuperacion(String email) =>
+      _api.post('/api/auth/solicitar-reset', {'email': email.trim()});
+
+  @override
+  Future<void> cerrarSesion() => _api.fijarToken(null);
+
+  @override
+  Future<void> cambiarPassword(String actual, String nueva) => _api.post(
+    '/api/auth/cambiar-password',
+    {'passwordActual': actual, 'passwordNueva': nueva},
   );
 
   @override
-  Future<void> iniciarSesion(String email, String password) =>
-      _c.auth.signInWithPassword(email: email.trim(), password: password);
-
-  /// El enlace del correo vuelve a la propia app (debe estar en Redirect URLs de Supabase).
-  @override
-  Future<void> enviarRecuperacion(String email) =>
-      _c.auth.resetPasswordForEmail(
-        email.trim(),
-        redirectTo: kIsWeb ? Uri.base.origin : null,
-      );
-
-  @override
-  Future<void> cerrarSesion() => _c.auth.signOut();
-
-  @override
-  Future<void> cambiarPassword(String nueva) =>
-      _c.auth.updateUser(UserAttributes(password: nueva));
+  Future<void> restablecerPassword(String nueva) async {
+    final e = enlaceRecuperacion;
+    if (e == null) throw ApiException(400, 'Enlace de recuperación no válido.');
+    await _api.post('/api/auth/restablecer-password', {
+      'email': e.email,
+      'token': e.token,
+      'passwordNueva': nueva,
+    });
+  }
 
   @override
   Future<List<Pertenencia>> misPertenencias() async {
-    final filas = await _c
-        .from('v_mis_pertenencias')
-        .select('organizacion_id, organizacion, org_tipo, rol');
-    // Organizaciones cuyas ligas co-organizo; si la vista aún no existe no se rompe el inicio de sesión.
-    List<Map<String, dynamic>> coorg;
-    try {
-      coorg =
-          (await _c
-                      .from('v_mis_coorganizaciones')
-                      .select('organizacion_id, organizacion, org_tipo')
-                  as List)
-              .cast<Map<String, dynamic>>();
-    } catch (_) {
-      coorg = const [];
-    }
+    final r = await _api.get('/api/auth/me') as Map<String, dynamic>;
     return [
-      for (final f in filas)
+      for (final f in (r['pertenencias'] as List).cast<Map<String, dynamic>>())
         Pertenencia(
-          escuelaId: f['organizacion_id'] as String?,
+          escuelaId: f['organizacionId'] as String?,
           escuela: f['organizacion'] as String?,
           rol: rolDesdeDb(f['rol'] as String),
-          orgTipo: f['org_tipo'] as String?,
-        ),
-      for (final f in coorg)
-        Pertenencia(
-          escuelaId: f['organizacion_id'] as String?,
-          escuela: f['organizacion'] as String?,
-          rol: Rol.organizadorLiga,
-          orgTipo: f['org_tipo'] as String?,
-          coorganizador: true,
+          orgTipo: f['organizacionTipo'] as String?,
+          coorganizador: f['coorganizador'] == true,
         ),
     ];
   }
@@ -164,6 +164,7 @@ class RecuperacionNotifier extends Notifier<bool> {
   }
 
   void terminar() {
+    enlaceRecuperacion = null;
     recuperacionInicial = false;
     state = false;
   }
@@ -174,7 +175,7 @@ final recuperacionProvider = NotifierProvider<RecuperacionNotifier, bool>(
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => SupabaseAuthRepository(),
+  (ref) => ApiAuthRepository(ref.watch(apiProvider)),
 );
 
 /// Id del usuario autenticado (null si no hay sesión).

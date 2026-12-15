@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/idioma.dart';
 
 /// Estado de confirmación del resultado de un partido: lo confirman todos sus jugadores o, si alguno
@@ -47,72 +46,6 @@ abstract class ConfirmacionRepositorio {
 
   /// Retira mi autorización de borrado mientras el partido no se haya borrado.
   Future<void> retirarAutorizacionBorrado({String? amistosoId, String? partidoId});
-}
-
-class ConfirmacionSupabase implements ConfirmacionRepositorio {
-  SupabaseClient get _c => Supabase.instance.client;
-
-  @override
-  Future<Map<String, Confirmacion>> delGrupo(String? grupoId) async {
-    final base = _c.from('v_confirmaciones').select();
-    final filas = await (grupoId == null
-        ? base.filter('grupo_id', 'is', null)
-        : base.eq('grupo_id', grupoId));
-    // Autorizaciones de borrado (si la migración aún no está aplicada, simplemente no hay).
-    final autorizados = <String, int>{};
-    final mias = <String>{};
-    try {
-      final yo = _c.auth.currentUser?.id;
-      for (final f in await _c.from('borrado_autorizacion').select()) {
-        final ref = (f['amistoso_id'] ?? f['partido_id']) as String;
-        autorizados[ref] = (autorizados[ref] ?? 0) + 1;
-        if (f['usuario_id'] == yo) mias.add(ref);
-      }
-    } catch (_) {}
-    return {
-      for (final f in filas)
-        f['ref_id'] as String: Confirmacion(
-          total: (f['total'] as num).toInt(),
-          confirmados: (f['confirmados'] as num).toInt(),
-          yoJuego: f['yo_juego'] as bool,
-          yoConfirmado: f['yo_confirmado'] as bool,
-          confirmadoServidor: f['confirmado'] as bool?,
-          confirmaHasta: f['confirma_hasta'] == null
-              ? null
-              : DateTime.parse(f['confirma_hasta'] as String).toLocal(),
-          borradoAutorizado: autorizados[f['ref_id']] ?? 0,
-          yoAutoriceBorrado: mias.contains(f['ref_id']),
-        ),
-    };
-  }
-
-  @override
-  Future<void> confirmar({String? amistosoId, String? partidoId}) async {
-    await _c.rpc(
-      'confirmar_resultado',
-      params: {'p_amistoso': amistosoId, 'p_partido': partidoId},
-    );
-  }
-
-  @override
-  Future<bool> autorizarBorrado({String? amistosoId, String? partidoId}) async {
-    final r = await _c.rpc(
-      'autorizar_borrado',
-      params: {'p_amistoso': amistosoId, 'p_partido': partidoId},
-    );
-    return r == true;
-  }
-
-  @override
-  Future<void> retirarAutorizacionBorrado({
-    String? amistosoId,
-    String? partidoId,
-  }) async {
-    await _c.rpc(
-      'retirar_autorizacion_borrado',
-      params: {'p_amistoso': amistosoId, 'p_partido': partidoId},
-    );
-  }
 }
 
 /// En memoria: todo resultado nuevo es de un partido de 2 jugadores que ya confirmó el rival.

@@ -1,6 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../ligas/ligas_repositorio.dart';
 
 /// Posición de un jugador en el ranking global.
 class PuestoRanking {
@@ -29,7 +27,7 @@ class PuestoRanking {
   );
 }
 
-/// Rankings. [RankingSupabase] en modo real, [RankingDemo] en demo.
+/// Rankings. [ApiRanking] en producción, [RankingDemo] en demo.
 abstract class RankingRepositorio {
   /// Lo fija `main()`; por defecto, datos de demostración.
   static RankingRepositorio instancia = RankingDemo();
@@ -47,39 +45,6 @@ abstract class RankingRepositorio {
 
   /// Id del usuario actual, para localizarlo en cada ranking.
   String? get miId;
-}
-
-class RankingSupabase implements RankingRepositorio {
-  @override
-  String? get miId => Supabase.instance.client.auth.currentUser?.id;
-
-  Future<List<PuestoRanking>> _rpc(
-    String funcion, [
-    Map<String, dynamic>? params,
-  ]) async {
-    try {
-      final filas = await Supabase.instance.client.rpc(funcion, params: params);
-      return [
-        for (final f in filas as List)
-          PuestoRanking.desdeFila(f as Map<String, dynamic>),
-      ];
-    } on PostgrestException catch (e) {
-      throw LigasException(e.message);
-    }
-  }
-
-  @override
-  Future<List<PuestoRanking>> ranking() => _rpc('ranking_global');
-
-  @override
-  Future<List<PuestoRanking>> rankingProvincia() => _rpc('ranking_provincia');
-
-  @override
-  Future<List<PuestoRanking>> rankingLocalidad() => _rpc('ranking_localidad');
-
-  @override
-  Future<List<PuestoRanking>> rankingGrupo(String grupoId) =>
-      _rpc('ranking_grupo', {'p_grupo': grupoId});
 }
 
 class RankingDemo implements RankingRepositorio {

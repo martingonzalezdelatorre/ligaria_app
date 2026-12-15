@@ -377,7 +377,7 @@ class _FondoVerdePainter extends CustomPainter {
 }
 
 /// App mínima con la [PantallaCarga], para mostrarla con `runApp` mientras `main()` inicializa
-/// servicios (Supabase, preferencias…) y antes de que exista la app real.
+/// servicios (sesión, preferencias…) y antes de que exista la app real.
 class AppCargaInicial extends StatelessWidget {
   const AppCargaInicial({
     super.key,
