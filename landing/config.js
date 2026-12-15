@@ -1,7 +1,7 @@
-// Configuración pública de la web. La clave "publishable/anon" de Supabase es pública por diseño
-// (la seguridad la da RLS). NUNCA pongas aquí la service_role.
+// Configuración pública de la web (no pongas aquí ningún secreto).
 window.LIGARIA = {
-  supabaseUrl: 'https://gftslrixaeggchimldmf.supabase.co',       // https://xxxx.supabase.co
-  supabaseKey: 'sb_publishable_MmnoMReAd62-_66OR8dqyQ_sESfwFGk',       // clave publishable / anon
+  // URL base de la API .NET de Ligaria IA, sin barra final (p. ej. https://api.tu-dominio.es).
+  // Vacía = los formularios muestran «no configurado todavía». La API debe tener esta web en Cors:Origins.
+  apiUrl: '',
   appUrl: 'https://app-escuelas.ligaria.es/',  // URL de la app Flutter
 };

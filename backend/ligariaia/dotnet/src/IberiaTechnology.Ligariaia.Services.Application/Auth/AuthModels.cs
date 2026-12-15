@@ -3,7 +3,8 @@ namespace IberiaTechnology.Ligariaia.Services.Application.Auth;
 public sealed record LoginRequest(string Email, string Password);
 
 /// <param name="Perfil">escuela | ayuntamiento | organizador (alta autoservicio). Nulo = alta por invitación.</param>
-public sealed record RegistroRequest(string Email, string Password, string? Nombre, string? Apellidos, string? Perfil, string? Entidad);
+/// <param name="TerminosVersion">Versión de los términos que aceptó la persona en la web; el momento lo pone el servidor.</param>
+public sealed record RegistroRequest(string Email, string Password, string? Nombre, string? Apellidos, string? Perfil, string? Entidad, string? TerminosVersion = null);
 
 public sealed record CambiarPasswordRequest(string PasswordActual, string PasswordNueva);
 

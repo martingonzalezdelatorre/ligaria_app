@@ -34,6 +34,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     public DbSet<Convocatoria> Convocatorias => Set<Convocatoria>();
     public DbSet<ConsentimientoTutor> Consentimientos => Set<ConsentimientoTutor>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+    public DbSet<SolicitudPresentacion> SolicitudesPresentacion => Set<SolicitudPresentacion>();
     public DbSet<NotificacionPreferencia> NotificacionesPreferencias => Set<NotificacionPreferencia>();
     public DbSet<Competicion> Competiciones => Set<Competicion>();
     public DbSet<CompeticionOrg> CompeticionesOrg => Set<CompeticionOrg>();
@@ -80,6 +81,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.Telefono).HasMaxLength(40);
             e.Property(x => x.PasswordHash).HasMaxLength(500);
             e.Property(x => x.ResetTokenHash).HasMaxLength(64);
+            e.Property(x => x.TerminosVersion).HasMaxLength(20);
             e.Property(x => x.IntentosFallidos).HasDefaultValue(0);
             e.Property(x => x.Id).HasDefaultValueSql(newId);
             e.Property(x => x.CreatedAt).HasDefaultValueSql(now);
@@ -214,6 +216,20 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.HasOne(x => x.Jugador).WithMany().HasForeignKey(x => x.JugadorId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        mb.Entity<SolicitudPresentacion>(e =>
+        {
+            e.ToTable("solicitud_presentacion", t => t.HasCheckConstraint("ck_solicitud_presentacion_segmento", "[segmento] IN ('PADEL', 'TENIS', 'CLUBES', 'ESCUELAS', 'AYUNTAMIENTOS')"));
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.CreadoEn).HasDefaultValueSql(now);
+            e.Property(x => x.Segmento).HasMaxLength(20);
+            e.Property(x => x.Nombre).HasMaxLength(160);
+            e.Property(x => x.Email).HasMaxLength(254);
+            e.Property(x => x.Entidad).HasMaxLength(200);
+            e.Property(x => x.Telefono).HasMaxLength(40);
+            e.Property(x => x.Mensaje).HasMaxLength(2000);
+            e.Property(x => x.Origen).HasMaxLength(200);
+            e.HasIndex(x => new { x.Email, x.CreadoEn });
+        });
         mb.Entity<Notificacion>(e =>
         {
             e.ToTable("notificacion", t => t.HasCheckConstraint("ck_notificacion_email_estado", "[email_estado] IN ('PENDIENTE', 'ENVIADO', 'ERROR', 'OMITIDO')"));

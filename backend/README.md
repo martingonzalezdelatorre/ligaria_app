@@ -40,3 +40,11 @@ from public.usuario u join auth.users a on a.id = u.id;
 ```
 Cargar en `usuario` con `password_hash`, `activo = 1`, `intentos_fallidos = 0`, `created_at` y `updated_at`.
 Quien no tenga hash puede fijar contraseña con `solicitar-reset` / `restablecer-password`.
+
+## Endpoints públicos y límites
+
+`POST api/auth/registro`, `POST api/auth/solicitar-reset` y `POST api/publico/solicitudes-presentacion` (Ligaria IA) son anónimos
+y tienen un límite de 30 peticiones por minuto y por IP (política `publico` en `Program.cs`); detrás de un proxy inverso
+hay que configurar los encabezados reenviados, o todas las peticiones compartirán IP. La solicitud de presentación
+admite además 3 por correo y día y 100 por hora en total (429 `DEMASIADAS_SOLICITUDES`).
+Las webs estáticas llaman a estos endpoints desde otro dominio: ponlo en `Cors:Origins` (separados por comas).

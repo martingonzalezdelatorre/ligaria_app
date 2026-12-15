@@ -16,6 +16,9 @@ public class Usuario
     /// <summary>SHA-256 (hex) del token de recuperación de contraseña; el token en claro solo viaja por correo.</summary>
     public string? ResetTokenHash { get; set; }
     public DateTimeOffset? ResetExpiraEn { get; set; }
+    /// <summary>Cuándo y qué versión de los términos (y del contrato de encargo) aceptó al darse de alta desde la web.</summary>
+    public DateTimeOffset? TerminosAceptadosEn { get; set; }
+    public string? TerminosVersion { get; set; }
     public bool Activo { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

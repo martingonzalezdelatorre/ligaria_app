@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<Notificaciones.Notificador>();
         services.AddScoped<Notificaciones.NotificacionesService>();
         services.AddScoped<Admin.AdminOrganizacionesService>();
+        services.AddScoped<Presentacion.PresentacionService>();
         return services;
     }
 }

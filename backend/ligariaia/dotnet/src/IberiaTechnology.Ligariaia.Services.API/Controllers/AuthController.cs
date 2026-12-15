@@ -13,12 +13,12 @@ public class AuthController(AuthService auth) : ControllerBase
     public async Task<ActionResult<TokenResponse>> Login(LoginRequest req, CancellationToken ct) =>
         await auth.LoginAsync(req, ct);
 
-    [HttpPost("registro"), AllowAnonymous]
+    [HttpPost("registro"), AllowAnonymous, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("publico")]
     public async Task<ActionResult<TokenResponse>> Registro(RegistroRequest req, CancellationToken ct) =>
         await auth.RegistrarAsync(req, ct);
 
     /// <summary>Siempre 204: no revela si el correo existe.</summary>
-    [HttpPost("solicitar-reset"), AllowAnonymous]
+    [HttpPost("solicitar-reset"), AllowAnonymous, Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("publico")]
     public async Task<IActionResult> SolicitarReset(SolicitarResetRequest req, CancellationToken ct)
     {
         await auth.SolicitarResetAsync(req, ct);

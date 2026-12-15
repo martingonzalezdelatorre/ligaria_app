@@ -1,8 +1,8 @@
-// Configuración pública de la web de Ligaria Friends. La clave publishable/anon de Supabase es pública
-// por diseño (la seguridad la da RLS). NUNCA pongas aquí la service_role.
+// Configuración pública de la web de Ligaria Friends (no pongas aquí ningún secreto).
 window.FRIENDS = {
-  supabaseUrl: 'https://vzfgmodarizrnjewbeiy.supabase.co',
-  supabaseKey: 'sb_publishable_rAVjP_DsvQTPAiqVeAu21Q_375OFQbq',
+  // URL base de la API .NET de Friends, sin barra final (p. ej. https://api-friends.tu-dominio.es).
+  // Vacía = el formulario muestra «no configurado todavía». La API debe tener esta web en Cors:Origins.
+  apiUrl: '',
   contactEmail: 'hola@ligaria.es',
   gtmId: 'GTM-TVMDDB6M', // Contenedor de Google Tag Manager. Solo se carga si el usuario acepta las cookies de analítica.
   gaId: '', // ID de medida de Google Analytics 4 (G-XXXXXXXXXX). Alternativa a gtmId. Si ambos están vacíos no hay analítica ni banner.

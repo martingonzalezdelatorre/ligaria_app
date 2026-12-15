@@ -12,7 +12,7 @@ packages/ligaria_ui/       Tema, widgets y animaciones compartidos por ambas app
 packages/ligaria_notificaciones/   Bandeja y avisos locales compartidos
 backend/ligariaia/dotnet/  API de Ligaria IA (Domain · Application · Infraestructure · API, más tests)
 backend/friends/dotnet/    API de Ligaria Friends (misma estructura)
-landing/ · landing_friends/  Webs públicas (ver «Pendiente» más abajo)
+landing/ · landing_friends/  Webs públicas estáticas (alta, familias y solicitud de presentación contra la API)
 ```
 
 El detalle de los backends (configuración, migraciones EF, importación de usuarios) está en
@@ -92,11 +92,23 @@ sin él, una cuenta de jugador.
 - **Cuentas de tienda (Friends)**: pueden reservar y pedir como clientes, pero no usan grupos, mensajes,
   amistosos ni ligas.
 
-## Pendiente
+## Webs públicas (landing)
 
-Las webs de `landing/` y `landing_friends/` siguen llamando al proyecto Supabase antiguo (alta de escuelas y
-familias, consulta de invitaciones, solicitud de presentación). Hay que migrarlas a la API .NET antes de
-apagar ese proyecto.
+Son HTML/JS estático sin compilación. Cada `config.js` tiene `apiUrl` (URL de la API correspondiente, sin barra
+final; vacía = los formularios dicen «no configurado todavía») y `appUrl`. **La API debe incluir el dominio de la web en
+`Cors:Origins`.** Para probarlas en local: sirve la carpeta con cualquier servidor estático y pon `apiUrl` a
+`http://localhost:5152` (Ligaria IA) o `http://localhost:5153` (Friends).
+
+| Formulario | Endpoint |
+|---|---|
+| Alta de escuela / ayuntamiento / organizador (`landing/index.html`) | `POST api/auth/registro` |
+| Alta de familias con invitación (`landing/familias.html`) | `POST api/auth/registro` (sin `perfil`) |
+| Solicitar presentación (páginas por segmento) | `POST api/publico/solicitudes-presentacion` (las lee el ADMINISTRADOR en `GET api/admin/solicitudes-presentacion`) |
+| Alta de Friends (`landing_friends`) | `POST api/auth/registro` de la API de Friends |
+
+El alta ya no envía correo de confirmación: la API devuelve la sesión al instante y la web lleva a la app para entrar.
+`landing/invitacion.html` (invitación a grupo por enlace) es una función que nunca llegó a terminarse: su RPC no existía
+en la base de datos antigua y tampoco hay endpoint en .NET.
 
 ## Historial
 

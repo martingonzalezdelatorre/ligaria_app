@@ -70,6 +70,7 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
         {
             Id = Guid.NewGuid(), Email = mail, Nombre = nombre, Apellidos = Recortar(req.Apellidos, 120),
             PasswordHash = hasher.Hash(req.Password), CreatedAt = ahora, UpdatedAt = ahora, UltimoAcceso = ahora,
+            TerminosVersion = Recortar(req.TerminosVersion, 20), TerminosAceptadosEn = Recortar(req.TerminosVersion, 20) is null ? null : ahora,
         };
         db.Usuarios.Add(u);
 

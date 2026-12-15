@@ -1326,6 +1326,73 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                     b.ToTable("set_partido", (string)null);
                 });
 
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.SolicitudPresentacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<bool>("Consentimiento")
+                        .HasColumnType("bit")
+                        .HasColumnName("consentimiento");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Entidad")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("entidad");
+
+                    b.Property<string>("Mensaje")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("mensaje");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)")
+                        .HasColumnName("nombre");
+
+                    b.Property<string>("Origen")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("origen");
+
+                    b.Property<string>("Segmento")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("segmento");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("telefono");
+
+                    b.HasKey("Id")
+                        .HasName("pk_solicitud_presentacion");
+
+                    b.HasIndex("Email", "CreadoEn");
+
+                    b.ToTable("solicitud_presentacion", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_solicitud_presentacion_segmento", "[segmento] IN ('PADEL', 'TENIS', 'CLUBES', 'ESCUELAS', 'AYUNTAMIENTOS')");
+                        });
+                });
+
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TutorJugador", b =>
                 {
                     b.Property<Guid>("TutorUsuarioId")
@@ -1411,6 +1478,15 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("telefono");
+
+                    b.Property<DateTimeOffset?>("TerminosAceptadosEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("terminos_aceptados_en");
+
+                    b.Property<string>("TerminosVersion")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("terminos_version");
 
                     b.Property<DateTimeOffset?>("UltimoAcceso")
                         .HasColumnType("datetimeoffset")
