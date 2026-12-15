@@ -1,121 +1,104 @@
 # Ligaria
 
 Plataforma de competiciones deportivas para escuelas, ayuntamientos y grupos de amigos (ligas de tenis y pádel).
-PWA en **Flutter Web** + **Supabase** (Postgres con RLS y Auth).
+Apps en **Flutter** (móvil y web) sobre una **API .NET 10** con **SQL Server**.
 
 ## Estructura
 
 ```
-apps/ligariaia/lib/        App Ligaria IA (core, data, features por rol)
+apps/ligariaia/            App Ligaria IA (core, data, features por rol)
 apps/ligaria_friends/      App Ligaria Friends (mismo estilo, backend propio)
 packages/ligaria_ui/       Tema, widgets y animaciones compartidos por ambas apps
-backend/ligariaia/supabase/migrations/       0001 esquema base · 0002 acceso de la app (RLS, vistas v_*, RPC, invitaciones)
-backend/ligariaia/supabase/legacy/           Esquema anterior y copias (.bak) de lo retirado; solo referencia
-backend/ligariaia/supabase/seed.sql          Datos de ejemplo de DESARROLLO
-backend/ligariaia/supabase/tests/            Tests SQL con PGlite (Postgres en WASM, sin Docker)
-apps/*/test/               Tests de widgets (mocktail)
-backend/friends/supabase/  Proyecto Supabase de Friends (LIGARIA_BACKEND=friends scripts/supabase.sh ...)
+packages/ligaria_notificaciones/   Bandeja y avisos locales compartidos
+backend/ligariaia/dotnet/  API de Ligaria IA (Domain · Application · Infraestructure · API, más tests)
+backend/friends/dotnet/    API de Ligaria Friends (misma estructura)
+landing/ · landing_friends/  Webs públicas (ver «Pendiente» más abajo)
 ```
+
+El detalle de los backends (configuración, migraciones EF, importación de usuarios) está en
+[`backend/README.md`](backend/README.md).
 
 ## Tests
 
 ```bash
-cd backend/ligariaia/supabase/tests && npm install && npm test   # RLS, calendario, clasificación, seed
+dotnet test backend/ligariaia/dotnet/tests/IberiaTechnology.Ligariaia.Services.Tests
+dotnet test backend/friends/dotnet/tests/IberiaTechnology.LigariaFriends.Services.Tests
 ```
 
 ```bash
-flutter analyze && flutter test
+flutter pub get          # en la raíz: resuelve las dos apps y los paquetes
+flutter analyze && flutter test     # dentro de cada app o paquete
 ```
 
-## Puesta en marcha con Supabase
+## Puesta en marcha
 
-**Una sola vez**
+**1. Base de datos y API** (ver `backend/README.md` para la configuración completa)
 
-1. `cp env.example.json env.json` y pega en `env.json` la clave publicable (Supabase → Settings → API).
-   `env.json` no se sube a git.
-2. `scripts/supabase.sh enlazar` (pide la contraseña de la base de datos; vincula la carpeta con el proyecto).
-3. Si ya ejecutaste migraciones a mano en el SQL Editor, márcalas como aplicadas para que no se repitan
-   (comprueba antes con `scripts/supabase.sh estado`):
-   `scripts/supabase.sh marcar 0001 0002`
-   ⚠️ La base remota existente tiene el esquema ANTERIOR: el nuevo esquema (0001) no es compatible. Aplícalo en un
-   proyecto nuevo o resetea antes (`backend/ligariaia/supabase/reset.sql`); `subir` sobre producción NO migra datos.
+```powershell
+$env:LIGARIA_IA_CONNECTION = "<cadena de conexión>"
+cd backend/ligariaia/dotnet
+dotnet ef database update --context LigariaIaDbContext --project src/IberiaTechnology.Ligariaia.Services.Infraestructure --startup-project src/IberiaTechnology.Ligariaia.Services.Infraestructure
+cd src/IberiaTechnology.Ligariaia.Services.API && dotnet run        # http://localhost:5152
+```
 
-**Cada vez que haya una migración nueva**
+Friends es igual con `LIGARIA_FRIENDS_CONNECTION`, `LigariaFriendsDbContext` y el puerto 5153.
+
+**2. Apps**
 
 ```bash
-scripts/supabase.sh simular   # ver qué se aplicaría
-scripts/supabase.sh subir     # aplicar (pide confirmar)
+cd apps/ligariaia && flutter run -d chrome --dart-define=API_URL=http://localhost:5152
+cd apps/ligaria_friends && flutter run -d chrome --dart-define=API_URL=http://localhost:5153
 ```
 
-**Arrancar y publicar la app**
+Sin `--dart-define` usan esos mismos puertos locales. `env.example.json` lista las variables
+(`--dart-define-from-file=env.json`; `env.json` no se sube a git). Friends tiene además un modo demo
+sin API: `--dart-define=MODO=demo`.
 
-```bash
-flutter run -d chrome --dart-define-from-file=env.json
-flutter build web --dart-define-from-file=env.json     # sirve build/web en tu hosting
-```
+Publicar la web: `flutter build web --dart-define=API_URL=https://<tu-api>`.
 
-El seed (`backend/ligariaia/supabase/seed.sql`) es solo para desarrollo: no lo cargues en producción.
+## Registro de usuarios (Ligaria IA)
 
-## Registro de usuarios (contrato para la web)
-
-El alta es un `signUp` de Supabase Auth (`POST /auth/v1/signup`) con `data` (= `raw_user_meta_data`).
-El trigger `handle_new_user` (0002) hace el resto.
+`POST api/auth/registro` con `{ email, password, nombre?, apellidos?, perfil?, entidad? }`.
 
 **1. Autoservicio en la web** — solo estos tres perfiles; crea la organización y te hace su responsable:
 
-| `data.perfil` | Crea organización | Rol |
+| `perfil` | Crea organización | Rol |
 |---|---|---|
 | `escuela` | ESCUELA | ADMIN_ESCUELAS |
 | `ayuntamiento` | AYUNTAMIENTO | ORGANIZADOR_LIGAS |
 | `organizador` | GRUPO_AMIGOS (organizador independiente) | ORGANIZADOR_LIGAS |
 
-Metadatos: `nombre`, `apellidos` (opc.), `perfil`, `entidad` (nombre de la escuela/ayuntamiento/liga; obligatorio en
-escuela y ayuntamiento, opcional en organizador → «Ligas de <nombre>»).
-Errores (mensaje de Postgres): `ESCUELA_EXISTE`, `ESCUELA_REQUERIDA`, `PERFIL_INVALIDO`.
+`entidad` es el nombre de la escuela, ayuntamiento o liga: obligatorio en escuela y ayuntamiento, opcional en
+organizador («Ligas de <nombre>»). Errores: `ESCUELA_EXISTE`, `ESCUELA_REQUERIDA`, `PERFIL_INVALIDO`.
 
-**2. Por invitación** — entrenador, jugador, tutor (y más administradores/organizadores de una organización):
-un administrador/organizador llama a `invitar_usuario(org, email, rol, jugador?)` desde la app. La persona se registra
-en la web **sin `perfil`**, con el mismo correo; al crearse la cuenta recibe el rol invitado (si ya tenía cuenta, se asigna
-al instante). Sin invitación pendiente el alta se rechaza con `REGISTRO_SOLO_INVITACION`. Si pasan `perfil` =
-`entrenador`/`familia`/`jugador` → `PERFIL_INVALIDO`.
+**2. Por invitación** — entrenador, jugador, tutor (y más administradores u organizadores): quien administra la
+organización invita desde la app. La persona se registra **sin `perfil`**, con el mismo correo, y recibe el rol
+invitado (si ya tenía cuenta, se le asigna al instante). Sin invitación vigente el alta se rechaza con
+`REGISTRO_SOLO_INVITACION`.
 
-Seed/tests/soporte pueden crear usuarios sueltos con `set app.alta_libre = 'on'`.
-
-## Usuarios de prueba (seed)
-
-Contraseña de todos: `Ligaria2026!` — **no cargar el seed en producción**.
-
-| Usuario | Rol |
-|---|---|
-| superadmin@ligaria.test | ADMINISTRADOR (superadmin) |
-| organizador@ligaria.test | ORGANIZADOR_LIGAS (organiza la liga) |
-| ayuntamiento@ligaria.test | ORGANIZADOR_LIGAS en un ayuntamiento |
-| admin.norte / admin.sur / admin.este@ligaria.test | ADMIN_ESCUELAS de cada escuela |
-| entrenador.norte / entrenador.sur / entrenador.este@ligaria.test | ENTRENADOR |
-| tutor@ligaria.test | TUTOR |
-| alumno@ligaria.test | JUGADOR con cuenta |
+Ligaria Friends: el registro es abierto. Con `nombreTienda` se crea una cuenta de tienda (con su comercio);
+sin él, una cuenta de jugador.
 
 ## Decisiones clave
 
 - **Roles**: ADMINISTRADOR = superadmin de la plataforma; ADMIN_ESCUELAS administra su organización;
-  ORGANIZADOR_LIGAS organiza ligas (escuela o ayuntamiento); ENTRENADOR, TUTOR y JUGADOR como en el esquema.
-- **Acceso con RLS**: la app lee vistas `v_*` y llama RPC (`crear_competicion`, `inscribir_equipo`,
-  `invitar_usuario`, `generar_calendario`, `registrar_resultado`); funciones auxiliares en el esquema `app`.
-- **Extensiones sobre el esquema base** (0002): `jugador.organizacion_id`, tabla `invitacion`, y la vista
-  `clasificacion` cuenta también los `NO_PRESENTADO`.
-- **Una categoría «General»** por competición; las inscripciones se aceptan automáticamente.
+  ORGANIZADOR_LIGAS organiza ligas (escuela o ayuntamiento); ENTRENADOR, TUTOR y JUGADOR.
+- **Autorización en la API**: lo que antes eran políticas RLS y funciones SQL son ahora servicios en C# que
+  comprueban permisos en cada llamada (`Acceso` en Ligaria IA; reglas de grupo, partido y tienda en Friends).
 - **Resultados**: el entrenador de uno de los equipos los registra una vez; la organización puede corregirlos.
   Incomparecencia = `NO_PRESENTADO` con victoria para el otro equipo.
-- **Privacidad**: de otras organizaciones solo se muestra «Nombre I.» de los jugadores.
-- **Retirado** (sin tablas equivalentes): temporadas, consentimiento/visibilidad de menores, notificaciones,
-  registro de cambios, correcciones con historial.
+- **Privacidad**: de otras organizaciones solo se muestra «Nombre I.» de los jugadores; el consentimiento del
+  tutor, la exportación y el borrado de datos están en la API.
+- **Cuentas de tienda (Friends)**: pueden reservar y pedir como clientes, pero no usan grupos, mensajes,
+  amistosos ni ligas.
 
-## Monorepo (pub workspace)
+## Pendiente
 
-```bash
-flutter pub get                                   # en la raíz: resuelve las dos apps y el paquete
-cd apps/ligariaia && flutter test                 # o apps/ligaria_friends, packages/ligaria_ui
-cd apps/ligaria_friends && flutter run -d chrome --dart-define-from-file=env.json
-```
+Las webs de `landing/` y `landing_friends/` siguen llamando al proyecto Supabase antiguo (alta de escuelas y
+familias, consulta de invitaciones, solicitud de presentación). Hay que migrarlas a la API .NET antes de
+apagar ese proyecto.
 
-El estilo vive en `packages/ligaria_ui`: cada app solo aporta su acento (`temaOscuro(acento: ...)`) y su logo.
+## Historial
+
+El SQL de Supabase (migraciones, RLS, funciones, seed y tests) se eliminó del repositorio. Sigue en el historial de
+git, por ejemplo: `git show c0885cc:backend/ligariaia/supabase/migrations/0002_acceso_app.sql`.

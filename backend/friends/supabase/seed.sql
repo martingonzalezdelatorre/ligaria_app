@@ -1,1 +1,0 @@
--- Datos de ejemplo de DESARROLLO de Ligaria Friends.

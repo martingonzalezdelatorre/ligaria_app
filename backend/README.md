@@ -1,6 +1,6 @@
 # Backend Ligaria (.NET 10 + EF Core + SQL Server)
 
-Cada app tiene su carpeta `<app>/` con `dotnet/` (API .NET, sustituye a Supabase) y `supabase/` (legado hasta completar la migración). Dos backends independientes, cada uno con sus capas Domain / Application / Infraestructure / API:
+Cada app tiene su carpeta `<app>/dotnet/` con su API .NET. Son dos backends independientes, cada uno con sus capas Domain / Application / Infraestructure / API:
 
 | App | Carpeta | Base de datos | Variable de conexión (EF) |
 |---|---|---|---|
