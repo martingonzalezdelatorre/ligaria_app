@@ -56,3 +56,7 @@ local.properties
 
 # Claves locales de la app (copiar de env.example.json)
 env.json
+
+# .NET
+backend/**/bin/
+backend/**/obj/
