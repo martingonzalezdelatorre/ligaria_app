@@ -30,7 +30,7 @@ public sealed record CorreoCompuesto(string Asunto, string Texto, string Html)
 /// </summary>
 public static partial class PlantillasCorreo
 {
-    public const string RecuperarContrasena = "recuperar-contrasena", Invitacion = "invitacion", InvitacionFamilia = "invitacion-familia";
+    public const string RecuperarContrasena = "recuperar-contrasena", Invitacion = "invitacion", InvitacionFamilia = "invitacion-familia", Bienvenida = "bienvenida";
 
     [GeneratedRegex(@"\{\{\s*\.([A-Za-z][A-Za-z0-9.]*)\s*\}\}")]
     private static partial Regex Marcador();
@@ -80,6 +80,18 @@ public static class CorreosLigaria
         $"Hola{(string.IsNullOrWhiteSpace(usuario.Nombre) ? "" : " " + usuario.Nombre)},\n\nPara elegir una contraseña nueva abre este enlace (caduca en 1 hora):\n{enlace}\n\nSi no lo has pedido tú, ignora este mensaje.",
         PlantillasCorreo.Renderizar(PlantillasCorreo.RecuperarContrasena,
             new Dictionary<string, string> { ["Email"] = usuario.Email, ["ConfirmationURL"] = enlace }, estricto));
+
+    public static CorreoCompuesto Bienvenida(string email, string? nombre, string entidad, string enlace, bool estricto = false)
+    {
+        var saludo = string.IsNullOrWhiteSpace(nombre) ? "Hola" : $"Hola {nombre.Trim()}";
+        return new(
+            Linea($"Bienvenido a Ligaria: {entidad} ya está registrada"),
+            $"{saludo}:\n\n{entidad} ya está dada de alta en Ligaria.\n\nEntra con este correo ({email}) y tu contraseña:\n{enlace}\n",
+            PlantillasCorreo.Renderizar(PlantillasCorreo.Bienvenida, new Dictionary<string, string>
+            {
+                ["Email"] = email, ["ConfirmationURL"] = enlace, ["Data.organizacion"] = entidad, ["Data.saludo"] = saludo,
+            }, estricto));
+    }
 
     public static CorreoCompuesto Invitacion(string email, string escuela, string descripcion, string enlace, bool estricto = false) => new(
         Linea($"{escuela} te invita a Ligaria"),

@@ -26,16 +26,124 @@ final tutoresOrgProvider = FutureProvider.autoDispose
       }
     });
 
-class PersonasTab extends ConsumerWidget {
+/// Padres, madres o tutores que admite un jugador (la API aplica el mismo límite).
+const maxTutores = 2;
+
+class PersonasTab extends ConsumerStatefulWidget {
   const PersonasTab({super.key, required this.escuelaId});
   final String escuelaId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PersonasTab> createState() => _PersonasTabState();
+}
+
+class _PersonasTabState extends ConsumerState<PersonasTab> {
+  /// Categoría elegida en el filtro; null = todos, '' = sin fecha de nacimiento.
+  String? _categoria;
+
+  static const _porPagina = 10;
+  int _pagina = 0;
+
+  final _busqueda = TextEditingController();
+
+  @override
+  void dispose() {
+    _busqueda.dispose();
+    super.dispose();
+  }
+
+  /// Sin mayúsculas ni tildes, para que «maria» encuentre «María».
+  static String _plano(String s) {
+    const con = 'áàâäéèêëíìîïóòôöúùûüñç', sin = 'aaaaeeeeiiiioooouuuunc';
+    return s.toLowerCase().split('').map((c) {
+      final i = con.indexOf(c);
+      return i < 0 ? c : sin[i];
+    }).join();
+  }
+
+  /// Todas las palabras escritas deben aparecer en el nombre, en cualquier orden.
+  bool _coincide(JugadorLite p) {
+    final nombre = _plano(p.nombreCompleto);
+    return _plano(_busqueda.text).split(' ').every(nombre.contains);
+  }
+
+  Widget _buscador() => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+    child: TextField(
+      key: const Key('buscar-jugador'),
+      controller: _busqueda,
+      onChanged: (_) => setState(() => _pagina = 0),
+      textInputAction: TextInputAction.search,
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: InputDecoration(
+        hintText: context.l10n.buscarNombre,
+        prefixIcon: const Icon(Icons.search),
+        isDense: true,
+        suffixIcon: _busqueda.text.isEmpty
+            ? null
+            : IconButton(
+                key: const Key('borrar-busqueda'),
+                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() {
+                  _busqueda.clear();
+                  _pagina = 0;
+                }),
+              ),
+      ),
+    ),
+  );
+
+  String get escuelaId => widget.escuelaId;
+
+  static String _categoriaDe(JugadorLite p) =>
+      p.fechaNacimiento == null ? '' : categoriaPorEdad(p.fechaNacimiento!);
+
+  /// Una pastilla por cada categoría que tenga jugadores, de menor a mayor edad.
+  Widget _filtro(List<JugadorLite> lista, String? elegida) {
+    final ordenados = [...lista]
+      ..sort(
+        (a, b) => (b.fechaNacimiento ?? DateTime(0)).compareTo(
+          a.fechaNacimiento ?? DateTime(0),
+        ),
+      );
+    final cuantos = <String, int>{};
+    for (final p in ordenados) {
+      cuantos.update(_categoriaDe(p), (n) => n + 1, ifAbsent: () => 1);
+    }
+    Widget pastilla(String? valor, String texto, int n) => ChoiceChip(
+      key: Key('filtro-${valor ?? 'todos'}'),
+      label: Text('$texto ($n)'),
+      selected: elegida == valor,
+      onSelected: (_) => setState(() {
+        _categoria = valor;
+        _pagina = 0;
+      }),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            pastilla(null, context.l10n.filtroTodos, lista.length),
+            for (final c in cuantos.entries)
+              pastilla(
+                c.key,
+                c.key.isEmpty ? context.l10n.sinFechaNac : c.key,
+                c.value,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final datos = ref.watch(jugadoresOrgProvider(escuelaId));
-    final tutores =
-        ref.watch(tutoresOrgProvider(escuelaId)).value ??
-        const <String, List<TutorJugador>>{};
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
@@ -61,22 +169,69 @@ class PersonasTab extends ConsumerWidget {
             child: AsyncView<List<JugadorLite>>(
               value: datos,
               onRetry: () => ref.invalidate(jugadoresOrgProvider(escuelaId)),
-              builder: (lista) => lista.isEmpty
-                  ? EstadoVacio(
-                      icono: Icons.child_care,
-                      texto: context.l10n.sinJugadores,
-                    )
-                  : RefreshIndicator(
-                      onRefresh: () async =>
-                          ref.invalidate(jugadoresOrgProvider(escuelaId)),
-                      child: ListView(
-                        padding: const EdgeInsets.only(bottom: 88),
-                        children: [
-                          for (final p in lista)
-                            _fila(context, ref, p, tutores[p.id] ?? const []),
-                        ],
+              builder: (lista) {
+                if (lista.isEmpty) {
+                  return EstadoVacio(
+                    icono: Icons.child_care,
+                    texto: context.l10n.sinJugadores,
+                  );
+                }
+                // La búsqueda va primero: las pastillas cuentan lo que coincide.
+                final hallados = lista.where(_coincide).toList();
+                // Si la categoría elegida se ha quedado sin jugadores, se vuelve a «Todos».
+                final elegida =
+                    hallados.any((p) => _categoriaDe(p) == _categoria)
+                    ? _categoria
+                    : null;
+                final visibles = [
+                  for (final p in hallados)
+                    if (elegida == null || _categoriaDe(p) == elegida) p,
+                ];
+                final paginas = (visibles.length / _porPagina).ceil();
+                // Si se ha borrado gente, la página actual puede dejar de existir.
+                final pagina = paginas == 0 ? 0 : _pagina.clamp(0, paginas - 1);
+                final enPagina = visibles
+                    .skip(pagina * _porPagina)
+                    .take(_porPagina)
+                    .toList();
+                return Column(
+                  children: [
+                    _buscador(),
+                    _filtro(hallados, elegida),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: () async =>
+                            ref.invalidate(jugadoresOrgProvider(escuelaId)),
+                        child: hallados.isEmpty
+                            ? ListView(
+                                padding: const EdgeInsets.all(24),
+                                children: [
+                                  Text(
+                                    context.l10n.sinCoincidencias,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              )
+                            : ListView(
+                                key: ValueKey((elegida, pagina)),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  0,
+                                  12,
+                                  88,
+                                ),
+                                children: [
+                                  for (final p in enPagina)
+                                    _tarjeta(context, p),
+                                  if (paginas > 1)
+                                    _paginador(context, pagina, paginas),
+                                ],
+                              ),
                       ),
                     ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -92,113 +247,218 @@ class PersonasTab extends ConsumerWidget {
     }
   }
 
-  Widget _fila(
-    BuildContext context,
-    WidgetRef ref,
-    JugadorLite p,
-    List<TutorJugador> tutores,
-  ) {
+  Widget _paginador(BuildContext context, int pagina, int paginas) {
+    final m = MaterialLocalizations.of(context);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          key: const Key('pagina-anterior'),
+          tooltip: m.previousPageTooltip,
+          icon: const Icon(Icons.chevron_left),
+          onPressed: pagina == 0
+              ? null
+              : () => setState(() => _pagina = pagina - 1),
+        ),
+        Text(context.l10n.paginaDe(pagina + 1, paginas)),
+        IconButton(
+          key: const Key('pagina-siguiente'),
+          tooltip: m.nextPageTooltip,
+          icon: const Icon(Icons.chevron_right),
+          onPressed: pagina >= paginas - 1
+              ? null
+              : () => setState(() => _pagina = pagina + 1),
+        ),
+      ],
+    );
+  }
+
+  /// En el listado solo van el nombre y la categoría; el resto está en el detalle.
+  Widget _tarjeta(BuildContext context, JugadorLite p) {
+    final nac = p.fechaNacimiento;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        key: Key('jugador-${p.id}'),
+        leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+        title: Text(p.nombreCompleto),
+        subtitle: Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: nac == null
+                ? Text(context.l10n.sinFechaNac)
+                : Insignia(
+                    categoriaPorEdad(nac),
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+          ),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => Consumer(
+              builder: (context, ref, _) => _detalle(context, ref, p),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _detalle(BuildContext context, WidgetRef ref, JugadorLite p) {
+    final tutores =
+        ref.watch(tutoresOrgProvider(escuelaId)).value?[p.id] ??
+        const <TutorJugador>[];
     final nac = p.fechaNacimiento;
     final t = Theme.of(context);
     final cs = t.colorScheme;
-    return ListTile(
-      isThreeLine: tutores.isNotEmpty,
-      leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(p.nombreCompleto, overflow: TextOverflow.ellipsis),
+    final sinConsentimiento =
+        nac != null &&
+        edadDe(nac) < 14 &&
+        ref
+                .watch(consentimientosOrgProvider(escuelaId))
+                .value?[p.id]
+                ?.otorgado ==
+            false;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(p.nombreCompleto),
+        actions: [
+          PopupMenuButton<String>(
+            tooltip: context.l10n.mas,
+            onSelected: (v) => v == 'nuevo_tutor'
+                ? _anadirTutor(context, ref, p)
+                : v == 'reenviar'
+                ? _reenviar(context, ref, tutores)
+                : mostrarInvitar(
+                    context,
+                    ref,
+                    escuelaId,
+                    rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno,
+                    jugadorFijo: p,
+                  ),
+            itemBuilder: (_) => [
+              if (tutores.length < maxTutores)
+                PopupMenuItem(
+                  value: 'nuevo_tutor',
+                  child: Text(context.l10n.anadirTutor),
+                ),
+              if (tutores.any((x) => x.pendiente))
+                PopupMenuItem(
+                  value: 'reenviar',
+                  child: Text(context.l10n.reenviarInvitacion),
+                ),
+              if (tutores.length < maxTutores)
+                PopupMenuItem(
+                  value: 'tutor',
+                  child: Text(context.l10n.invitarTutor),
+                ),
+              PopupMenuItem(
+                value: 'alumno',
+                child: Text(context.l10n.invitarAlumno),
+              ),
+            ],
           ),
-          if (nac != null) ...[
-            const SizedBox(width: 8),
-            Insignia(categoriaPorEdad(nac), color: cs.primary),
-          ],
-          if (nac != null &&
-              edadDe(nac) < 14 &&
-              ref.watch(consentimientosOrgProvider(escuelaId)).value?[p.id]?.otorgado ==
-                  false) ...[
-            const SizedBox(width: 8),
-            Insignia(context.l10n.consentSinConsentimiento, color: cs.error),
-          ],
         ],
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: ListView(
+        padding: const EdgeInsets.all(12),
         children: [
-          Text(
-            nac == null
-                ? context.l10n.sinFechaNac
-                : context.l10n.edadYFecha(edadDe(nac), fechaLarga(nac)),
-          ),
-          for (final x in tutores)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 4,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Text(p.nombreCompleto, style: t.textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  if (nac != null)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        Insignia(categoriaPorEdad(nac), color: cs.primary),
+                        if (sinConsentimiento)
+                          Insignia(
+                            context.l10n.consentSinConsentimiento,
+                            color: cs.error,
+                          ),
+                      ],
+                    ),
+                  const SizedBox(height: 8),
                   Text(
-                    [
-                      '${x.nombre}${x.parentesco == null ? '' : ' (${etiquetaParentesco(context.l10n, x.parentesco)})'}',
-                      if (x.email.isNotEmpty && x.email != x.nombre) x.email,
-                      if ((x.telefono ?? '').isNotEmpty) x.telefono!,
-                      if (x.pendiente) context.l10n.pendiente,
-                    ].join(' · '),
-                    style: t.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
+                    nac == null
+                        ? context.l10n.sinFechaNac
+                        : context.l10n.edadYFecha(edadDe(nac), fechaLarga(nac)),
                   ),
-                  if (x.pendiente) ...[
-                    TextButton.icon(
-                      key: Key('reenviar-${x.email}'),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      onPressed: () => _reenviar(context, ref, [x]),
-                      icon: const Icon(Icons.send_outlined, size: 16),
-                      label: Text(context.l10n.reenviar),
-                    ),
-                    IconButton(
-                      key: Key('editar-${x.email}'),
-                      tooltip: context.l10n.editar,
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      onPressed: () => _editarTutor(context, ref, p, x),
-                    ),
-                  ],
                 ],
               ),
             ),
-        ],
-      ),
-      trailing: PopupMenuButton<String>(
-        tooltip: context.l10n.mas,
-        onSelected: (v) => v == 'nuevo_tutor'
-            ? _anadirTutor(context, ref, p)
-            : v == 'reenviar'
-            ? _reenviar(context, ref, tutores)
-            : mostrarInvitar(
-                context,
-                ref,
-                escuelaId,
-                rolFijo: v == 'tutor' ? Rol.tutor : Rol.alumno,
-                jugadorFijo: p,
+          ),
+          if (tutores.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(context.l10n.tituloTutores, style: t.textTheme.titleSmall),
+            const SizedBox(height: 4),
+          ],
+          for (final x in tutores)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${x.nombre}${x.parentesco == null ? '' : ' (${etiquetaParentesco(context.l10n, x.parentesco)})'}',
+                      style: t.textTheme.titleSmall,
+                    ),
+                    for (final dato in [
+                      if (x.email.isNotEmpty && x.email != x.nombre) x.email,
+                      if ((x.telefono ?? '').isNotEmpty) x.telefono!,
+                      if (x.pendiente) context.l10n.pendiente,
+                    ])
+                      Text(
+                        dato,
+                        style: t.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    if (x.pendiente)
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          TextButton.icon(
+                            key: Key('reenviar-${x.email}'),
+                            onPressed: () => _reenviar(context, ref, [x]),
+                            icon: const Icon(Icons.send_outlined, size: 16),
+                            label: Text(context.l10n.reenviar),
+                          ),
+                          IconButton(
+                            key: Key('editar-${x.email}'),
+                            tooltip: context.l10n.editar,
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            onPressed: () => _editarTutor(context, ref, p, x),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
-        itemBuilder: (_) => [
-          PopupMenuItem(
-            value: 'nuevo_tutor',
-            child: Text(context.l10n.anadirTutor),
-          ),
-          if (tutores.any((x) => x.pendiente))
-            PopupMenuItem(
-              value: 'reenviar',
-              child: Text(context.l10n.reenviarInvitacion),
             ),
-          PopupMenuItem(value: 'tutor', child: Text(context.l10n.invitarTutor)),
-          PopupMenuItem(
-            value: 'alumno',
-            child: Text(context.l10n.invitarAlumno),
-          ),
+          if (tutores.length < maxTutores) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const Key('anadir-tutor-detalle'),
+              onPressed: () => _anadirTutor(context, ref, p),
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(
+                tutores.isEmpty
+                    ? context.l10n.anadirTutor
+                    : context.l10n.anadirSegundoTutor,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -316,7 +576,6 @@ class _NuevaPersonaDialog extends ConsumerStatefulWidget {
 
 /// Alta en dos pasos: 1) padres, madres o tutores (uno o dos); 2) los jugadores asociados a ellos.
 class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
-  static const _maxTutores = 2;
   final _formTutores = GlobalKey<FormState>();
   final _formJugadores = GlobalKey<FormState>();
   final _tutores = <_EntradaTutor>[_EntradaTutor()];
@@ -453,7 +712,7 @@ class _NuevaPersonaDialogState extends ConsumerState<_NuevaPersonaDialog> {
           titulo: context.l10n.tutorN(i + 1),
           onQuitar: () => setState(() => _tutores.removeAt(i).dispose()),
         ),
-      if (_tutores.length < _maxTutores)
+      if (_tutores.length < maxTutores)
         OutlinedButton.icon(
           key: const Key('anadir-tutor'),
           onPressed: () => setState(() => _tutores.add(_EntradaTutor())),
@@ -785,6 +1044,7 @@ String _errorTutor(BuildContext context, Object e) {
   final l = context.l10n;
   final t = e.toString().toLowerCase();
   if (t.contains('ya está asociado')) return l.errTutorDuplicado;
+  if (t.contains('como máximo 2 tutores')) return l.errTutorMaximo;
   if (t.contains('mayor de edad')) return l.errTutorMayor;
   if (t.contains('email del tutor')) return l.errTutorEmail;
   if (t.contains('sin permiso')) return l.errSinPermiso;

@@ -9,6 +9,27 @@ class AppL10nEs extends AppL10n {
   AppL10nEs([String locale = 'es']) : super(locale);
 
   @override
+  String get errTutorMaximo =>
+      'Un jugador puede tener como máximo dos tutores.';
+
+  @override
+  String paginaDe(int n, int total) {
+    return 'Página $n de $total';
+  }
+
+  @override
+  String get tituloTutores => 'Tutores';
+
+  @override
+  String get buscarNombre => 'Buscar por nombre';
+
+  @override
+  String get sinCoincidencias => 'Ningún jugador coincide con la búsqueda.';
+
+  @override
+  String get filtroTodos => 'Todos';
+
+  @override
   String get idioma => 'Idioma';
 
   @override

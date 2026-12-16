@@ -1,4 +1,10 @@
 {
+  "errTutorMaximo": "Jokalari batek gehienez bi tutore izan ditzake.",
+  "paginaDe": "{n}/{total} orria",
+  "tituloTutores": "Tutoreak",
+  "buscarNombre": "Bilatu izenaren arabera",
+  "sinCoincidencias": "Ez dago bilaketarekin bat datorren jokalaririk.",
+  "filtroTodos": "Guztiak",
   "@@locale": "eu",
   "idioma": "Hizkuntza",
   "loginHola": "Kaixo berriro ",

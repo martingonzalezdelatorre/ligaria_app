@@ -9,6 +9,28 @@ class AppL10nEu extends AppL10n {
   AppL10nEu([String locale = 'eu']) : super(locale);
 
   @override
+  String get errTutorMaximo =>
+      'Jokalari batek gehienez bi tutore izan ditzake.';
+
+  @override
+  String paginaDe(int n, int total) {
+    return '$n/$total orria';
+  }
+
+  @override
+  String get tituloTutores => 'Tutoreak';
+
+  @override
+  String get buscarNombre => 'Bilatu izenaren arabera';
+
+  @override
+  String get sinCoincidencias =>
+      'Ez dago bilaketarekin bat datorren jokalaririk.';
+
+  @override
+  String get filtroTodos => 'Guztiak';
+
+  @override
   String get idioma => 'Hizkuntza';
 
   @override

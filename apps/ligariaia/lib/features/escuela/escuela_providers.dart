@@ -93,6 +93,7 @@ int edadDe(DateTime nac, [DateTime? hoy]) {
 String mensajeErrorEscuela(Object e) {
   final l = l10nActual;
   final t = e.toString().toLowerCase();
+  if (t.contains('como máximo 2 tutores')) return l.errTutorMaximo;
   if (t.contains('categoría del equipo no coincide')) {
     return l.errCategoriaEquipoLiga;
   }

@@ -1,4 +1,10 @@
 {
+  "errTutorMaximo": "A player can have at most two guardians.",
+  "paginaDe": "Page {n} of {total}",
+  "tituloTutores": "Guardians",
+  "buscarNombre": "Search by name",
+  "sinCoincidencias": "No players match your search.",
+  "filtroTodos": "All",
   "@@locale": "en",
   "idioma": "Language",
   "loginHola": "Welcome back ",

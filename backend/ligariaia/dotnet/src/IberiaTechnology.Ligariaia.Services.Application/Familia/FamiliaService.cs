@@ -16,6 +16,20 @@ public sealed class FamiliaService(IAppDbContext db, Acceso acceso, IInvitacionF
 
     private static string? Recorta(string? s, int max) { var t = s?.Trim(); return string.IsNullOrEmpty(t) ? null : t[..Math.Min(t.Length, max)]; }
 
+    public const int MaxTutores = 2;
+
+    private static NegocioException DemasiadosTutores() =>
+        NegocioException.Conflicto("TUTORES_MAXIMO", $"Un jugador puede tener como máximo {MaxTutores} tutores.");
+
+    /// <summary>Impide un tercer tutor: cuentan los vinculados y las invitaciones pendientes. Repetir uno que ya está no ocupa hueco.</summary>
+    internal static async Task ExigirHuecoTutorAsync(IAppDbContext db, Guid jugador, string mail, CancellationToken ct)
+    {
+        var vinculados = await db.TutoresJugador.Where(t => t.JugadorId == jugador).Select(t => t.Tutor.Email).ToListAsync(ct);
+        var pendientes = await db.Invitaciones.Where(i => i.JugadorId == jugador && i.AplicadaEn == null && i.Rol.Codigo == "TUTOR").Select(i => i.Email).ToListAsync(ct);
+        var actuales = vinculados.Concat(pendientes).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!actuales.Contains(mail) && actuales.Count >= MaxTutores) throw DemasiadosTutores();
+    }
+
     // ───────── Lecturas del propio usuario ─────────
     public async Task<List<MiEquipoDto>> MisEquiposAsync(Guid uid, CancellationToken ct)
     {
@@ -87,6 +101,7 @@ public sealed class FamiliaService(IAppDbContext db, Acceso acceso, IInvitacionF
         if (await db.Invitaciones.AnyAsync(i => i.JugadorId == jugador && i.Email == mail && i.RolId == rol.Id && i.AplicadaEn == null, ct)
             || await db.TutoresJugador.AnyAsync(x => x.JugadorId == jugador && x.Tutor.Email == mail, ct))
             throw NegocioException.Conflicto("TUTOR_DUPLICADO", "Ese tutor ya está asociado al jugador.");
+        await ExigirHuecoTutorAsync(db, jugador, mail, ct);
         var ahora = clock.GetUtcNow();
         var inv = new Invitacion
         {
@@ -118,6 +133,7 @@ public sealed class FamiliaService(IAppDbContext db, Acceso acceso, IInvitacionF
         if (r.FechaNacimiento > Hoy) throw NegocioException.Invalido("Fecha de nacimiento no válida.");
         var j = new Jugador { Id = Guid.NewGuid(), OrganizacionId = org, Nombre = nombre, Apellidos = Recorta(r.Apellidos, 120), FechaNacimiento = r.FechaNacimiento, CreatedAt = clock.GetUtcNow() };
         db.Jugadores.Add(j);
+        if (r.Tutores?.Count > MaxTutores) throw DemasiadosTutores(); // aún sin guardar: la consulta no los contaría
         var vistos = new HashSet<string>();
         foreach (var t in r.Tutores ?? [])
         {

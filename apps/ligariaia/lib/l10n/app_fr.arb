@@ -1,4 +1,10 @@
 {
+  "errTutorMaximo": "Un joueur peut avoir au maximum deux tuteurs.",
+  "paginaDe": "Page {n} sur {total}",
+  "tituloTutores": "Tuteurs",
+  "buscarNombre": "Rechercher par nom",
+  "sinCoincidencias": "Aucun joueur ne correspond à la recherche.",
+  "filtroTodos": "Tous",
   "@@locale": "fr",
   "idioma": "Langue",
   "loginHola": "Content de vous revoir ",

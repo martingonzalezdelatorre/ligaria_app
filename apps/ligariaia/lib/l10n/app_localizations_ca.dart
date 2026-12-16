@@ -9,6 +9,26 @@ class AppL10nCa extends AppL10n {
   AppL10nCa([String locale = 'ca']) : super(locale);
 
   @override
+  String get errTutorMaximo => 'Un jugador pot tenir com a màxim dos tutors.';
+
+  @override
+  String paginaDe(int n, int total) {
+    return 'Pàgina $n de $total';
+  }
+
+  @override
+  String get tituloTutores => 'Tutors';
+
+  @override
+  String get buscarNombre => 'Cerca per nom';
+
+  @override
+  String get sinCoincidencias => 'Cap jugador coincideix amb la cerca.';
+
+  @override
+  String get filtroTodos => 'Tots';
+
+  @override
   String get idioma => 'Idioma';
 
   @override

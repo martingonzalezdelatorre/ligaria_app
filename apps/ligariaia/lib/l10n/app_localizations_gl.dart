@@ -9,6 +9,26 @@ class AppL10nGl extends AppL10n {
   AppL10nGl([String locale = 'gl']) : super(locale);
 
   @override
+  String get errTutorMaximo => 'Un xogador pode ter como máximo dous titores.';
+
+  @override
+  String paginaDe(int n, int total) {
+    return 'Páxina $n de $total';
+  }
+
+  @override
+  String get tituloTutores => 'Titores';
+
+  @override
+  String get buscarNombre => 'Buscar por nome';
+
+  @override
+  String get sinCoincidencias => 'Ningún xogador coincide coa busca.';
+
+  @override
+  String get filtroTodos => 'Todos';
+
+  @override
   String get idioma => 'Idioma';
 
   @override

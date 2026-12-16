@@ -17,6 +17,11 @@ public interface ITokenService
 }
 
 /// <summary>Envía al usuario el enlace/token para restablecer su contraseña.</summary>
+public interface IBienvenidaNotifier
+{
+    Task EnviarAsync(string email, string? nombre, string entidad, CancellationToken ct);
+}
+
 public interface IPasswordResetNotifier
 {
     Task EnviarAsync(Usuario usuario, string token, CancellationToken ct);

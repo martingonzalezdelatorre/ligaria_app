@@ -1,4 +1,10 @@
 {
+  "errTutorMaximo": "Un jugador pot tenir com a màxim dos tutors.",
+  "paginaDe": "Pàgina {n} de {total}",
+  "tituloTutores": "Tutors",
+  "buscarNombre": "Cerca per nom",
+  "sinCoincidencias": "Cap jugador coincideix amb la cerca.",
+  "filtroTodos": "Tots",
   "@@locale": "ca",
   "idioma": "Idioma",
   "loginHola": "Hola de nou ",

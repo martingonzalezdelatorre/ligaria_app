@@ -1,4 +1,10 @@
 {
+  "errTutorMaximo": "Un xogador pode ter como máximo dous titores.",
+  "paginaDe": "Páxina {n} de {total}",
+  "tituloTutores": "Titores",
+  "buscarNombre": "Buscar por nome",
+  "sinCoincidencias": "Ningún xogador coincide coa busca.",
+  "filtroTodos": "Todos",
   "@@locale": "gl",
   "idioma": "Idioma",
   "loginHola": "Ola de novo ",

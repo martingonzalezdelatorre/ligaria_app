@@ -180,11 +180,14 @@ class Insignia extends StatelessWidget {
             Icon(icono, size: 14, color: c),
             const SizedBox(width: 4),
           ],
-          Text(
-            texto,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: c,
-              fontWeight: FontWeight.w700,
+          // Flexible: un texto largo parte en varias líneas en vez de desbordar.
+          Flexible(
+            child: Text(
+              texto,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: c,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

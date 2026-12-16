@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<IInvitacionTokens, HmacInvitacionTokens>();
         services.AddScoped<IInvitacionFamiliaNotifier, SmtpInvitacionFamiliaNotifier>();
         services.AddScoped<IInvitacionNotifier, SmtpInvitacionNotifier>();
+        services.AddScoped<IBienvenidaNotifier, SmtpBienvenidaNotifier>();
         services.AddScoped<INotificacionEmailSender, SmtpNotificacionEmailSender>();
         return services;
     }

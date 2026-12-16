@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Mail;
 using IberiaTechnology.Ligariaia.Services.Application.Abstractions;
 using IberiaTechnology.Ligariaia.Services.Domain.Entities;
@@ -20,6 +19,10 @@ public sealed class ResetOptions
     public string SmtpPassword { get; set; } = "";
     public bool SmtpSsl { get; set; } = true;
     public string From { get; set; } = "";
+    /// <summary>Servidor indicado y, si lleva usuario, también la contraseña.</summary>
+    public bool SmtpListo => !string.IsNullOrWhiteSpace(SmtpHost) && (string.IsNullOrEmpty(SmtpUser) || !string.IsNullOrEmpty(SmtpPassword));
+    /// <summary>URL de la app, para el correo de bienvenida.</summary>
+    public string AppUrl { get; set; } = "";
     /// <summary>Página de registro de familias (recibe ?email=…).</summary>
     public string FamiliasUrl { get; set; } = "";
     /// <summary>Página de alta por invitación (entrenadores, jugadores, organizadores): recibe ?email=…&token=… y el ancla #registro.</summary>
@@ -33,16 +36,16 @@ public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, IL
         var o = options.Value;
         var enlace = $"{o.UrlBase}{(o.UrlBase.Contains('?') ? '&' : '?')}email={Uri.EscapeDataString(usuario.Email)}&token={Uri.EscapeDataString(token)}";
 
-        if (string.IsNullOrWhiteSpace(o.SmtpHost))
+        if (!o.SmtpListo)
         {
             if (o.LogLinks) log.LogWarning("Enlace de recuperación para {Email}: {Enlace}", usuario.Email, enlace);
-            else log.LogError("SMTP no configurado (Reset:SmtpHost): no se pudo enviar la recuperación de contraseña.");
+            else log.LogError("SMTP no configurado (Reset:SmtpHost/SmtpPassword): no se pudo enviar la recuperación de contraseña.");
             return;
         }
 
-        using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
-        if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
         using var msg = CorreosLigaria.RecuperarContrasena(usuario, enlace).ParaEnviar(o.From, usuario.Email);
-        await smtp.SendMailAsync(msg, ct);
+        // Un fallo del SMTP no puede dar error solo cuando la cuenta existe: la delataría.
+        try { await SmtpEnvio.EnviarAsync(o, msg, ct); }
+        catch (Exception ex) { log.LogError(ex, "Falló el envío de la recuperación de contraseña."); }
     }
 }

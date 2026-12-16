@@ -144,6 +144,8 @@ public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider
             var orgJ = await db.Jugadores.Where(j => j.Id == jid).Select(j => j.OrganizacionId).FirstOrDefaultAsync(ct);
             if (orgJ != org) throw NegocioException.Invalido("El jugador no pertenece a la organización.");
         }
+        if (rolCodigo == "TUTOR" && req.JugadorId is { } hijo)
+            await Familia.FamiliaService.ExigirHuecoTutorAsync(db, hijo, mail, ct);
         var ahora = clock.GetUtcNow();
         var inv = new Invitacion { Id = Guid.NewGuid(), OrganizacionId = org, Email = mail, RolId = rol.Id, JugadorId = req.JugadorId, CreatedAt = ahora, CaducaEn = ahora.AddDays(30) };
         db.Invitaciones.Add(inv);

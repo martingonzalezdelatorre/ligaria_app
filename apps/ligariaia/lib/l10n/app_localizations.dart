@@ -81,7 +81,8 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,7 +90,9 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -101,6 +104,42 @@ abstract class AppL10n {
     Locale('fr'),
     Locale('gl'),
   ];
+
+  /// No description provided for @errTutorMaximo.
+  ///
+  /// In es, this message translates to:
+  /// **'Un jugador puede tener como máximo dos tutores.'**
+  String get errTutorMaximo;
+
+  /// No description provided for @paginaDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Página {n} de {total}'**
+  String paginaDe(int n, int total);
+
+  /// No description provided for @tituloTutores.
+  ///
+  /// In es, this message translates to:
+  /// **'Tutores'**
+  String get tituloTutores;
+
+  /// No description provided for @buscarNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar por nombre'**
+  String get buscarNombre;
+
+  /// No description provided for @sinCoincidencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún jugador coincide con la búsqueda.'**
+  String get sinCoincidencias;
+
+  /// No description provided for @filtroTodos.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get filtroTodos;
 
   /// No description provided for @idioma.
   ///

@@ -57,6 +57,19 @@ public class FamiliaServiceTests
     private static readonly DateOnly Nino = new(2016, 4, 4);
 
     [Fact]
+    public async Task Un_jugador_no_admite_un_tercer_tutor()
+    {
+        var m = Crear();
+        var id = await m.Svc.CrearJugadorConTutoresAsync(m.AdminA, m.EscA, new("Pablo", null, Nino, [Tutor(), Tutor("padre@x.es")]), default);
+        var ex = await Assert.ThrowsAsync<NegocioException>(() => m.Svc.AnadirTutorAsync(m.AdminA, id, Tutor("abuela@x.es"), default));
+        Assert.Contains("máximo", ex.Message);
+        await Assert.ThrowsAsync<NegocioException>(() => m.Esc.InvitarAsync(m.AdminA, m.EscA, new("abuela@x.es", "TUTOR", id), default));
+        await m.Esc.InvitarAsync(m.AdminA, m.EscA, new("padre@x.es", "TUTOR", id), default); // repetir uno que ya está sí se puede
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.CrearJugadorConTutoresAsync(m.AdminA, m.EscA,
+            new("Ana", null, Nino, [Tutor("u@x.es"), Tutor("d@x.es"), Tutor("t@x.es")]), default));
+    }
+
+    [Fact]
     public async Task Alta_de_jugador_con_tutor_con_cuenta_lo_vincula_al_momento()
     {
         var m = Crear();

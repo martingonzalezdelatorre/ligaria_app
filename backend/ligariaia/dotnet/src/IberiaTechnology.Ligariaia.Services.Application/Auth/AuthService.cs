@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace IberiaTechnology.Ligariaia.Services.Application.Auth;
 
 /// <summary>Autenticación contra la tabla usuario de la propia base de datos.</summary>
-public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IPasswordResetNotifier notifier, IInvitacionTokens invitacionTokens, TimeProvider clock)
+public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, ITokenService tokens, IPasswordResetNotifier notifier, IInvitacionTokens invitacionTokens, TimeProvider clock, IBienvenidaNotifier? bienvenida = null)
 {
     private const int MaxIntentos = 5;
     private static readonly TimeSpan Bloqueo = TimeSpan.FromMinutes(15);
@@ -94,6 +94,7 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
             inv.AplicadaEn = ahora;
         }
 
+        string? entidadCreada = null;
         if (perfil is not null)
         {
             var tipo = perfil switch { "escuela" => OrganizacionTipo.Escuela, "ayuntamiento" => OrganizacionTipo.Ayuntamiento, _ => OrganizacionTipo.GrupoAmigos };
@@ -104,11 +105,13 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
                 throw new AuthException("ESCUELA_EXISTE", "La entidad ya existe.", 409);
             var org = new Organizacion { Id = Guid.NewGuid(), Tipo = tipo, Nombre = ent, CreatedAt = ahora };
             db.Organizaciones.Add(org);
+            entidadCreada = ent;
             var cod = perfil == "escuela" ? "ADMIN_ESCUELAS" : "ORGANIZADOR_LIGAS";
             db.AsignacionesRol.Add(new AsignacionRol { Id = Guid.NewGuid(), UsuarioId = u.Id, RolId = roles[cod], OrganizacionId = org.Id, CreatedAt = ahora });
         }
 
         await db.SaveChangesAsync(ct); // una sola transacción: o se crea todo o nada
+        if (entidadCreada is not null && bienvenida is not null) await bienvenida.EnviarAsync(mail, nombre, entidadCreada, ct);
         return await EmitirAsync(u, ct);
     }
 

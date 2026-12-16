@@ -1,4 +1,3 @@
-using System.Net;
 using System.Net.Mail;
 using IberiaTechnology.Ligariaia.Services.Application.Abstractions;
 using Microsoft.Extensions.Logging;
@@ -14,18 +13,16 @@ public sealed class SmtpInvitacionFamiliaNotifier(IOptions<ResetOptions> options
         var o = options.Value;
         var baseUrl = string.IsNullOrWhiteSpace(o.FamiliasUrl) ? "https://escuelas.ligaria.es/familias.html" : o.FamiliasUrl;
         var enlace = $"{baseUrl}{(baseUrl.Contains('?') ? '&' : '?')}email={Uri.EscapeDataString(email)}&token={tokens.Crear(email)}";
-        if (string.IsNullOrWhiteSpace(o.SmtpHost))
+        if (!o.SmtpListo)
         {
             if (o.LogLinks) { log.LogWarning("Invitación de familia para {Email}: {Enlace}", email, enlace); return true; }
-            log.LogError("SMTP no configurado (Reset:SmtpHost): no se pudo enviar la invitación a {Email}.", email);
+            log.LogError("SMTP no configurado (Reset:SmtpHost/SmtpPassword): no se pudo enviar la invitación a {Email}.", email);
             return false;
         }
         try
         {
-            using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
-            if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
             using var msg = CorreosLigaria.InvitacionFamilia(email, nombre, escuela, hijos, enlace).ParaEnviar(o.From, email);
-            await smtp.SendMailAsync(msg, ct);
+            await SmtpEnvio.EnviarAsync(o, msg, ct);
             return true;
         }
         catch (Exception ex)
