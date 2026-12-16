@@ -24,13 +24,7 @@ public sealed class SmtpInvitacionFamiliaNotifier(IOptions<ResetOptions> options
         {
             using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
             if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-            using var msg = new MailMessage(o.From, email)
-            {
-                Subject = $"{escuela} te invita a Ligaria",
-                Body = $"Hola{(string.IsNullOrWhiteSpace(nombre) ? "" : " " + nombre)}:\n\n{escuela} te ha dado de alta como madre, padre o tutor de:\n"
-                       + string.Join("\n", hijos.Select(h => $"  - {h}"))
-                       + $"\n\nCrea tu cuenta con este mismo correo y quedarán asociados a ella:\n{enlace}\n",
-            };
+            using var msg = CorreosLigaria.InvitacionFamilia(email, nombre, escuela, hijos, enlace).ParaEnviar(o.From, email);
             await smtp.SendMailAsync(msg, ct);
             return true;
         }

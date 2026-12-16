@@ -24,13 +24,7 @@ public sealed class SmtpInvitacionNotifier(IOptions<ResetOptions> options, IInvi
         {
             using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
             if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-            using var msg = new MailMessage(o.From, email)
-            {
-                Subject = $"{escuela} te invita a Ligaria",
-                Body = $"Hola:\n\n{escuela} te ha invitado a Ligaria como {descripcion}.\n\n"
-                       + $"Crea tu cuenta con este mismo correo desde este enlace personal (no lo compartas):\n{enlace}\n\n"
-                       + "Si ya tienes cuenta con este correo, no necesitas hacer nada: la invitación ya está en ella.\n",
-            };
+            using var msg = CorreosLigaria.Invitacion(email, escuela, descripcion, enlace).ParaEnviar(o.From, email);
             await smtp.SendMailAsync(msg, ct);
             return true;
         }

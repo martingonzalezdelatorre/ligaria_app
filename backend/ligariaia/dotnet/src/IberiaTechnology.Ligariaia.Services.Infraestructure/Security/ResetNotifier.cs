@@ -42,11 +42,7 @@ public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, IL
 
         using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
         if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-        using var msg = new MailMessage(o.From, usuario.Email)
-        {
-            Subject = "Restablece tu contraseña",
-            Body = $"Hola{(string.IsNullOrWhiteSpace(usuario.Nombre) ? "" : " " + usuario.Nombre)},\n\nPara elegir una contraseña nueva abre este enlace (caduca en 1 hora):\n{enlace}\n\nSi no lo has pedido tú, ignora este mensaje.",
-        };
+        using var msg = CorreosLigaria.RecuperarContrasena(usuario, enlace).ParaEnviar(o.From, usuario.Email);
         await smtp.SendMailAsync(msg, ct);
     }
 }

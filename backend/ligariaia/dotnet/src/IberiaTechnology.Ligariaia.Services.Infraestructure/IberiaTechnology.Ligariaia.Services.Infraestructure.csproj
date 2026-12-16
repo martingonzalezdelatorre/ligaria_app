@@ -1,6 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <EmbeddedResource Include="EmailTemplates\*.html" LogicalName="EmailTemplates.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\IberiaTechnology.Ligariaia.Services.Application\IberiaTechnology.Ligariaia.Services.Application.csproj" />
     <ProjectReference Include="..\IberiaTechnology.Ligariaia.Services.Domain\IberiaTechnology.Ligariaia.Services.Domain.csproj" />
   </ItemGroup>
