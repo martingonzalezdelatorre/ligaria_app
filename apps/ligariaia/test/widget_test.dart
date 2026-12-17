@@ -8,17 +8,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:ligariaia/data/derechos_repository.dart';
 import 'package:ligariaia/data/liga_repository.dart';
+import 'package:ligariaia/core/api.dart';
 import 'package:ligariaia/core/auth.dart';
 import 'package:ligariaia/core/config.dart';
 import 'package:ligariaia/core/enlaces.dart';
 import 'package:ligariaia/features/auth/login_page.dart';
 import 'package:ligariaia/features/auth/recuperar_pages.dart';
 import 'package:ligariaia/features/cuenta/cuenta_page.dart';
+import 'package:ligariaia/features/tutorial/tutorial_page.dart';
 import 'package:ligariaia/features/home/home_page.dart';
+import 'package:ligariaia/features/home/menu_lateral.dart';
 
 class FakeAuth implements AuthRepository {
-  FakeAuth({this.falla = false, this.perts = const []});
+  FakeAuth({this.falla = false, this.errorLogin, this.perts = const []});
   final bool falla;
+  final Object? errorLogin;
   List<Pertenencia> perts;
   int cierres = 0;
   int consultas = 0;
@@ -41,6 +45,7 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> iniciarSesion(String email, String password) async {
     ultimoEmail = email;
+    if (errorLogin != null) throw errorLogin!;
     if (falla) throw Exception('credenciales');
   }
 
@@ -117,6 +122,41 @@ void main() {
       const Duration(seconds: 1),
     ); // el fondo animado nunca se asienta
     expect(find.text('Correo o contraseña incorrectos.'), findsOneWidget);
+  });
+
+  group('login interpreta el type del error de la API', () {
+    final l = lookupAppL10n(const Locale('es'));
+
+    test('CREDENCIALES_INVALIDAS (401)', () {
+      final e = ApiException(401, 'Correo o contraseña incorrectos.', codigo: 'CREDENCIALES_INVALIDAS');
+      expect(mensajeErrorLogin(e, l), 'Correo o contraseña incorrectos.');
+    });
+
+    test('CUENTA_BLOQUEADA (423) pide escribir a info@ligaria.es', () {
+      final e = ApiException(423, 'Demasiados intentos fallidos. Inténtalo más tarde.', codigo: 'CUENTA_BLOQUEADA');
+      final m = mensajeErrorLogin(e, l);
+      expect(m, contains('bloqueada'));
+      expect(m, contains('info@ligaria.es'));
+    });
+
+    test('CONEXION, type desconocido y fallo ajeno a la API', () {
+      expect(mensajeErrorLogin(ApiException(0, 'x', codigo: 'CONEXION'), l), l.loginSinConexion);
+      expect(mensajeErrorLogin(ApiException(500, 'Fallo interno', codigo: 'OTRO'), l), 'Fallo interno');
+      expect(mensajeErrorLogin(Exception('x'), l), l.loginError);
+    });
+
+    testWidgets('con cuenta bloqueada la pantalla muestra el aviso con el correo', (tester) async {
+      await tester.pumpWidget(app(
+        FakeAuth(errorLogin: ApiException(423, 'Demasiados intentos fallidos.', codigo: 'CUENTA_BLOQUEADA')),
+        const LoginPage(),
+      ));
+      await tester.enterText(find.byType(TextFormField).at(0), 'ana@x.es');
+      await tester.enterText(find.byType(TextFormField).at(1), 'mala');
+      await tester.ensureVisible(find.text('Entrar'));
+      await tester.tap(find.text('Entrar'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('info@ligaria.es'), findsOneWidget);
+    });
   });
 
   testWidgets('recuperar contraseña: valida el correo y lo envía', (
@@ -203,6 +243,70 @@ void main() {
       ]);
       expect(areas.map((a) => a.id), ['coorg-ay']);
       expect(areas.single.titulo, 'Co-organizo');
+    },
+  );
+
+  testWidgets(
+    'pantalla ancha: el menú lateral aparece también con una sola área',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(
+          FakeAuth(
+            perts: const [
+              Pertenencia(escuelaId: 'a', escuela: 'Club A', rol: Rol.adminEscuela),
+            ],
+          ),
+          const HomePage(),
+          overrides: [sesionProvider.overrideWith((ref) => Stream.value('u1'))],
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(MenuLateral), findsOneWidget);
+      expect(find.byKey(const Key('menu-area-0')), findsOneWidget);
+      expect(find.byKey(const Key('menu-cuenta')), findsOneWidget);
+      expect(find.byKey(const Key('menu-tutorial')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'pantalla ancha: cuenta y tutorial se abren dentro, sin quitar el menú lateral',
+    (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        app(
+          FakeAuth(
+            perts: const [
+              Pertenencia(escuelaId: 'a', escuela: 'Club A', rol: Rol.adminEscuela),
+            ],
+          ),
+          const HomePage(),
+          overrides: [sesionProvider.overrideWith((ref) => Stream.value('u1'))],
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.byKey(const Key('menu-cuenta')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CuentaPage), findsOneWidget);
+      expect(find.byType(MenuLateral), findsOneWidget);
+
+      // Pulsar el área activa vuelve a su pantalla principal.
+      await tester.tap(find.byKey(const Key('menu-area-0')));
+      // El área de escuela carga datos (sin simular aquí): basta con avanzar la animación de salida.
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(CuentaPage), findsNothing);
+      expect(find.byType(MenuLateral), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('menu-tutorial')));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(TutorialPage), findsOneWidget);
+      expect(find.byType(MenuLateral), findsOneWidget);
     },
   );
 

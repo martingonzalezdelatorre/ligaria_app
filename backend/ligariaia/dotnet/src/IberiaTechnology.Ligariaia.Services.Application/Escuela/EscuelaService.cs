@@ -68,6 +68,73 @@ public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Cambia el nombre y, si se indica, la categoría (años de nacimiento admitidos). La categoría no cambia mientras el equipo esté inscrito en una liga.</summary>
+    public async Task<EquipoDto> ActualizarEquipoAsync(Guid uid, Guid equipoId, ActualizarEquipoRequest req, CancellationToken ct)
+    {
+        var e = await CargarEquipoAsync(equipoId, ct);
+        await acceso.ExigirAdminOrgAsync(uid, e.OrganizacionId, ct);
+        var nombre = Texto(req.Nombre, 120, "El nombre del equipo es obligatorio.");
+        var cat = ValidarCategoria(req.Categoria);
+        if (await db.Equipos.AnyAsync(x => x.OrganizacionId == e.OrganizacionId && x.Nombre == nombre && x.Id != equipoId, ct))
+            throw NegocioException.Conflicto("EQUIPO_EXISTE", "Ya existe un equipo con ese nombre.");
+        if (cat is not null && cat != e.Categoria)
+        {
+            if (await EstaEnLigaAsync(equipoId, ct))
+                throw NegocioException.Conflicto("EQUIPO_EN_LIGA", "No se puede cambiar la categoría de un equipo inscrito en una liga.");
+            e.Categoria = cat;
+        }
+        e.Nombre = nombre;
+        await db.SaveChangesAsync(ct);
+        return Mapear(e);
+    }
+
+    /// <summary>Solo se elimina un equipo que no esté inscrito en ninguna liga; se van con él su plantilla, entrenadores y entrenos.</summary>
+    public async Task EliminarEquipoAsync(Guid uid, Guid equipoId, CancellationToken ct)
+    {
+        var e = await CargarEquipoAsync(equipoId, ct);
+        await acceso.ExigirAdminOrgAsync(uid, e.OrganizacionId, ct);
+        if (await EstaEnLigaAsync(equipoId, ct))
+            throw NegocioException.Conflicto("EQUIPO_EN_LIGA", "No se puede eliminar un equipo inscrito en una liga.");
+        db.Convocatorias.RemoveRange(db.Convocatorias.Where(c => c.EquipoId == equipoId));
+        db.EquiposMiembros.RemoveRange(db.EquiposMiembros.Where(m => m.EquipoId == equipoId));
+        db.EntrenadoresEquipo.RemoveRange(db.EntrenadoresEquipo.Where(x => x.EquipoId == equipoId));
+        db.Entrenos.RemoveRange(db.Entrenos.Where(x => x.EquipoId == equipoId));
+        db.Equipos.Remove(e);
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task QuitarJugadorAsync(Guid uid, Guid equipoId, Guid jugadorId, CancellationToken ct)
+    {
+        var e = await CargarEquipoAsync(equipoId, ct);
+        await acceso.ExigirAdminOrgAsync(uid, e.OrganizacionId, ct);
+        var m = await db.EquiposMiembros.FirstOrDefaultAsync(x => x.EquipoId == equipoId && x.JugadorId == jugadorId, ct)
+                ?? throw NegocioException.NoEncontrado("El jugador no está en el equipo.");
+        db.EquiposMiembros.Remove(m);
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task<List<UsuarioOrgDto>> EntrenadoresAsync(Guid uid, Guid equipoId, CancellationToken ct)
+    {
+        var e = await CargarEquipoAsync(equipoId, ct);
+        var ve = await acceso.EsAdminAsync(uid, ct) || await acceso.GestionaAsync(uid, e.OrganizacionId, ct)
+                 || await acceso.EntrenaEquipoAsync(uid, equipoId, ct);
+        if (!ve) throw NegocioException.Prohibido();
+        var filas = await db.EntrenadoresEquipo.AsNoTracking().Where(x => x.EquipoId == equipoId)
+            .Select(x => new { x.UsuarioId, x.Usuario.Email, x.Usuario.Nombre, x.Usuario.Apellidos }).ToListAsync(ct);
+        return filas.Select(f => new UsuarioOrgDto(f.UsuarioId, f.Email, $"{f.Nombre} {f.Apellidos}".Trim(), "ENTRENADOR"))
+            .OrderBy(u => u.Nombre).ThenBy(u => u.Email).ToList();
+    }
+
+    public async Task QuitarEntrenadorAsync(Guid uid, Guid equipoId, Guid usuarioId, CancellationToken ct)
+    {
+        var e = await CargarEquipoAsync(equipoId, ct);
+        await acceso.ExigirAdminOrgAsync(uid, e.OrganizacionId, ct);
+        var x = await db.EntrenadoresEquipo.FirstOrDefaultAsync(a => a.EquipoId == equipoId && a.UsuarioId == usuarioId, ct)
+                ?? throw NegocioException.NoEncontrado("El entrenador no está asignado al equipo.");
+        db.EntrenadoresEquipo.Remove(x);
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task<List<MiembroDto>> PlantillaAsync(Guid uid, Guid equipoId, CancellationToken ct)
     {
         var e = await CargarEquipoAsync(equipoId, ct);
@@ -181,6 +248,9 @@ public sealed class EscuelaService(IAppDbContext db, Acceso acceso, TimeProvider
     // ───────── helpers ─────────
     private async Task<Equipo> CargarEquipoAsync(Guid id, CancellationToken ct) =>
         await db.Equipos.FirstOrDefaultAsync(e => e.Id == id, ct) ?? throw NegocioException.NoEncontrado("Equipo no encontrado.");
+
+    /// <summary>¿Tiene el equipo alguna inscripción (en cualquier estado) en una liga?</summary>
+    private Task<bool> EstaEnLigaAsync(Guid equipoId, CancellationToken ct) => db.Inscripciones.AnyAsync(i => i.EquipoId == equipoId, ct);
 
     private static EquipoDto Mapear(Equipo e) => new(e.Id, e.Nombre, e.Deporte.ToCodigo(), e.Categoria);
 

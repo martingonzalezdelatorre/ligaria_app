@@ -9,9 +9,13 @@ import '../../core/notificaciones.dart';
 import '../../core/widgets.dart';
 import '../alumno/alumno_home.dart';
 import '../entrenador/entrenador_home.dart';
+import '../cuenta/cuenta_page.dart';
 import '../escuela/escuela_home.dart';
 import '../organizador/organizador_home.dart';
 import '../superadmin/superadmin_home.dart';
+import '../tutorial/tutorial_page.dart';
+import 'menu_lateral.dart';
+import 'navegador_contenido.dart';
 
 /// Un «área» de trabajo según los roles del usuario.
 class AreaApp {
@@ -115,6 +119,10 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   String? _areaId;
 
+  /// Un navegador interno por área (solo en pantalla ancha): lo que se abre desde el contenido
+  /// se apila dentro y el menú lateral se mantiene siempre a la vista.
+  final _navegadores = <String, GlobalKey<NavigatorState>>{};
+
   /// Tras pulsar «Ya me han invitado» y volver a consultar, sigue sin haber organización.
   /// Vive aquí y no en la pantalla vacía porque ésta se reconstruye mientras se recarga.
   bool _sigueSinInvitacion = false;
@@ -176,83 +184,77 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         );
 
-        // Pantalla ancha (tablet / escritorio / web): barra lateral permanente.
-        if (ancha && areas.length > 1) {
+        // Pantalla ancha (tablet / escritorio / web): menú lateral permanente, también con una sola área.
+        if (ancha) {
           final tema = Theme.of(context);
+          final nav = _navegadores.putIfAbsent(
+            actual.id,
+            () => GlobalKey<NavigatorState>(),
+          );
+          // Cuenta y tutorial se abren en la zona de contenido, sin quitar el menú.
+          void abrirEnContenido(Widget pagina) {
+            final estado = nav.currentState;
+            if (estado == null) return;
+            estado.popUntil((r) => r.isFirst);
+            estado.push(MaterialPageRoute<void>(builder: (_) => pagina));
+          }
           return Scaffold(
             body: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                NavigationRail(
-                  extended: MediaQuery.sizeOf(context).width >= 1200,
-                  minExtendedWidth: 230,
-                  selectedIndex: areas.indexOf(actual),
-                  onDestinationSelected: (i) => elegir(areas[i]),
-                  leading: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const LogoLigaria(tam: 40),
-                        if (MediaQuery.sizeOf(context).width >= 1200) ...[
-                          const SizedBox(width: 10),
-                          Text('Ligaria', style: tema.textTheme.titleLarge),
-                        ],
-                      ],
-                    ),
-                  ),
-                  trailing: Expanded(
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _campana(),
-                            IconButton(
-                              tooltip: context.l10n.tutorial,
-                              icon: const Icon(Icons.help_outline),
-                              onPressed: () => context.push('/tutorial'),
-                            ),
-                            IconButton(
-                              tooltip: context.l10n.miCuenta,
-                              icon: const Icon(Icons.account_circle_outlined),
-                              onPressed: () => context.push('/cuenta'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  destinations: [
+                MenuLateral(
+                  extendido: MediaQuery.sizeOf(context).width >= 1100,
+                  seleccionada: areas.indexOf(actual),
+                  // Pulsar el área activa vuelve a su pantalla principal; otra área la sustituye.
+                  onSeleccion: (i) => areas[i].id == actual.id
+                      ? nav.currentState?.popUntil((r) => r.isFirst)
+                      : elegir(areas[i]),
+                  campana: _campana(),
+                  entradas: [
                     for (final a in areas)
-                      NavigationRailDestination(
-                        icon: Icon(a.icono),
-                        label: Text(
-                          a.subtitulo == null
-                              ? a.titulo
-                              : '${a.titulo}\n${a.subtitulo}',
-                          textAlign: TextAlign.center,
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                      EntradaMenu(
+                        icono: a.icono,
+                        titulo: a.titulo,
+                        subtitulo: a.subtitulo,
                       ),
+                  ],
+                  acciones: [
+                    AccionMenu(
+                      clave: const Key('menu-tutorial'),
+                      icono: Icons.help_outline_rounded,
+                      etiqueta: context.l10n.tutorial,
+                      onTap: () => abrirEnContenido(const TutorialPage()),
+                    ),
+                    AccionMenu(
+                      clave: const Key('menu-cuenta'),
+                      icono: Icons.person_rounded,
+                      etiqueta: context.l10n.miCuenta,
+                      detalle: ref.read(authRepositoryProvider).email,
+                      onTap: () => abrirEnContenido(const CuentaPage()),
+                    ),
                   ],
                 ),
                 Expanded(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            titulo,
-                            style: tema.textTheme.headlineMedium,
+                  child: NavegadorContenido(
+                    claveNavegador: nav,
+                    idPagina: actual.id,
+                    inicio: Column(
+                      children: [
+                        ContenidoCentrado(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                titulo,
+                                style: tema.textTheme.headlineMedium,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      Expanded(child: cuerpo),
-                    ],
+                        Expanded(child: cuerpo),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -266,10 +268,10 @@ class _HomePageState extends ConsumerState<HomePage> {
               ? Drawer(
                   child: SafeArea(
                     child: ListView(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       children: [
                         const Padding(
-                          padding: EdgeInsets.fromLTRB(8, 12, 8, 20),
+                          padding: EdgeInsets.fromLTRB(6, 10, 6, 22),
                           child: Row(
                             children: [
                               LogoLigaria(tam: 44),
@@ -278,7 +280,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                                 'Ligaria',
                                 style: TextStyle(
                                   fontSize: 22,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -.6,
                                 ),
                               ),
                             ],
@@ -286,17 +289,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                         ),
                         for (final a in areas)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: ListTile(
-                              leading: Icon(a.icono),
-                              title: Text(a.titulo),
-                              subtitle: a.subtitulo == null
-                                  ? null
-                                  : Text(a.subtitulo!),
-                              selected: a.id == actual.id,
-                              selectedTileColor: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: ItemMenu(
+                              icono: a.icono,
+                              titulo: a.titulo,
+                              subtitulo: a.subtitulo,
+                              seleccionado: a.id == actual.id,
                               onTap: () {
                                 elegir(a);
                                 Navigator.of(context).pop();

@@ -53,6 +53,34 @@ public class EscuelaController(EscuelaService svc) : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("equipos/{equipo:guid}")]
+    public async Task<ActionResult<EquipoDto>> ActualizarEquipo(Guid equipo, ActualizarEquipoRequest req, CancellationToken ct) =>
+        await svc.ActualizarEquipoAsync(Uid, equipo, req, ct);
+
+    [HttpDelete("equipos/{equipo:guid}")]
+    public async Task<IActionResult> EliminarEquipo(Guid equipo, CancellationToken ct)
+    {
+        await svc.EliminarEquipoAsync(Uid, equipo, ct);
+        return NoContent();
+    }
+
+    [HttpDelete("equipos/{equipo:guid}/jugadores/{jugador:guid}")]
+    public async Task<IActionResult> QuitarJugador(Guid equipo, Guid jugador, CancellationToken ct)
+    {
+        await svc.QuitarJugadorAsync(Uid, equipo, jugador, ct);
+        return NoContent();
+    }
+
+    [HttpGet("equipos/{equipo:guid}/entrenadores")]
+    public Task<List<UsuarioOrgDto>> Entrenadores(Guid equipo, CancellationToken ct) => svc.EntrenadoresAsync(Uid, equipo, ct);
+
+    [HttpDelete("equipos/{equipo:guid}/entrenadores/{usuario:guid}")]
+    public async Task<IActionResult> QuitarEntrenador(Guid equipo, Guid usuario, CancellationToken ct)
+    {
+        await svc.QuitarEntrenadorAsync(Uid, equipo, usuario, ct);
+        return NoContent();
+    }
+
     [HttpPost("equipos/{equipo:guid}/entrenadores")]
     public async Task<IActionResult> AsignarEntrenador(Guid equipo, AsignarEntrenadorRequest req, CancellationToken ct)
     {

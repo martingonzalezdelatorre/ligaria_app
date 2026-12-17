@@ -18,5 +18,7 @@ class AppConfig {
     'REGISTRO_URL',
     defaultValue: 'https://escuelas.ligaria.es/#registro',
   );
+  /// Correo al que escribir para pedir el desbloqueo de una cuenta bloqueada por intentos fallidos.
+  static const correoSoporte = 'info@ligaria.es';
   static bool get configurada => apiUrl.isNotEmpty;
 }

@@ -41,6 +41,11 @@ final jugadoresEquipoEscuelaProvider =
     FutureProvider.family<List<Jugador>, String>(
       (ref, equipoId) => ref.watch(ligaRepositoryProvider).jugadores(equipoId),
     );
+final entrenadoresEquipoProvider =
+    FutureProvider.family<List<UsuarioEscuela>, String>(
+      (ref, equipoId) =>
+          ref.watch(ligaRepositoryProvider).entrenadoresEquipo(equipoId),
+    );
 final ligasAbiertasProvider = FutureProvider<List<LigaAbierta>>(
   (ref) => ref.watch(ligaRepositoryProvider).ligasAbiertas(),
 );
@@ -97,6 +102,8 @@ String mensajeErrorEscuela(Object e) {
   if (t.contains('categoría del equipo no coincide')) {
     return l.errCategoriaEquipoLiga;
   }
+  if (t.contains('equipo_en_liga')) return l.errEquipoEnLiga;
+  if (t.contains('equipo_existe')) return l.errEquipoExiste;
   if (t.contains('escuela_existe') || t.contains('email_existe')) {
     return l.errCuentaExiste;
   }

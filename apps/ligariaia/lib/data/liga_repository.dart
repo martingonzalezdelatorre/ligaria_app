@@ -102,6 +102,22 @@ abstract class LigaRepository {
   });
   Future<void> anadirJugador(String equipoId, String jugadorId);
   Future<void> asignarEntrenador(String equipoId, String usuarioId);
+
+  /// Cambia el nombre del equipo y, si se indica, su categoría (años de nacimiento admitidos).
+  /// El servidor no deja cambiar la categoría de un equipo inscrito en una liga.
+  Future<void> actualizarEquipo(
+    String equipoId,
+    String nombre, {
+    CategoriaEquipo? categoria,
+  });
+
+  /// Elimina un equipo que no esté inscrito en ninguna liga (con su plantilla, entrenadores y entrenos).
+  Future<void> eliminarEquipo(String equipoId);
+  Future<void> quitarJugador(String equipoId, String jugadorId);
+
+  /// Entrenadores asignados al equipo.
+  Future<List<UsuarioEscuela>> entrenadoresEquipo(String equipoId);
+  Future<void> quitarEntrenador(String equipoId, String usuarioId);
   Future<List<UsuarioEscuela>> usuarios(String orgId);
   Future<void> invitar(
     String orgId,

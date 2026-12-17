@@ -152,6 +152,91 @@ public class EscuelaServiceTests
     }
 
     [Fact]
+    public async Task Editar_equipo_cambia_nombre_y_categoria_y_no_admite_nombre_repetido()
+    {
+        var m = Crear();
+        var a = await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("Alevín A", "TENIS", "ALEVIN"), default);
+        await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("Infantil", "TENIS", "INFANTIL"), default);
+
+        var editado = await m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("Alevín B", "CADETE"), default);
+        Assert.Equal("Alevín B", editado.Nombre);
+        Assert.Equal("CADETE", editado.Categoria);
+
+        // Categoría nula: solo cambia el nombre.
+        var soloNombre = await m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("Alevín C", null), default);
+        Assert.Equal("CADETE", soloNombre.Categoria);
+
+        var dup = await Assert.ThrowsAsync<NegocioException>(() => m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("Infantil", null), default));
+        Assert.Equal(409, dup.Status);
+        // Conservar su propio nombre no es duplicado.
+        await m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("Alevín C", "CADETE"), default);
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("  ", null), default));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.ActualizarEquipoAsync(m.Admin, a.Id, new("X", "NOEXISTE"), default));
+    }
+
+    [Fact]
+    public async Task Equipo_inscrito_en_una_liga_no_cambia_de_categoria_pero_si_de_nombre()
+    {
+        var m = Crear();
+        var e = await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("E", "TENIS", "ALEVIN"), default);
+        m.Db.Inscripciones.Add(new Inscripcion { Id = Guid.NewGuid(), CategoriaId = Guid.NewGuid(), EquipoId = e.Id });
+        await m.Db.SaveChangesAsync();
+
+        var ex = await Assert.ThrowsAsync<NegocioException>(() => m.Svc.ActualizarEquipoAsync(m.Admin, e.Id, new("E", "INFANTIL"), default));
+        Assert.Equal("EQUIPO_EN_LIGA", ex.Codigo);
+        var r = await m.Svc.ActualizarEquipoAsync(m.Admin, e.Id, new("Nuevo nombre", "ALEVIN"), default);
+        Assert.Equal("Nuevo nombre", r.Nombre);
+    }
+
+    [Fact]
+    public async Task Eliminar_equipo_solo_si_no_esta_en_ninguna_liga_y_limpia_su_plantilla()
+    {
+        var m = Crear();
+        var libre = await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("Libre", "TENIS", null), default);
+        var enLiga = await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("En liga", "TENIS", null), default);
+        var j = await m.Svc.CrearJugadorAsync(m.Admin, m.Org, new("Ana", "Pérez", new DateOnly(2012, 5, 1)), default);
+        await m.Svc.AnadirJugadorAsync(m.Admin, libre.Id, j.Id, default);
+        await m.Svc.AsignarEntrenadorAsync(m.Admin, libre.Id, m.Entrenador, default);
+        m.Db.Inscripciones.Add(new Inscripcion { Id = Guid.NewGuid(), CategoriaId = Guid.NewGuid(), EquipoId = enLiga.Id });
+        await m.Db.SaveChangesAsync();
+
+        var ex = await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EliminarEquipoAsync(m.Admin, enLiga.Id, default));
+        Assert.Equal(409, ex.Status);
+        Assert.Equal("EQUIPO_EN_LIGA", ex.Codigo);
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EliminarEquipoAsync(m.Ajeno, libre.Id, default));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EliminarEquipoAsync(m.Entrenador, libre.Id, default));
+
+        await m.Svc.EliminarEquipoAsync(m.Admin, libre.Id, default);
+        Assert.Equal(["En liga"], (await m.Svc.EquiposAsync(m.Admin, m.Org, default)).Select(x => x.Nombre));
+        Assert.Empty(m.Db.EquiposMiembros.Where(x => x.EquipoId == libre.Id));
+        Assert.Empty(m.Db.EntrenadoresEquipo.Where(x => x.EquipoId == libre.Id));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EliminarEquipoAsync(m.Admin, libre.Id, default));
+    }
+
+    [Fact]
+    public async Task Quitar_jugador_y_entrenador_del_equipo()
+    {
+        var m = Crear();
+        var e = await m.Svc.CrearEquipoAsync(m.Admin, m.Org, new("E", "TENIS", null), default);
+        var j = await m.Svc.CrearJugadorAsync(m.Admin, m.Org, new("Ana", "Pérez", new DateOnly(2012, 5, 1)), default);
+        await m.Svc.AnadirJugadorAsync(m.Admin, e.Id, j.Id, default);
+        await m.Svc.AsignarEntrenadorAsync(m.Admin, e.Id, m.Entrenador, default);
+        Assert.Equal(m.Entrenador, (await m.Svc.EntrenadoresAsync(m.Admin, e.Id, default)).Single().UsuarioId);
+
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.QuitarJugadorAsync(m.Ajeno, e.Id, j.Id, default));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.QuitarEntrenadorAsync(m.Entrenador, e.Id, m.Entrenador, default));
+
+        await m.Svc.QuitarJugadorAsync(m.Admin, e.Id, j.Id, default);
+        Assert.Empty(await m.Svc.PlantillaAsync(m.Admin, e.Id, default));
+        var noEsta = await Assert.ThrowsAsync<NegocioException>(() => m.Svc.QuitarJugadorAsync(m.Admin, e.Id, j.Id, default));
+        Assert.Equal(404, noEsta.Status);
+
+        await m.Svc.QuitarEntrenadorAsync(m.Admin, e.Id, m.Entrenador, default);
+        Assert.Empty(await m.Svc.EntrenadoresAsync(m.Admin, e.Id, default));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.QuitarEntrenadorAsync(m.Admin, e.Id, m.Entrenador, default));
+    }
+
+    [Fact]
     public async Task Superadmin_puede_todo_en_cualquier_organizacion()
     {
         var m = Crear();

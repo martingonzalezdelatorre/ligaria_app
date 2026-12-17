@@ -91,19 +91,42 @@ class ApiLigaRepository implements LigaRepository {
   Future<void> asignarEntrenador(String equipoId, String usuarioId) =>
       _api.post('/api/equipos/$equipoId/entrenadores', {'usuarioId': usuarioId});
 
+  @override
+  Future<void> actualizarEquipo(
+    String equipoId,
+    String nombre, {
+    CategoriaEquipo? categoria,
+  }) => _api.put('/api/equipos/$equipoId', {
+    'nombre': nombre,
+    'categoria': categoria?.codigo,
+  });
+
+  @override
+  Future<void> eliminarEquipo(String equipoId) => _api.delete('/api/equipos/$equipoId');
+
+  @override
+  Future<void> quitarJugador(String equipoId, String jugadorId) =>
+      _api.delete('/api/equipos/$equipoId/jugadores/$jugadorId');
+
+  @override
+  Future<List<UsuarioEscuela>> entrenadoresEquipo(String equipoId) async =>
+      _lista(await _api.get('/api/equipos/$equipoId/entrenadores')).map(_usuarioEscuela).toList();
+
+  @override
+  Future<void> quitarEntrenador(String equipoId, String usuarioId) =>
+      _api.delete('/api/equipos/$equipoId/entrenadores/$usuarioId');
+
   // ───────── Usuarios e invitaciones ─────────
+  UsuarioEscuela _usuarioEscuela(Map<String, dynamic> r) => UsuarioEscuela(
+    usuarioId: r['usuarioId'] as String,
+    email: (r['email'] as String?) ?? '',
+    nombre: r['nombre'] as String?,
+    rol: r['rol'] as String,
+  );
+
   @override
   Future<List<UsuarioEscuela>> usuarios(String orgId) async =>
-      _lista(await _api.get('/api/organizaciones/$orgId/usuarios'))
-          .map(
-            (r) => UsuarioEscuela(
-              usuarioId: r['usuarioId'] as String,
-              email: (r['email'] as String?) ?? '',
-              nombre: r['nombre'] as String?,
-              rol: r['rol'] as String,
-            ),
-          )
-          .toList();
+      _lista(await _api.get('/api/organizaciones/$orgId/usuarios')).map(_usuarioEscuela).toList();
 
   @override
   Future<bool> tieneInvitacionEntrenador(String orgId) async =>

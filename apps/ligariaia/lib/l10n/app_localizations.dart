@@ -81,8 +81,7 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -134,6 +131,12 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Ningún jugador coincide con la búsqueda.'**
   String get sinCoincidencias;
+
+  /// No description provided for @sinCoincidenciasEquipos.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún equipo coincide con la búsqueda.'**
+  String get sinCoincidenciasEquipos;
 
   /// No description provided for @filtroTodos.
   ///
@@ -200,6 +203,18 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Correo o contraseña incorrectos.'**
   String get loginError;
+
+  /// No description provided for @loginBloqueada.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta bloqueada por demasiados intentos fallidos. Envía un correo a {correo} solicitando el desbloqueo.'**
+  String loginBloqueada(String correo);
+
+  /// No description provided for @loginSinConexion.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'**
+  String get loginSinConexion;
 
   /// No description provided for @olvidoContrasena.
   ///
@@ -1466,6 +1481,96 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Plantilla'**
   String get plantilla;
+
+  /// No description provided for @editarEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar equipo'**
+  String get editarEquipo;
+
+  /// No description provided for @editarEquipoAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambia el nombre o la categoría (años de nacimiento admitidos).'**
+  String get editarEquipoAyuda;
+
+  /// No description provided for @equipoActualizado.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo actualizado.'**
+  String get equipoActualizado;
+
+  /// No description provided for @categoriaBloqueadaLiga.
+  ///
+  /// In es, this message translates to:
+  /// **'La categoría no se puede cambiar mientras el equipo esté inscrito en una liga.'**
+  String get categoriaBloqueadaLiga;
+
+  /// No description provided for @eliminarEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar equipo'**
+  String get eliminarEquipo;
+
+  /// No description provided for @eliminarEquipoAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará {nombre} con su plantilla y sus entrenos. No se puede deshacer.'**
+  String eliminarEquipoAviso(String nombre);
+
+  /// No description provided for @equipoEliminado.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo eliminado.'**
+  String get equipoEliminado;
+
+  /// No description provided for @quitarJugadorAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} dejará de estar en {equipo}. Seguirá en la escuela.'**
+  String quitarJugadorAviso(String nombre, String equipo);
+
+  /// No description provided for @jugadorQuitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugador quitado del equipo.'**
+  String get jugadorQuitado;
+
+  /// No description provided for @entrenadoresEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenadores'**
+  String get entrenadoresEquipo;
+
+  /// No description provided for @sinEntrenadoresEquipo.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay entrenadores asignados.'**
+  String get sinEntrenadoresEquipo;
+
+  /// No description provided for @quitarEntrenadorAviso.
+  ///
+  /// In es, this message translates to:
+  /// **'{nombre} dejará de entrenar a {equipo}.'**
+  String quitarEntrenadorAviso(String nombre, String equipo);
+
+  /// No description provided for @entrenadorQuitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenador quitado del equipo.'**
+  String get entrenadorQuitado;
+
+  /// No description provided for @errEquipoEnLiga.
+  ///
+  /// In es, this message translates to:
+  /// **'No se puede eliminar ni cambiar de categoría un equipo inscrito en una liga.'**
+  String get errEquipoEnLiga;
+
+  /// No description provided for @errEquipoExiste.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe un equipo con ese nombre.'**
+  String get errEquipoExiste;
 
   /// No description provided for @errPlantilla.
   ///

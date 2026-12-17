@@ -26,6 +26,10 @@ class AppL10nFr extends AppL10n {
   String get sinCoincidencias => 'Aucun joueur ne correspond à la recherche.';
 
   @override
+  String get sinCoincidenciasEquipos =>
+      'Aucune équipe ne correspond à la recherche.';
+
+  @override
   String get filtroTodos => 'Tous';
 
   @override
@@ -58,6 +62,15 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get loginError => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String loginBloqueada(String correo) {
+    return 'Compte bloqué après trop de tentatives échouées. Envoyez un e-mail à $correo pour demander le déblocage.';
+  }
+
+  @override
+  String get loginSinConexion =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
 
   @override
   String get olvidoContrasena => 'Mot de passe oublié ?';
@@ -748,6 +761,61 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get plantilla => 'Effectif';
+
+  @override
+  String get editarEquipo => 'Modifier l\'équipe';
+
+  @override
+  String get editarEquipoAyuda =>
+      'Modifiez le nom ou la catégorie (années de naissance admises).';
+
+  @override
+  String get equipoActualizado => 'Équipe mise à jour.';
+
+  @override
+  String get categoriaBloqueadaLiga =>
+      'La catégorie ne peut pas être modifiée tant que l\'équipe est inscrite dans une ligue.';
+
+  @override
+  String get eliminarEquipo => 'Supprimer l\'équipe';
+
+  @override
+  String eliminarEquipoAviso(String nombre) {
+    return '$nombre sera supprimée avec son effectif et ses entraînements. Cette action est irréversible.';
+  }
+
+  @override
+  String get equipoEliminado => 'Équipe supprimée.';
+
+  @override
+  String quitarJugadorAviso(String nombre, String equipo) {
+    return '$nombre ne fera plus partie de $equipo. Il/elle reste dans l\'école.';
+  }
+
+  @override
+  String get jugadorQuitado => 'Joueur retiré de l\'équipe.';
+
+  @override
+  String get entrenadoresEquipo => 'Entraîneurs';
+
+  @override
+  String get sinEntrenadoresEquipo =>
+      'Aucun entraîneur affecté pour le moment.';
+
+  @override
+  String quitarEntrenadorAviso(String nombre, String equipo) {
+    return '$nombre n\'entraînera plus $equipo.';
+  }
+
+  @override
+  String get entrenadorQuitado => 'Entraîneur retiré de l\'équipe.';
+
+  @override
+  String get errEquipoEnLiga =>
+      'Une équipe inscrite dans une ligue ne peut être ni supprimée ni changée de catégorie.';
+
+  @override
+  String get errEquipoExiste => 'Une équipe portant ce nom existe déjà.';
 
   @override
   String get errPlantilla => 'Impossible de charger l\'effectif.';

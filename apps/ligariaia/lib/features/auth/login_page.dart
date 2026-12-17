@@ -3,10 +3,28 @@ import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../core/api.dart';
 import '../../core/auth.dart';
 import '../../core/config.dart';
 import '../../core/enlaces.dart';
 import '../../core/idioma.dart';
+
+/// Traduce el error de `/api/auth/login` al mensaje que ve el usuario. La API responde un
+/// ProblemDetails (`type`, `title`, `status`) y `ApiClient` deja el `type` en `ApiException.codigo`:
+/// - `CREDENCIALES_INVALIDAS` (401): correo o contraseña incorrectos.
+/// - `CUENTA_BLOQUEADA` (423): demasiados intentos; hay que pedir el desbloqueo a [AppConfig.correoSoporte].
+/// - `CONEXION` (sin respuesta): no se pudo llegar al servidor.
+/// Cualquier otro `type` muestra el `title` que envía el servidor; un fallo que no viene de la API
+/// se trata como credenciales incorrectas.
+String mensajeErrorLogin(Object error, AppL10n l10n) {
+  if (error is! ApiException) return l10n.loginError;
+  return switch (error.codigo) {
+    'CREDENCIALES_INVALIDAS' => l10n.loginError,
+    'CUENTA_BLOQUEADA' => l10n.loginBloqueada(AppConfig.correoSoporte),
+    'CONEXION' => l10n.loginSinConexion,
+    _ => error.mensaje,
+  };
+}
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -39,8 +57,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       await ref
           .read(authRepositoryProvider)
           .iniciarSesion(_email.text, _pass.text);
-    } catch (_) {
-      if (mounted) setState(() => _error = context.l10n.loginError);
+    } catch (e) {
+      if (mounted) setState(() => _error = mensajeErrorLogin(e, context.l10n));
     } finally {
       if (mounted) setState(() => _cargando = false);
     }

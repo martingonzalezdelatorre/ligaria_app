@@ -6,6 +6,8 @@ public sealed record CrearJugadorRequest(string Nombre, string? Apellidos, DateO
 public sealed record EquipoDto(Guid Id, string Nombre, string Deporte, string? Categoria);
 public sealed record CrearEquipoRequest(string Nombre, string Deporte, string? Categoria);
 public sealed record CategoriaEquipoRequest(string Categoria);
+/// <summary>Categoría nula = no se cambia.</summary>
+public sealed record ActualizarEquipoRequest(string Nombre, string? Categoria);
 
 public sealed record MiembroDto(Guid JugadorId, string Nombre, string Apellidos);
 public sealed record AnadirJugadorRequest(Guid JugadorId);

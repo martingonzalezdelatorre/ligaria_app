@@ -11,7 +11,9 @@ import '../../data/tutores_repository.dart';
 import '../../data/models.dart';
 import 'escuela_providers.dart';
 import 'importar_dialog.dart';
+import 'jugador_detalle_ancho.dart';
 import 'invitar_dialog.dart';
+import 'listado_comun.dart';
 
 /// Tutores de todos los jugadores de la escuela. Si no se pueden leer (p. ej. sin la migración), se muestra la lista sin ellos.
 final tutoresOrgProvider = FutureProvider.autoDispose
@@ -41,7 +43,7 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
   /// Categoría elegida en el filtro; null = todos, '' = sin fecha de nacimiento.
   String? _categoria;
 
-  static const _porPagina = 10;
+  static const _porPagina = elementosPorPagina;
   int _pagina = 0;
 
   final _busqueda = TextEditingController();
@@ -52,46 +54,18 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
     super.dispose();
   }
 
-  /// Sin mayúsculas ni tildes, para que «maria» encuentre «María».
-  static String _plano(String s) {
-    const con = 'áàâäéèêëíìîïóòôöúùûüñç', sin = 'aaaaeeeeiiiioooouuuunc';
-    return s.toLowerCase().split('').map((c) {
-      final i = con.indexOf(c);
-      return i < 0 ? c : sin[i];
-    }).join();
-  }
-
   /// Todas las palabras escritas deben aparecer en el nombre, en cualquier orden.
-  bool _coincide(JugadorLite p) {
-    final nombre = _plano(p.nombreCompleto);
-    return _plano(_busqueda.text).split(' ').every(nombre.contains);
-  }
+  bool _coincide(JugadorLite p) =>
+      coincideNombre(p.nombreCompleto, _busqueda.text);
 
-  Widget _buscador() => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-    child: TextField(
-      key: const Key('buscar-jugador'),
-      controller: _busqueda,
-      onChanged: (_) => setState(() => _pagina = 0),
-      textInputAction: TextInputAction.search,
-      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-      decoration: InputDecoration(
-        hintText: context.l10n.buscarNombre,
-        prefixIcon: const Icon(Icons.search),
-        isDense: true,
-        suffixIcon: _busqueda.text.isEmpty
-            ? null
-            : IconButton(
-                key: const Key('borrar-busqueda'),
-                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-                icon: const Icon(Icons.close),
-                onPressed: () => setState(() {
-                  _busqueda.clear();
-                  _pagina = 0;
-                }),
-              ),
-      ),
-    ),
+  Widget _buscador() => BuscadorLista(
+    claveCampo: const Key('buscar-jugador'),
+    controlador: _busqueda,
+    alCambiar: () => setState(() => _pagina = 0),
+    alBorrar: () => setState(() {
+      _busqueda.clear();
+      _pagina = 0;
+    }),
   );
 
   String get escuelaId => widget.escuelaId;
@@ -247,31 +221,12 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
     }
   }
 
-  Widget _paginador(BuildContext context, int pagina, int paginas) {
-    final m = MaterialLocalizations.of(context);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        IconButton(
-          key: const Key('pagina-anterior'),
-          tooltip: m.previousPageTooltip,
-          icon: const Icon(Icons.chevron_left),
-          onPressed: pagina == 0
-              ? null
-              : () => setState(() => _pagina = pagina - 1),
-        ),
-        Text(context.l10n.paginaDe(pagina + 1, paginas)),
-        IconButton(
-          key: const Key('pagina-siguiente'),
-          tooltip: m.nextPageTooltip,
-          icon: const Icon(Icons.chevron_right),
-          onPressed: pagina >= paginas - 1
-              ? null
-              : () => setState(() => _pagina = pagina + 1),
-        ),
-      ],
-    );
-  }
+  Widget _paginador(BuildContext context, int pagina, int paginas) =>
+      PaginadorLista(
+        pagina: pagina,
+        paginas: paginas,
+        alElegir: (p) => setState(() => _pagina = p),
+      );
 
   /// En el listado solo van el nombre y la categoría; el resto está en el detalle.
   Widget _tarjeta(BuildContext context, JugadorLite p) {
@@ -296,6 +251,7 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
           ),
         ),
         trailing: const Icon(Icons.chevron_right),
+        // Se abre como pantalla: en tablet, navegador y escritorio dentro de la zona de contenido (el menú se mantiene).
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => Consumer(
@@ -363,7 +319,25 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
           ),
         ],
       ),
-      body: ListView(
+      // Móvil: lista apilada. Tablet, navegador y escritorio: ficha y tutores en columnas.
+      body: MediaQuery.sizeOf(context).width >= Pantalla.compacta
+          ? JugadorDetalleAncho(
+              jugador: p,
+              tutores: tutores,
+              maxTutores: maxTutores,
+              sinConsentimiento: sinConsentimiento,
+              onAnadirTutor: () => _anadirTutor(context, ref, p),
+              onReenviar: (lista) => _reenviar(context, ref, lista),
+              onEditarTutor: (x) => _editarTutor(context, ref, p, x),
+              onInvitarAlumno: () => mostrarInvitar(
+                context,
+                ref,
+                escuelaId,
+                rolFijo: Rol.alumno,
+                jugadorFijo: p,
+              ),
+            )
+          : ListView(
         padding: const EdgeInsets.all(12),
         children: [
           Card(

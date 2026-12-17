@@ -26,6 +26,9 @@ class AppL10nGl extends AppL10n {
   String get sinCoincidencias => 'Ningún xogador coincide coa busca.';
 
   @override
+  String get sinCoincidenciasEquipos => 'Ningún equipo coincide coa busca.';
+
+  @override
   String get filtroTodos => 'Todos';
 
   @override
@@ -58,6 +61,15 @@ class AppL10nGl extends AppL10n {
 
   @override
   String get loginError => 'Correo ou contrasinal incorrectos.';
+
+  @override
+  String loginBloqueada(String correo) {
+    return 'Conta bloqueada por demasiados intentos fallidos. Envía un correo a $correo solicitando o desbloqueo.';
+  }
+
+  @override
+  String get loginSinConexion =>
+      'Non se puido conectar co servidor. Revisa a túa conexión e téntao de novo.';
 
   @override
   String get olvidoContrasena => 'Esqueceches o teu contrasinal?';
@@ -744,6 +756,60 @@ class AppL10nGl extends AppL10n {
 
   @override
   String get plantilla => 'Plantel';
+
+  @override
+  String get editarEquipo => 'Editar equipo';
+
+  @override
+  String get editarEquipoAyuda =>
+      'Cambia o nome ou a categoría (anos de nacemento admitidos).';
+
+  @override
+  String get equipoActualizado => 'Equipo actualizado.';
+
+  @override
+  String get categoriaBloqueadaLiga =>
+      'A categoría non se pode cambiar mentres o equipo estea inscrito nunha liga.';
+
+  @override
+  String get eliminarEquipo => 'Eliminar equipo';
+
+  @override
+  String eliminarEquipoAviso(String nombre) {
+    return 'Eliminarase $nombre coa súa plantilla e os seus adestramentos. Non se pode desfacer.';
+  }
+
+  @override
+  String get equipoEliminado => 'Equipo eliminado.';
+
+  @override
+  String quitarJugadorAviso(String nombre, String equipo) {
+    return '$nombre deixará de estar en $equipo. Seguirá na escola.';
+  }
+
+  @override
+  String get jugadorQuitado => 'Xogador quitado do equipo.';
+
+  @override
+  String get entrenadoresEquipo => 'Adestradores';
+
+  @override
+  String get sinEntrenadoresEquipo => 'Aínda non hai adestradores asignados.';
+
+  @override
+  String quitarEntrenadorAviso(String nombre, String equipo) {
+    return '$nombre deixará de adestrar $equipo.';
+  }
+
+  @override
+  String get entrenadorQuitado => 'Adestrador quitado do equipo.';
+
+  @override
+  String get errEquipoEnLiga =>
+      'Non se pode eliminar nin cambiar de categoría un equipo inscrito nunha liga.';
+
+  @override
+  String get errEquipoExiste => 'Xa existe un equipo con ese nome.';
 
   @override
   String get errPlantilla => 'Non se puido cargar o plantel.';

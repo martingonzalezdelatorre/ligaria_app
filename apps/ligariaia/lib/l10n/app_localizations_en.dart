@@ -26,6 +26,9 @@ class AppL10nEn extends AppL10n {
   String get sinCoincidencias => 'No players match your search.';
 
   @override
+  String get sinCoincidenciasEquipos => 'No teams match your search.';
+
+  @override
   String get filtroTodos => 'All';
 
   @override
@@ -57,6 +60,15 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get loginError => 'Incorrect email or password.';
+
+  @override
+  String loginBloqueada(String correo) {
+    return 'Account locked after too many failed attempts. Email $correo to request that it be unlocked.';
+  }
+
+  @override
+  String get loginSinConexion =>
+      'Couldn\'t reach the server. Check your connection and try again.';
 
   @override
   String get olvidoContrasena => 'Forgot your password?';
@@ -746,6 +758,60 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get plantilla => 'Squad';
+
+  @override
+  String get editarEquipo => 'Edit team';
+
+  @override
+  String get editarEquipoAyuda =>
+      'Change the name or the category (accepted birth years).';
+
+  @override
+  String get equipoActualizado => 'Team updated.';
+
+  @override
+  String get categoriaBloqueadaLiga =>
+      'The category can\'t be changed while the team is entered in a league.';
+
+  @override
+  String get eliminarEquipo => 'Delete team';
+
+  @override
+  String eliminarEquipoAviso(String nombre) {
+    return '$nombre will be deleted along with its roster and training sessions. This can\'t be undone.';
+  }
+
+  @override
+  String get equipoEliminado => 'Team deleted.';
+
+  @override
+  String quitarJugadorAviso(String nombre, String equipo) {
+    return '$nombre will no longer be in $equipo. They will stay in the school.';
+  }
+
+  @override
+  String get jugadorQuitado => 'Player removed from the team.';
+
+  @override
+  String get entrenadoresEquipo => 'Coaches';
+
+  @override
+  String get sinEntrenadoresEquipo => 'No coaches assigned yet.';
+
+  @override
+  String quitarEntrenadorAviso(String nombre, String equipo) {
+    return '$nombre will no longer coach $equipo.';
+  }
+
+  @override
+  String get entrenadorQuitado => 'Coach removed from the team.';
+
+  @override
+  String get errEquipoEnLiga =>
+      'A team entered in a league can\'t be deleted or have its category changed.';
+
+  @override
+  String get errEquipoExiste => 'A team with that name already exists.';
 
   @override
   String get errPlantilla => 'The squad could not be loaded.';

@@ -30,6 +30,10 @@ class AreaTabs extends StatefulWidget {
 class _AreaTabsState extends State<AreaTabs> {
   int _i = 0;
 
+  /// Un navegador interno por sección (solo en pantalla ancha): las pantallas que se abren desde
+  /// el contenido se apilan debajo de las pestañas, que no desaparecen.
+  final _navegadores = <int, GlobalKey<NavigatorState>>{};
+
   @override
   void initState() {
     super.initState();
@@ -53,6 +57,8 @@ class _AreaTabsState extends State<AreaTabs> {
 
   /// Elección de la persona: se refleja en [AreaTabs.seleccion] para que pueda repetirse el mismo salto.
   void _elegir(int i) {
+    // Pulsar la sección activa cierra lo abierto debajo y vuelve a su pantalla principal.
+    if (i == _i) _navegadores[i]?.currentState?.popUntil((r) => r.isFirst);
     setState(() => _i = i);
     widget.seleccion?.value = i;
   }
@@ -68,18 +74,29 @@ class _AreaTabsState extends State<AreaTabs> {
   Widget build(BuildContext context) {
     final s = widget.secciones;
     final ancha = MediaQuery.sizeOf(context).width >= Pantalla.compacta + 120;
-    final cuerpo = AnimatedSwitcher(
+    Widget animado(Widget hijo) => AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
-      child: KeyedSubtree(key: ValueKey(_i), child: s[_i].contenido),
+      child: KeyedSubtree(key: ValueKey(_i), child: hijo),
     );
     if (ancha) {
       return Column(
         children: [
           _Pildoras(secciones: s, indice: _i, onSelect: _elegir),
-          Expanded(child: cuerpo),
+          Expanded(
+            child: animado(
+              _NavegadorSeccion(
+                claveNavegador: _navegadores.putIfAbsent(
+                  _i,
+                  () => GlobalKey<NavigatorState>(),
+                ),
+                inicio: s[_i].contenido,
+              ),
+            ),
+          ),
         ],
       );
     }
+    final cuerpo = animado(s[_i].contenido);
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -128,6 +145,89 @@ class _AreaTabsState extends State<AreaTabs> {
   }
 }
 
+/// Contenido de una sección con su propio [Navigator] (pantalla ancha): lo que se abre con
+/// `Navigator.of(context).push(...)` (fichas, detalles…) queda debajo de las pestañas.
+class _NavegadorSeccion extends StatefulWidget {
+  const _NavegadorSeccion({required this.claveNavegador, required this.inicio});
+  final GlobalKey<NavigatorState> claveNavegador;
+  final Widget inicio;
+
+  @override
+  State<_NavegadorSeccion> createState() => _NavegadorSeccionState();
+}
+
+class _NavegadorSeccionState extends State<_NavegadorSeccion> {
+  late final _Observador _observador = _Observador(_actualizar);
+  bool _puedeVolver = false;
+
+  /// El Navigator avisa en mitad de un cambio de rutas: se consulta ya pasado el fotograma.
+  void _actualizar() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final puede = widget.claveNavegador.currentState?.canPop() ?? false;
+      if (puede != _puedeVolver) setState(() => _puedeVolver = puede);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Con una pantalla abierta, «atrás» la cierra en vez de salir de la sección.
+    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    const radio = BorderRadius.all(Radius.circular(20));
+    return NavigatorPopHandler<void>(
+      enabled: _puedeVolver,
+      onPopWithResult: (_) => widget.claveNavegador.currentState?.maybePop(),
+      // Con una pantalla abierta, se ve como una tarjeta: esquinas suaves y una sombra leve sobre el fondo.
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        margin: _puedeVolver
+            ? const EdgeInsets.fromLTRB(12, 0, 12, 12)
+            : EdgeInsets.zero,
+        decoration: BoxDecoration(
+          borderRadius: radio,
+          boxShadow: _puedeVolver
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: oscuro ? .35 : .08),
+                    blurRadius: 18,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : const [],
+        ),
+        child: ClipRRect(
+          borderRadius: _puedeVolver ? radio : BorderRadius.zero,
+          child: Navigator(
+            key: widget.claveNavegador,
+            observers: [_observador],
+            pages: [MaterialPage<void>(child: widget.inicio)],
+            onDidRemovePage: (_) {},
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Observador extends NavigatorObserver {
+  _Observador(this._alCambiar);
+  final VoidCallback _alCambiar;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _alCambiar();
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _alCambiar();
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _alCambiar();
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _alCambiar();
+}
+
 class _Pildoras extends StatefulWidget {
   const _Pildoras({
     required this.secciones,
@@ -173,9 +273,15 @@ class _PildorasState extends State<_Pildoras> {
     final indice = widget.indice;
     final onSelect = widget.onSelect;
     final cs = Theme.of(context).colorScheme;
+    final tema = Theme.of(context).textTheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final relleno = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [cs.primary, Color.lerp(cs.primary, acentoSuaveDe(context), .4)!],
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
       child: Align(
         alignment: Alignment.centerLeft,
         child: SingleChildScrollView(
@@ -183,54 +289,85 @@ class _PildorasState extends State<_Pildoras> {
           child: Container(
             padding: const EdgeInsets.all(5),
             decoration: BoxDecoration(
-              color: oscuro ? cs.surfaceContainerHigh : Colors.white,
+              color: oscuro
+                  ? cs.surfaceContainerHigh
+                  : Colors.white.withValues(alpha: .92),
               borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: oscuro
+                    ? Colors.white.withValues(alpha: .08)
+                    : cs.primary.withValues(alpha: .12),
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: .3),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
+                  color: oscuro
+                      ? Colors.black.withValues(alpha: .3)
+                      : cs.primary.withValues(alpha: .10),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
             child: Row(
               children: [
                 for (var i = 0; i < secciones.length; i++)
-                  GestureDetector(
+                  Padding(
                     key: _claves[i],
-                    onTap: () => onSelect(i),
-                    behavior: HitTestBehavior.opaque,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: i == indice ? cs.primary : Colors.transparent,
+                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            secciones[i].icono,
-                            size: 18,
-                            color: i == indice
-                                ? cs.onPrimary
-                                : cs.onSurfaceVariant,
+                        hoverColor: cs.primary.withValues(alpha: .08),
+                        onTap: () => onSelect(i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 10,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            secciones[i].etiqueta,
-                            style: Theme.of(context).textTheme.labelLarge
-                                ?.copyWith(
+                          decoration: BoxDecoration(
+                            gradient: i == indice ? relleno : null,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: i == indice
+                                ? [
+                                    BoxShadow(
+                                      color: cs.primary.withValues(alpha: .34),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 5),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                i == indice
+                                    ? (secciones[i].iconoActivo ??
+                                          secciones[i].icono)
+                                    : secciones[i].icono,
+                                size: 18,
+                                color: i == indice
+                                    ? cs.onPrimary
+                                    : cs.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                secciones[i].etiqueta,
+                                style: tema.labelLarge?.copyWith(
+                                  fontWeight: i == indice
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
                                   color: i == indice
                                       ? cs.onPrimary
                                       : cs.onSurfaceVariant,
                                 ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

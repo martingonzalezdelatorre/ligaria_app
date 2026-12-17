@@ -28,6 +28,10 @@ class AppL10nEu extends AppL10n {
       'Ez dago bilaketarekin bat datorren jokalaririk.';
 
   @override
+  String get sinCoincidenciasEquipos =>
+      'Ez dago bilaketarekin bat datorren talderik.';
+
+  @override
   String get filtroTodos => 'Guztiak';
 
   @override
@@ -59,6 +63,15 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get loginError => 'Posta edo pasahitza okerrak.';
+
+  @override
+  String loginBloqueada(String correo) {
+    return 'Kontua blokeatuta saiakera huts gehiegi egin direlako. Bidali posta bat $correo helbidera desblokeatzeko eskatuz.';
+  }
+
+  @override
+  String get loginSinConexion =>
+      'Ezin izan da zerbitzariarekin konektatu. Egiaztatu konexioa eta saiatu berriro.';
 
   @override
   String get olvidoContrasena => 'Pasahitza ahaztu duzu?';
@@ -746,6 +759,61 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get plantilla => 'Plantilla';
+
+  @override
+  String get editarEquipo => 'Taldea editatu';
+
+  @override
+  String get editarEquipoAyuda =>
+      'Aldatu izena edo kategoria (onartutako jaiotza-urteak).';
+
+  @override
+  String get equipoActualizado => 'Taldea eguneratu da.';
+
+  @override
+  String get categoriaBloqueadaLiga =>
+      'Kategoria ezin da aldatu taldea liga batean izena emanda dagoen bitartean.';
+
+  @override
+  String get eliminarEquipo => 'Taldea ezabatu';
+
+  @override
+  String eliminarEquipoAviso(String nombre) {
+    return '$nombre ezabatuko da, bere plantilla eta entrenamenduekin. Ezin da desegin.';
+  }
+
+  @override
+  String get equipoEliminado => 'Taldea ezabatu da.';
+
+  @override
+  String quitarJugadorAviso(String nombre, String equipo) {
+    return '$nombre ez da egongo $equipo taldean. Eskolan jarraituko du.';
+  }
+
+  @override
+  String get jugadorQuitado => 'Jokalaria taldetik kendu da.';
+
+  @override
+  String get entrenadoresEquipo => 'Entrenatzaileak';
+
+  @override
+  String get sinEntrenadoresEquipo =>
+      'Oraindik ez dago entrenatzailerik esleituta.';
+
+  @override
+  String quitarEntrenadorAviso(String nombre, String equipo) {
+    return '$nombre ez da $equipo taldeko entrenatzailea izango.';
+  }
+
+  @override
+  String get entrenadorQuitado => 'Entrenatzailea taldetik kendu da.';
+
+  @override
+  String get errEquipoEnLiga =>
+      'Liga batean izena emanda dagoen taldea ezin da ezabatu ez eta kategoriaz aldatu ere.';
+
+  @override
+  String get errEquipoExiste => 'Badago izen hori duen talde bat.';
 
   @override
   String get errPlantilla => 'Ezin izan da plantilla kargatu.';
