@@ -152,46 +152,63 @@ class _Banner extends StatelessWidget {
         ],
       ],
     );
+    final cs = tema.colorScheme;
+    // Un icono en círculo: llama la atención sin el rojo de un error, porque no lo es.
+    final icono = Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: cs.tertiary.withValues(alpha: .18),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(Icons.edit_document, color: cs.tertiary),
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(compacto ? 8 : 16, 8, compacto ? 8 : 16, 0),
-      child: Card(
-        key: const Key('banner-firmas'),
-        color: tema.colorScheme.errorContainer.withValues(alpha: .55),
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: compacto
-              // Móvil: el botón ocupa todo el ancho, debajo del mensaje.
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Pantalla.contenidoMax),
+          child: Card(
+            key: const Key('banner-firmas'),
+            color: cs.tertiaryContainer.withValues(alpha: .6),
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: cs.tertiary.withValues(alpha: .35)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: compacto
+                  // Móvil: el botón ocupa todo el ancho, debajo del mensaje.
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(
-                          Icons.gpp_maybe_outlined,
-                          color: tema.colorScheme.error,
+                        Row(
+                          children: [
+                            icono,
+                            const SizedBox(width: 10),
+                            Expanded(child: texto),
+                          ],
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(height: 10),
+                        boton,
+                      ],
+                    )
+                  // Tablet, escritorio y web: mensaje y botón en una sola fila.
+                  : Row(
+                      children: [
+                        icono,
+                        const SizedBox(width: 12),
                         Expanded(child: texto),
+                        const SizedBox(width: 12),
+                        boton,
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    boton,
-                  ],
-                )
-              // Tablet, escritorio y web: mensaje y botón en una sola fila.
-              : Row(
-                  children: [
-                    Icon(
-                      Icons.gpp_maybe_outlined,
-                      color: tema.colorScheme.error,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(child: texto),
-                    const SizedBox(width: 12),
-                    boton,
-                  ],
-                ),
+            ),
+          ),
         ),
       ),
     );
@@ -361,6 +378,23 @@ class _PanelFirmasState extends ConsumerState<_PanelFirmas> {
   }
 }
 
+/// Círculo con la inicial del hijo o hija a quien pertenece el documento.
+class _Inicial extends StatelessWidget {
+  const _Inicial(this.nombre);
+  final String nombre;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final n = nombre.trim();
+    return CircleAvatar(
+      backgroundColor: cs.primaryContainer,
+      foregroundColor: cs.onPrimaryContainer,
+      child: Text(n.isEmpty ? '?' : n.characters.first.toUpperCase()),
+    );
+  }
+}
+
 String _subtitulo(BuildContext context, FirmaPendiente f) {
   final l = context.l10n;
   return [
@@ -398,19 +432,37 @@ class _Acordeon extends StatelessWidget {
               initiallyExpanded: lista.length == 1,
               shape: const Border(),
               collapsedShape: const Border(),
-              title: Text(f.titulo),
+              leading: _Inicial(f.jugadorNombre),
+              title: Text(
+                f.titulo,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               subtitle: Text(_subtitulo(context, f)),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              expandedCrossAxisAlignment: CrossAxisAlignment.start,
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(f.contenido, style: tema.textTheme.bodyMedium),
+                // El texto va en un recuadro propio para distinguirlo de la tarjeta y poder leerlo con calma.
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: tema.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: .5,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    f.contenido,
+                    style: tema.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: FilledButton(
+                  child: FilledButton.icon(
                     key: Key('firmar-${f.clave}'),
+                    icon: const Icon(Icons.check),
                     onPressed: ocupado == null ? () => onAceptar(f) : null,
-                    child: Text(l.aceptoTexto),
+                    label: Text(l.aceptoTexto),
                   ),
                 ),
               ],
@@ -458,7 +510,7 @@ class _Ancho extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  leading: const Icon(Icons.description_outlined),
+                  leading: _Inicial(f.jugadorNombre),
                   title: Text(
                     f.titulo,
                     maxLines: 2,
@@ -493,11 +545,23 @@ class _Ancho extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Expanded(
-                        child: Scrollbar(
-                          child: SingleChildScrollView(
-                            child: SelectableText(
-                              actual!.contenido,
-                              style: tema.textTheme.bodyLarge,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(18, 14, 6, 14),
+                          decoration: BoxDecoration(
+                            color: tema.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: .5),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Scrollbar(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.only(right: 12),
+                              child: SelectableText(
+                                actual!.contenido,
+                                style: tema.textTheme.bodyLarge?.copyWith(
+                                  height: 1.6,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -537,10 +601,20 @@ class _TodoFirmado extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.verified_user_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.primary,
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: .12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.verified_user_outlined,
+                size: 48,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 12),
             Text(

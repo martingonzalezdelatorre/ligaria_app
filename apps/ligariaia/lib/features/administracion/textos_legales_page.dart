@@ -150,7 +150,6 @@ class TextosLegalesPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final tema = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l.textosLegalesTitulo)),
       floatingActionButton: FloatingActionButton.extended(
@@ -164,121 +163,385 @@ class TextosLegalesPage extends ConsumerWidget {
         onRetry: () => ref.invalidate(textosLegalesProvider(orgId)),
         builder: (lista) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(textosLegalesProvider(orgId)),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 96),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                child: Text(
-                  l.textosLegalesAyuda,
-                  style: tema.textTheme.bodySmall?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
+          child: _ListaTextos(
+            lista: lista,
+            onEditar: (t) => _abrirFormulario(context, ref, t),
+            onActivo: (t, v) => _cambiarActivo(context, ref, t, v),
+            onVersiones: (t) => _verVersiones(context, ref, t),
+            onEliminar: (t) => _eliminar(context, ref, t),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Icono de cada proceso, para reconocerlo de un vistazo en listados y filtros.
+IconData iconoProceso(String proceso) => switch (proceso) {
+  'ALTA_JUGADOR' => Icons.person_add_alt_1_outlined,
+  'INVITACION_TUTOR' => Icons.mail_outline,
+  'INSCRIPCION_LIGA' => Icons.emoji_events_outlined,
+  'USO_IMAGEN' => Icons.photo_camera_outlined,
+  _ => Icons.description_outlined,
+};
+
+/// Listado con resumen (activos / inactivos), filtro por proceso y tarjetas. Se centra y limita su ancho
+/// en tablet y escritorio.
+class _ListaTextos extends StatefulWidget {
+  const _ListaTextos({
+    required this.lista,
+    required this.onEditar,
+    required this.onActivo,
+    required this.onVersiones,
+    required this.onEliminar,
+  });
+  final List<TextoLegal> lista;
+  final void Function(TextoLegal) onEditar, onVersiones, onEliminar;
+  final void Function(TextoLegal, bool) onActivo;
+
+  @override
+  State<_ListaTextos> createState() => _ListaTextosState();
+}
+
+class _ListaTextosState extends State<_ListaTextos> {
+  String? _filtro;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tema = Theme.of(context);
+    final cs = tema.colorScheme;
+    final lista = widget.lista;
+    final activos = lista.where((t) => t.activo).length;
+    final visibles = _filtro == null
+        ? lista
+        : lista.where((t) => t.proceso == _filtro).toList();
+    final ancha = MediaQuery.sizeOf(context).width >= Pantalla.media;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: ancha ? 960 : 720),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+              child: Text(
+                l.textosLegalesAyuda,
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: cs.onSurfaceVariant,
                 ),
               ),
-              if (lista.isEmpty)
-                EstadoVacio(
-                  icono: Icons.gavel_outlined,
-                  texto: l.sinTextosLegales,
+            ),
+            if (lista.isNotEmpty) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: _Resumen(
+                      key: const Key('resumen-activos'),
+                      icono: Icons.check_circle_outline,
+                      color: cs.primary,
+                      numero: activos,
+                      etiqueta: l.textoActivo,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _Resumen(
+                      key: const Key('resumen-inactivos'),
+                      icono: Icons.pause_circle_outline,
+                      color: cs.outline,
+                      numero: lista.length - activos,
+                      etiqueta: l.textoInactivo,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      key: const Key('filtro-todos'),
+                      label: Text(l.filtroTodos),
+                      selected: _filtro == null,
+                      onSelected: (_) => setState(() => _filtro = null),
+                    ),
+                    for (final p in procesosTextoLegal) ...[
+                      const SizedBox(width: 8),
+                      ChoiceChip(
+                        key: Key('filtro-$p'),
+                        avatar: Icon(iconoProceso(p), size: 18),
+                        label: Text(etiquetaProceso(context, p)),
+                        selected: _filtro == p,
+                        onSelected: (s) =>
+                            setState(() => _filtro = s ? p : null),
+                      ),
+                    ],
+                  ],
                 ),
-              for (final t in lista)
-                Card(
-                  key: Key('texto-legal-${t.id}'),
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (lista.isEmpty)
+              EstadoVacio(
+                icono: Icons.gavel_outlined,
+                texto: l.sinTextosLegales,
+              )
+            else if (visibles.isEmpty)
+              EstadoVacio(
+                icono: Icons.filter_alt_off_outlined,
+                texto: l.sinTextosLegales,
+              ),
+            for (final t in visibles)
+              _TarjetaTexto(
+                key: Key('texto-legal-${t.id}'),
+                texto: t,
+                onEditar: () => widget.onEditar(t),
+                onActivo: (v) => widget.onActivo(t, v),
+                onVersiones: () => widget.onVersiones(t),
+                onEliminar: () => widget.onEliminar(t),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cifra grande con su etiqueta: cuántos textos hay activos e inactivos.
+class _Resumen extends StatelessWidget {
+  const _Resumen({
+    super.key,
+    required this.icono,
+    required this.color,
+    required this.numero,
+    required this.etiqueta,
+  });
+  final IconData icono;
+  final Color color;
+  final int numero;
+  final String etiqueta;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icono, color: color),
+          const SizedBox(width: 10),
+          Text(
+            '$numero',
+            style: tema.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              etiqueta,
+              overflow: TextOverflow.ellipsis,
+              style: tema.textTheme.labelLarge,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Un texto legal: franja de color según esté activo, icono del proceso, datos en etiquetas y el interruptor.
+/// En móvil el interruptor pasa a una fila propia debajo; en tablet y escritorio queda a la derecha.
+class _TarjetaTexto extends StatelessWidget {
+  const _TarjetaTexto({
+    super.key,
+    required this.texto,
+    required this.onEditar,
+    required this.onActivo,
+    required this.onVersiones,
+    required this.onEliminar,
+  });
+  final TextoLegal texto;
+  final VoidCallback onEditar, onVersiones, onEliminar;
+  final ValueChanged<bool> onActivo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tema = Theme.of(context);
+    final cs = tema.colorScheme;
+    final t = texto;
+    final compacta = MediaQuery.sizeOf(context).width < Pantalla.compacta;
+    final color = t.activo ? cs.primary : cs.outline;
+
+    final interruptor = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          t.activo ? l.textoActivo : l.textoInactivo,
+          style: tema.textTheme.labelLarge?.copyWith(color: color),
+        ),
+        const SizedBox(width: 4),
+        Switch(
+          key: Key('activo-${t.id}'),
+          value: t.activo,
+          onChanged: onActivo,
+        ),
+      ],
+    );
+    final menu = PopupMenuButton<String>(
+      key: Key('menu-texto-${t.id}'),
+      tooltip: '',
+      onSelected: (a) {
+        if (a == 'editar') {
+          onEditar();
+        } else if (a == 'versiones') {
+          onVersiones();
+        } else if (a == 'eliminar') {
+          onEliminar();
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: 'editar',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l.editarTextoLegal),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'versiones',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.history),
+            title: Text(l.historialVersiones),
+          ),
+        ),
+        PopupMenuItem(
+          value: 'eliminar',
+          child: ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.delete_outline, color: cs.error),
+            title: Text(l.eliminarTexto),
+          ),
+        ),
+      ],
+    );
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: onEditar,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 5, color: color),
+              Expanded(
+                child: Opacity(
+                  opacity: t.activo ? 1 : 0.78,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                    child: Row(
+                    padding: const EdgeInsets.fromLTRB(14, 14, 6, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => _abrirFormulario(context, ref, t),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  t.titulo,
-                                  style: tema.textTheme.titleMedium,
-                                ),
-                                const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 4,
-                                  children: [
-                                    Chip(
-                                      visualDensity: VisualDensity.compact,
-                                      avatar: const Icon(
-                                        Icons.send_outlined,
-                                        size: 16,
-                                      ),
-                                      label: Text(
-                                        etiquetaProceso(context, t.proceso),
-                                      ),
-                                    ),
-                                    Chip(
-                                      visualDensity: VisualDensity.compact,
-                                      label: Text(l.textoVersion(t.version)),
-                                    ),
-                                    Chip(
-                                      visualDensity: VisualDensity.compact,
-                                      label: Text(
-                                        l.textoFirmas(t.aceptaciones),
-                                      ),
-                                    ),
-                                    if (t.obligatorio)
-                                      Chip(
-                                        visualDensity: VisualDensity.compact,
-                                        label: Text(l.textoObligatorio),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Switch(
-                              key: Key('activo-${t.id}'),
-                              value: t.activo,
-                              onChanged: (v) =>
-                                  _cambiarActivo(context, ref, t, v),
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: cs.primaryContainer,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                iconoProceso(t.proceso),
+                                color: cs.onPrimaryContainer,
+                              ),
                             ),
-                            Text(
-                              t.activo ? l.textoActivo : l.textoInactivo,
-                              style: tema.textTheme.labelSmall,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.titulo,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: tema.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    etiquetaProceso(context, t.proceso),
+                                    style: tema.textTheme.bodySmall?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                            if (!compacta) interruptor,
+                            menu,
                           ],
                         ),
-                        PopupMenuButton<String>(
-                          key: Key('menu-texto-${t.id}'),
-                          onSelected: (a) {
-                            if (a == 'editar') {
-                              _abrirFormulario(context, ref, t);
-                            } else if (a == 'versiones') {
-                              _verVersiones(context, ref, t);
-                            } else if (a == 'eliminar') {
-                              _eliminar(context, ref, t);
-                            }
-                          },
-                          itemBuilder: (_) => [
-                            PopupMenuItem(
-                              value: 'editar',
-                              child: Text(l.editarTextoLegal),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          children: [
+                            Chip(
+                              visualDensity: VisualDensity.compact,
+                              avatar: const Icon(
+                                Icons.layers_outlined,
+                                size: 16,
+                              ),
+                              label: Text(l.textoVersion(t.version)),
                             ),
-                            PopupMenuItem(
-                              value: 'versiones',
-                              child: Text(l.historialVersiones),
+                            Chip(
+                              visualDensity: VisualDensity.compact,
+                              avatar: const Icon(Icons.draw_outlined, size: 16),
+                              label: Text(l.textoFirmas(t.aceptaciones)),
                             ),
-                            PopupMenuItem(
-                              value: 'eliminar',
-                              child: Text(l.eliminarTexto),
-                            ),
+                            if (t.obligatorio)
+                              Chip(
+                                visualDensity: VisualDensity.compact,
+                                avatar: const Icon(
+                                  Icons.priority_high,
+                                  size: 16,
+                                ),
+                                label: Text(l.textoObligatorio),
+                              ),
                           ],
                         ),
+                        if (compacta) ...[
+                          const Divider(height: 16),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: interruptor,
+                          ),
+                        ],
                       ],
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -356,97 +619,184 @@ class _FormularioTextoState extends ConsumerState<_FormularioTexto> {
     final l = context.l10n;
     final tema = Theme.of(context);
     final t = widget.texto;
-    return AlertDialog(
-      title: Text(t == null ? l.nuevoTextoLegal : l.editarTextoLegal),
-      content: SizedBox(
-        width: 560,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                key: const Key('texto-titulo'),
-                controller: _titulo,
-                maxLength: 200,
-                decoration: InputDecoration(labelText: l.textoLegalTitulo),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                key: const Key('texto-proceso'),
-                initialValue: _proceso,
-                decoration: InputDecoration(labelText: l.textoLegalProceso),
-                items: [
-                  for (final p in procesosTextoLegal)
-                    DropdownMenuItem(
-                      value: p,
-                      child: Text(etiquetaProceso(context, p)),
+    final compacta = MediaQuery.sizeOf(context).width < Pantalla.compacta;
+    final cs = tema.colorScheme;
+    final titulo = t == null ? l.nuevoTextoLegal : l.editarTextoLegal;
+
+    final campos = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextField(
+          key: const Key('texto-titulo'),
+          controller: _titulo,
+          maxLength: 200,
+          decoration: InputDecoration(
+            labelText: l.textoLegalTitulo,
+            prefixIcon: const Icon(Icons.title),
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          key: const Key('texto-proceso'),
+          initialValue: _proceso,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l.textoLegalProceso,
+            prefixIcon: Icon(iconoProceso(_proceso)),
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            for (final p in procesosTextoLegal)
+              DropdownMenuItem(
+                value: p,
+                child: Row(
+                  children: [
+                    Icon(iconoProceso(p), size: 18),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Text(
+                        etiquetaProceso(context, p),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                ],
-                onChanged: (v) => setState(() => _proceso = v ?? _proceso),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                key: const Key('texto-contenido'),
-                controller: _contenido,
-                minLines: 8,
-                maxLines: 16,
-                decoration: InputDecoration(
-                  labelText: l.textoLegalContenido,
-                  alignLabelWithHint: true,
-                  border: const OutlineInputBorder(),
+                  ],
                 ),
-                onChanged: (_) => setState(() {}),
               ),
+          ],
+          onChanged: (v) => setState(() => _proceso = v ?? _proceso),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          key: const Key('texto-contenido'),
+          controller: _contenido,
+          minLines: compacta ? 10 : 8,
+          maxLines: compacta ? 20 : 16,
+          decoration: InputDecoration(
+            labelText: l.textoLegalContenido,
+            alignLabelWithHint: true,
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: cs.outlineVariant),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            children: [
               SwitchListTile(
                 key: const Key('texto-activo'),
-                contentPadding: EdgeInsets.zero,
                 title: Text(_activo ? l.textoActivo : l.textoInactivo),
+                secondary: Icon(
+                  _activo
+                      ? Icons.check_circle_outline
+                      : Icons.pause_circle_outline,
+                ),
                 value: _activo,
                 onChanged: (v) => setState(() => _activo = v),
               ),
+              const Divider(height: 1),
               SwitchListTile(
                 key: const Key('texto-obligatorio'),
-                contentPadding: EdgeInsets.zero,
                 title: Text(l.textoObligatorio),
+                secondary: const Icon(Icons.priority_high),
                 value: _obligatorio,
                 onChanged: (v) => setState(() => _obligatorio = v),
               ),
-              if (t != null && t.aceptaciones > 0 && _cambiaContenido)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    l.textoAvisoNuevaVersion(t.aceptaciones, t.version + 1),
-                    key: const Key('aviso-nueva-version'),
-                    style: tema.textTheme.bodySmall?.copyWith(
-                      color: tema.colorScheme.tertiary,
-                    ),
-                  ),
-                ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _error!,
-                    style: TextStyle(color: tema.colorScheme.error),
-                  ),
-                ),
             ],
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _ocupado ? null : () => Navigator.pop(context, false),
-          child: Text(l.cancelar),
-        ),
-        FilledButton(
-          key: const Key('guardar-texto-legal'),
-          onPressed: _ocupado ? null : _guardar,
-          child: Text(l.guardar),
-        ),
+        if (t != null && t.aceptaciones > 0 && _cambiaContenido)
+          Container(
+            key: const Key('aviso-nueva-version'),
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: cs.tertiaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.info_outline, color: cs.onTertiaryContainer),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l.textoAvisoNuevaVersion(t.aceptaciones, t.version + 1),
+                    style: tema.textTheme.bodySmall?.copyWith(
+                      color: cs.onTertiaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(_error!, style: TextStyle(color: cs.error)),
+          ),
       ],
+    );
+
+    final cancelar = TextButton(
+      onPressed: _ocupado ? null : () => Navigator.pop(context, false),
+      child: Text(l.cancelar),
+    );
+    final guardar = FilledButton(
+      key: const Key('guardar-texto-legal'),
+      onPressed: _ocupado ? null : _guardar,
+      child: Text(l.guardar),
+    );
+
+    // Móvil: pantalla completa con la barra de acciones abajo. Tablet y escritorio: ventana centrada.
+    if (compacta) {
+      return Dialog.fullscreen(
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(titulo),
+            leading: CloseButton(
+              onPressed: _ocupado ? null : () => Navigator.pop(context, false),
+            ),
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: campos,
+          ),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _ocupado
+                          ? null
+                          : () => Navigator.pop(context, false),
+                      child: Text(l.cancelar),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: guardar),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return AlertDialog(
+      title: Text(titulo),
+      content: SizedBox(
+        width: 600,
+        child: SingleChildScrollView(child: campos),
+      ),
+      actions: [cancelar, guardar],
     );
   }
 }

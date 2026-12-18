@@ -119,13 +119,16 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.guardados.single['proceso'], 'ALTA_JUGADOR');
-      expect(find.text('Uso de imagen'), findsOneWidget);
-      expect(find.text('Alta de jugador'), findsOneWidget);
-      expect(find.text('Activo'), findsOneWidget);
+      final tarjeta = find.byKey(const Key('texto-legal-t1'));
+      Finder enTarjeta(String texto) =>
+          find.descendant(of: tarjeta, matching: find.text(texto));
+      expect(enTarjeta('Uso de imagen'), findsOneWidget);
+      expect(enTarjeta('Alta de jugador'), findsOneWidget);
+      expect(enTarjeta('Activo'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('activo-t1')));
       await tester.pumpAndSettle();
-      expect(find.text('Inactivo'), findsOneWidget);
+      expect(enTarjeta('Inactivo'), findsOneWidget);
       expect(repo.textos.single.activo, isFalse);
     },
   );
@@ -246,4 +249,37 @@ void main() {
       );
     },
   );
+
+  testWidgets('móvil: el formulario ocupa toda la pantalla y se puede filtrar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeTextos();
+    await tester.pumpWidget(
+      envuelto(repo, const TextosLegalesPage(orgId: 'o1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('anadir-texto-legal')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(tester.getSize(find.byType(Dialog)).width, 390);
+    await tester.enterText(find.byKey(const Key('texto-titulo')), 'Imagen');
+    await tester.enterText(find.byKey(const Key('texto-contenido')), 'Texto');
+    await tester.tap(find.byKey(const Key('guardar-texto-legal')));
+    await tester.pumpAndSettle();
+
+    // Resumen y filtro: sin textos de otros procesos, filtrar por uno vacío no deja tarjetas.
+    expect(find.byKey(const Key('resumen-activos')), findsOneWidget);
+    expect(find.byKey(const Key('texto-legal-t1')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('filtro-USO_IMAGEN')));
+    await tester.tap(find.byKey(const Key('filtro-USO_IMAGEN')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('texto-legal-t1')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('filtro-todos')));
+    await tester.tap(find.byKey(const Key('filtro-todos')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('texto-legal-t1')), findsOneWidget);
+  });
 }
