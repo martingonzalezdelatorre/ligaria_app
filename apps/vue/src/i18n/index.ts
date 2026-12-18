@@ -63,8 +63,11 @@ export function traducir(es: string): string {
   for (const p of patrones) {
     const r = nucleo.match(p.re)
     if (r) {
+      const caps = p.nombres.map((_, i) => traducirInterno(r[i + 1]))
+      // Si un mismo marcador se repite («{0}/{0}») cada aparición es un valor distinto: se asignan por orden.
+      if (new Set(p.nombres).size < p.nombres.length) { let k = 0; return m[1] + p.destino.replace(/\{(\w+)\}/g, () => caps[k++] ?? '') + m[3] }
       const vals: Record<string, string> = {}
-      p.nombres.forEach((n, i) => (vals[n] ??= traducirInterno(r[i + 1])))
+      p.nombres.forEach((n, i) => (vals[n] = caps[i]))
       return m[1] + p.destino.replace(/\{(\w+)\}/g, (_, n) => vals[n] ?? '') + m[3]
     }
   }

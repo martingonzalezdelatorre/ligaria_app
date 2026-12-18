@@ -2000,5 +2000,40 @@
   "eu": "Zure rola",
   "fr": "Votre rôle",
   "gl": "O teu rol"
+ },
+ "Descargar .ics para tu calendario": {
+  "en": "Download .ics for your calendar",
+  "ca": "Descarrega .ics per al teu calendari",
+  "eu": "Deskargatu .ics zure egutegirako",
+  "fr": "Télécharger le .ics pour votre agenda",
+  "gl": "Descargar .ics para o teu calendario"
+ },
+ "No hay eventos que exportar": {
+  "en": "There are no events to export",
+  "ca": "No hi ha esdeveniments per exportar",
+  "eu": "Ez dago esportatzeko ekitaldirik",
+  "fr": "Aucun événement à exporter",
+  "gl": "Non hai eventos que exportar"
+ },
+ "Calendario exportado: ábrelo para añadirlo a Google, Apple u Outlook": {
+  "en": "Calendar exported: open it to add it to Google, Apple or Outlook",
+  "ca": "Calendari exportat: obre’l per afegir-lo a Google, Apple o Outlook",
+  "eu": "Egutegia esportatu da: ireki Google, Apple edo Outlook-era gehitzeko",
+  "fr": "Agenda exporté : ouvrez-le pour l’ajouter à Google, Apple ou Outlook",
+  "gl": "Calendario exportado: ábreo para engadilo a Google, Apple ou Outlook"
+ },
+ "Exportar CSV": {
+  "en": "Export CSV",
+  "ca": "Exporta CSV",
+  "eu": "Esportatu CSV",
+  "fr": "Exporter en CSV",
+  "gl": "Exportar CSV"
+ },
+ "Exportar": {
+  "en": "Export",
+  "ca": "Exporta",
+  "eu": "Esportatu",
+  "fr": "Exporter",
+  "gl": "Exportar"
  }
 }

@@ -2478,13 +2478,13 @@ class AppL10nGl extends AppL10n {
   String get exportarCsv => 'Exportar CSV';
 
   @override
-  String get exportarCalendario => 'Añadir a mi calendario (.ics)';
+  String get exportarCalendario => 'Engadir ao meu calendario (.ics)';
 
   @override
-  String get exportacionVacia => 'No hay nada que exportar';
+  String get exportacionVacia => 'Non hai nada que exportar';
 
   @override
-  String get exportacionHecha => 'Archivo guardado';
+  String get exportacionHecha => 'Ficheiro gardado';
 
   @override
   String get impTitulo => 'Importar xogadores';

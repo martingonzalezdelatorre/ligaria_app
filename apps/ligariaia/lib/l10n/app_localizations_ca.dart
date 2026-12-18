@@ -2482,16 +2482,16 @@ class AppL10nCa extends AppL10n {
   String get importarLista => 'Importa una llista';
 
   @override
-  String get exportarCsv => 'Exportar CSV';
+  String get exportarCsv => 'Exporta CSV';
 
   @override
-  String get exportarCalendario => 'Añadir a mi calendario (.ics)';
+  String get exportarCalendario => 'Afegeix al meu calendari (.ics)';
 
   @override
-  String get exportacionVacia => 'No hay nada que exportar';
+  String get exportacionVacia => 'No hi ha res per exportar';
 
   @override
-  String get exportacionHecha => 'Archivo guardado';
+  String get exportacionHecha => 'Fitxer desat';
 
   @override
   String get impTitulo => 'Importa jugadors';

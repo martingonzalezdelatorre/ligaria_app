@@ -2484,16 +2484,16 @@ class AppL10nEu extends AppL10n {
   String get importarLista => 'Zerrenda inportatu';
 
   @override
-  String get exportarCsv => 'Exportar CSV';
+  String get exportarCsv => 'Esportatu CSV';
 
   @override
-  String get exportarCalendario => 'Añadir a mi calendario (.ics)';
+  String get exportarCalendario => 'Gehitu nire egutegira (.ics)';
 
   @override
-  String get exportacionVacia => 'No hay nada que exportar';
+  String get exportacionVacia => 'Ez dago esportatzeko ezer';
 
   @override
-  String get exportacionHecha => 'Archivo guardado';
+  String get exportacionHecha => 'Fitxategia gorde da';
 
   @override
   String get impTitulo => 'Jokalariak inportatu';
