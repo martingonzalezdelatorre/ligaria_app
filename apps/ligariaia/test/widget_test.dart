@@ -52,7 +52,8 @@ class FakeAuth implements AuthRepository {
   @override
   Future<void> cerrarSesion() async => cierres++;
   @override
-  Future<void> cambiarPassword(String actual, String nueva) async => nuevaPass = nueva;
+  Future<void> cambiarPassword(String actual, String nueva) async =>
+      nuevaPass = nueva;
   @override
   Future<void> restablecerPassword(String nueva) async => nuevaPass = nueva;
   @override
@@ -128,35 +129,63 @@ void main() {
     final l = lookupAppL10n(const Locale('es'));
 
     test('CREDENCIALES_INVALIDAS (401)', () {
-      final e = ApiException(401, 'Correo o contraseña incorrectos.', codigo: 'CREDENCIALES_INVALIDAS');
+      final e = ApiException(
+        401,
+        'Correo o contraseña incorrectos.',
+        codigo: 'CREDENCIALES_INVALIDAS',
+      );
       expect(mensajeErrorLogin(e, l), 'Correo o contraseña incorrectos.');
     });
 
     test('CUENTA_BLOQUEADA (423) pide escribir a info@ligaria.es', () {
-      final e = ApiException(423, 'Demasiados intentos fallidos. Inténtalo más tarde.', codigo: 'CUENTA_BLOQUEADA');
+      final e = ApiException(
+        423,
+        'Demasiados intentos fallidos. Inténtalo más tarde.',
+        codigo: 'CUENTA_BLOQUEADA',
+      );
       final m = mensajeErrorLogin(e, l);
       expect(m, contains('bloqueada'));
       expect(m, contains('info@ligaria.es'));
     });
 
     test('CONEXION, type desconocido y fallo ajeno a la API', () {
-      expect(mensajeErrorLogin(ApiException(0, 'x', codigo: 'CONEXION'), l), l.loginSinConexion);
-      expect(mensajeErrorLogin(ApiException(500, 'Fallo interno', codigo: 'OTRO'), l), 'Fallo interno');
+      expect(
+        mensajeErrorLogin(ApiException(0, 'x', codigo: 'CONEXION'), l),
+        l.loginSinConexion,
+      );
+      expect(
+        mensajeErrorLogin(
+          ApiException(500, 'Fallo interno', codigo: 'OTRO'),
+          l,
+        ),
+        'Fallo interno',
+      );
       expect(mensajeErrorLogin(Exception('x'), l), l.loginError);
     });
 
-    testWidgets('con cuenta bloqueada la pantalla muestra el aviso con el correo', (tester) async {
-      await tester.pumpWidget(app(
-        FakeAuth(errorLogin: ApiException(423, 'Demasiados intentos fallidos.', codigo: 'CUENTA_BLOQUEADA')),
-        const LoginPage(),
-      ));
-      await tester.enterText(find.byType(TextFormField).at(0), 'ana@x.es');
-      await tester.enterText(find.byType(TextFormField).at(1), 'mala');
-      await tester.ensureVisible(find.text('Entrar'));
-      await tester.tap(find.text('Entrar'));
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.textContaining('info@ligaria.es'), findsOneWidget);
-    });
+    testWidgets(
+      'con cuenta bloqueada la pantalla muestra el aviso con el correo',
+      (tester) async {
+        await tester.pumpWidget(
+          app(
+            FakeAuth(
+              errorLogin: ApiException(
+                423,
+                'Demasiados intentos fallidos.',
+                codigo: 'CUENTA_BLOQUEADA',
+              ),
+            ),
+            const LoginPage(),
+          ),
+        );
+        await tester.enterText(find.byType(TextFormField).at(0), 'ana@x.es');
+        await tester.enterText(find.byType(TextFormField).at(1), 'mala');
+        await tester.ensureVisible(find.text('Entrar'));
+        await tester.tap(find.text('Entrar'));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.textContaining('info@ligaria.es'), findsOneWidget);
+      },
+    );
   });
 
   testWidgets('recuperar contraseña: valida el correo y lo envía', (
@@ -224,6 +253,7 @@ void main() {
         'entrenador',
         'escuela-a',
         'org-a',
+        'admin-a',
         'plataforma',
       ]);
     },
@@ -256,7 +286,11 @@ void main() {
         app(
           FakeAuth(
             perts: const [
-              Pertenencia(escuelaId: 'a', escuela: 'Club A', rol: Rol.adminEscuela),
+              Pertenencia(
+                escuelaId: 'a',
+                escuela: 'Club A',
+                rol: Rol.adminEscuela,
+              ),
             ],
           ),
           const HomePage(),
@@ -281,7 +315,11 @@ void main() {
         app(
           FakeAuth(
             perts: const [
-              Pertenencia(escuelaId: 'a', escuela: 'Club A', rol: Rol.adminEscuela),
+              Pertenencia(
+                escuelaId: 'a',
+                escuela: 'Club A',
+                rol: Rol.adminEscuela,
+              ),
             ],
           ),
           const HomePage(),
@@ -488,7 +526,9 @@ void main() {
     expect(find.text('Contraseña actualizada.'), findsOneWidget);
   });
 
-  testWidgets('mi cuenta: descarga mis datos y elimina la cuenta', (tester) async {
+  testWidgets('mi cuenta: descarga mis datos y elimina la cuenta', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(420, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

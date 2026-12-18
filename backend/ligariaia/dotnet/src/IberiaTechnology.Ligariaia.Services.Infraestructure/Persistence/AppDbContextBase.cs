@@ -33,6 +33,9 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     public DbSet<Entreno> Entrenos => Set<Entreno>();
     public DbSet<Convocatoria> Convocatorias => Set<Convocatoria>();
     public DbSet<ConsentimientoTutor> Consentimientos => Set<ConsentimientoTutor>();
+    public DbSet<TextoLegal> TextosLegales => Set<TextoLegal>();
+    public DbSet<TextoLegalVersion> TextosLegalesVersiones => Set<TextoLegalVersion>();
+    public DbSet<AceptacionTextoLegal> AceptacionesTextoLegal => Set<AceptacionTextoLegal>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<SolicitudPresentacion> SolicitudesPresentacion => Set<SolicitudPresentacion>();
     public DbSet<NotificacionPreferencia> NotificacionesPreferencias => Set<NotificacionPreferencia>();
@@ -230,6 +233,40 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.Origen).HasMaxLength(200);
             e.HasIndex(x => new { x.Email, x.CreadoEn });
         });
+        mb.Entity<TextoLegal>(e =>
+        {
+            e.ToTable("texto_legal", t => t.HasCheckConstraint("ck_texto_legal_proceso", "[proceso] IN ('ALTA_JUGADOR', 'INVITACION_TUTOR', 'INSCRIPCION_LIGA', 'USO_IMAGEN')"));
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.CreadoEn).HasDefaultValueSql(now);
+            e.Property(x => x.ActualizadoEn).HasDefaultValueSql(now);
+            e.Property(x => x.Titulo).HasMaxLength(200);
+            e.Property(x => x.Contenido).HasColumnType("nvarchar(max)");
+            e.Property(x => x.Proceso).HasMaxLength(30);
+            e.HasIndex(x => new { x.OrganizacionId, x.Proceso, x.Activo });
+            e.HasOne(x => x.Organizacion).WithMany().HasForeignKey(x => x.OrganizacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<TextoLegalVersion>(e =>
+        {
+            e.ToTable("texto_legal_version");
+            e.HasKey(x => new { x.TextoLegalId, x.Version });
+            e.Property(x => x.CreadoEn).HasDefaultValueSql(now);
+            e.Property(x => x.Titulo).HasMaxLength(200);
+            e.Property(x => x.Contenido).HasColumnType("nvarchar(max)");
+            e.HasOne(x => x.TextoLegal).WithMany(x => x.Versiones).HasForeignKey(x => x.TextoLegalId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<AceptacionTextoLegal>(e =>
+        {
+            e.ToTable("aceptacion_texto_legal");
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.AceptadoEn).HasDefaultValueSql(now);
+            e.HasIndex(x => new { x.JugadorId, x.TextoLegalId, x.Version }).IsUnique();
+            e.HasOne(x => x.TextoLegal).WithMany().HasForeignKey(x => x.TextoLegalId).OnDelete(DeleteBehavior.NoAction);
+            // Sin cascada desde jugador: SQL Server no admite varias rutas de borrado en cascada.
+            e.HasOne(x => x.Jugador).WithMany().HasForeignKey(x => x.JugadorId).OnDelete(DeleteBehavior.NoAction);
+        });
+
         mb.Entity<Notificacion>(e =>
         {
             e.ToTable("notificacion", t => t.HasCheckConstraint("ck_notificacion_email_estado", "[email_estado] IN ('PENDIENTE', 'ENVIADO', 'ERROR', 'OMITIDO')"));

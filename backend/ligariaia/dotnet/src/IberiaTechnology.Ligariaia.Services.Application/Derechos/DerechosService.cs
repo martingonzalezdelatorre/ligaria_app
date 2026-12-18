@@ -135,6 +135,7 @@ public sealed class DerechosService(IAppDbContext db, Acceso acceso, TimeProvide
             db.EquiposMiembros.RemoveRange(await db.EquiposMiembros.Where(m => m.JugadorId == id).ToListAsync(ct));
             db.TutoresJugador.RemoveRange(await db.TutoresJugador.Where(t => t.JugadorId == id).ToListAsync(ct));
             db.Consentimientos.RemoveRange(await db.Consentimientos.Where(c => c.JugadorId == id).ToListAsync(ct));
+            db.AceptacionesTextoLegal.RemoveRange(await db.AceptacionesTextoLegal.Where(a => a.JugadorId == id).ToListAsync(ct));
             // Las invitaciones ya aplicadas conservan el vínculo histórico: se desligan de la ficha.
             foreach (var i in await db.Invitaciones.Where(i => i.JugadorId == id).ToListAsync(ct)) i.JugadorId = null;
             db.Jugadores.Remove(j);
@@ -143,6 +144,7 @@ public sealed class DerechosService(IAppDbContext db, Acceso acceso, TimeProvide
         {
             db.TutoresJugador.RemoveRange(await db.TutoresJugador.Where(t => t.JugadorId == id).ToListAsync(ct));
             db.Consentimientos.RemoveRange(await db.Consentimientos.Where(c => c.JugadorId == id).ToListAsync(ct));
+            db.AceptacionesTextoLegal.RemoveRange(await db.AceptacionesTextoLegal.Where(a => a.JugadorId == id).ToListAsync(ct));
             j.Nombre = "Jugador eliminado"; j.Apellidos = null; j.FechaNacimiento = null; j.Genero = null; j.Nivel = null; j.ManoDominante = null; j.UsuarioId = null;
         }
     }

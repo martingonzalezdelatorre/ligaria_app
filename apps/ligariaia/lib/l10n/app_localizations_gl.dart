@@ -2975,4 +2975,137 @@ class AppL10nGl extends AppL10n {
 
   @override
   String get consentSinConsentimiento => 'Sen consentimento do titor';
+
+  @override
+  String get menuAdministracion => 'Administración';
+
+  @override
+  String get textosLegalesTitulo => 'Textos legais';
+
+  @override
+  String get textosLegalesAyuda =>
+      'Os textos que nais, pais e titores reciben e asinan. Se editas un que xa está asinado, créase unha versión nova e volverálles aparecer para aceptala.';
+
+  @override
+  String get sinTextosLegales => 'Aínda non hai textos legais.';
+
+  @override
+  String get anadirTextoLegal => 'Engadir texto';
+
+  @override
+  String get editarTextoLegal => 'Editar texto legal';
+
+  @override
+  String get nuevoTextoLegal => 'Novo texto legal';
+
+  @override
+  String get textoLegalTitulo => 'Título';
+
+  @override
+  String get textoLegalContenido => 'Texto';
+
+  @override
+  String get textoLegalProceso => 'Envíase en';
+
+  @override
+  String get procesoAltaJugador => 'Alta de xogador';
+
+  @override
+  String get procesoInvitacionTutor => 'Invitación de titor';
+
+  @override
+  String get procesoInscripcionLiga => 'Inscrición en liga';
+
+  @override
+  String get procesoUsoImagen => 'Uso de imaxe';
+
+  @override
+  String get textoActivo => 'Activo';
+
+  @override
+  String get textoInactivo => 'Inactivo';
+
+  @override
+  String get textoObligatorio => 'Obrigatorio';
+
+  @override
+  String textoVersion(int n) {
+    return 'Versión $n';
+  }
+
+  @override
+  String textoFirmas(int n) {
+    return 'Sinaturas: $n';
+  }
+
+  @override
+  String get textoLegalGuardado => 'Texto legal gardado';
+
+  @override
+  String textoAvisoNuevaVersion(int n, int v) {
+    return 'Este texto xa ten $n sinaturas: ao gardar os cambios crearase a versión $v e pediráselles aos titores que a acepten de novo.';
+  }
+
+  @override
+  String get historialVersiones => 'Historial de versións';
+
+  @override
+  String get eliminarTexto => 'Eliminar texto';
+
+  @override
+  String get confirmarEliminarTexto =>
+      'Eliminar este texto legal? Non se pode desfacer.';
+
+  @override
+  String get errTextoLegal => 'Non se puido gardar o texto legal.';
+
+  @override
+  String get textoLegalCamposObligatorios => 'Escribe un título e un texto.';
+
+  @override
+  String get textosPendientesTitulo => 'Textos pendentes de aceptar';
+
+  @override
+  String get aceptoTexto => 'Acepto';
+
+  @override
+  String get textoNuevaVersionEtiqueta => 'Versión nova';
+
+  @override
+  String get textoLegalVacio => 'Sen contido';
+
+  @override
+  String firmaAvisoTitulo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Tes $n documentos pendentes de asinar',
+      one: 'Tes 1 documento pendente de asinar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firmaAvisoCuerpo =>
+      'A túa escola precisa que leas e aceptes estes documentos para poder seguir tratando os datos dos teus fillos.';
+
+  @override
+  String get firmaRevisar => 'Revisar e asinar';
+
+  @override
+  String get firmaMasTarde => 'Máis tarde';
+
+  @override
+  String get firmaTodoListo => 'Grazas, non che queda nada por asinar.';
+
+  @override
+  String firmaPara(String nombre) {
+    return 'Para $nombre';
+  }
+
+  @override
+  String get firmaElige => 'Escolle un documento para lelo e asinalo.';
+
+  @override
+  String get firmaTituloPanel => 'Documentos por asinar';
 }

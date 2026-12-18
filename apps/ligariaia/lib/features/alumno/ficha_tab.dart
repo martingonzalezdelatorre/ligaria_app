@@ -9,6 +9,7 @@ import '../../data/derechos_repository.dart';
 import '../../data/tutores_repository.dart';
 import 'alumno_providers.dart';
 import 'anadir_hijo.dart';
+import 'textos_pendientes.dart';
 
 int edadDe(DateTime nac, [DateTime? hoy]) {
   final h = hoy ?? DateTime.now();
@@ -190,6 +191,7 @@ class FichaDetallePage extends ConsumerWidget {
           dato(Icons.groups_outlined, context.l10n.equipos, suyos.join(' · ')),
         if (f.relacion == 'tutor' && nac != null && edadDe(nac) < 14)
           _TarjetaConsentimiento(ficha: f),
+        if (f.relacion == 'tutor') TextosPendientes(jugadorId: f.jugadorId),
         if (f.relacion == 'tutor' && (nac == null || edadDe(nac) < 18)) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -263,7 +265,8 @@ class _TarjetaConsentimientoState
     final cs = tema.colorScheme;
     final estados = ref.watch(misConsentimientosProvider).value;
     final e = estados?[widget.ficha.jugadorId];
-    if (e == null) return const SizedBox.shrink(); // servidor sin migración 0028
+    if (e == null)
+      return const SizedBox.shrink(); // servidor sin migración 0028
     final ok = e.otorgado;
     return Card(
       key: const Key('tarjeta-consentimiento'),
@@ -282,7 +285,10 @@ class _TarjetaConsentimientoState
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.consentTitulo, style: tema.textTheme.titleMedium),
+                  child: Text(
+                    l.consentTitulo,
+                    style: tema.textTheme.titleMedium,
+                  ),
                 ),
               ],
             ),
@@ -297,7 +303,9 @@ class _TarjetaConsentimientoState
             const SizedBox(height: 8),
             Text(
               ok
-                  ? l.consentOtorgado(fechaLarga(e.otorgadoEn ?? DateTime.now()))
+                  ? l.consentOtorgado(
+                      fechaLarga(e.otorgadoEn ?? DateTime.now()),
+                    )
                   : e.estado == 'retirado'
                   ? l.consentRetirado
                   : l.consentPendiente,

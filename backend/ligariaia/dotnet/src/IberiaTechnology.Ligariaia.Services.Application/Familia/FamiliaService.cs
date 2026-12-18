@@ -247,6 +247,7 @@ public sealed class FamiliaService(IAppDbContext db, Acceso acceso, IInvitacionF
             || await db.TutoresJugador.AnyAsync(t => t.JugadorId == jugador && t.TutorUsuarioId != uid, ct)
             || await db.Invitaciones.AnyAsync(i => i.JugadorId == jugador && i.AplicadaEn == null, ct))
             throw NegocioException.Conflicto("FICHA_EN_USO", "Ficha en uso: pide a tu escuela que la elimine.");
+        db.AceptacionesTextoLegal.RemoveRange(await db.AceptacionesTextoLegal.Where(a => a.JugadorId == jugador).ToListAsync(ct));
         db.Jugadores.Remove(j);
         await db.SaveChangesAsync(ct);
     }

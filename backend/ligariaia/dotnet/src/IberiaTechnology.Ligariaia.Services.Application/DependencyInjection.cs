@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<Familia.FamiliaService>();
         services.AddScoped<Derechos.DerechosService>();
         services.AddScoped<Derechos.CuentaService>();
+        services.AddScoped<TextosLegales.TextosLegalesService>();
         services.AddScoped<Notificaciones.Notificador>();
         services.AddScoped<Notificaciones.NotificacionesService>();
         services.AddScoped<Admin.AdminOrganizacionesService>();

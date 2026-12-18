@@ -23,6 +23,9 @@ public interface IAppDbContext
     DbSet<Entreno> Entrenos { get; }
     DbSet<Convocatoria> Convocatorias { get; }
     DbSet<ConsentimientoTutor> Consentimientos { get; }
+    DbSet<TextoLegal> TextosLegales { get; }
+    DbSet<TextoLegalVersion> TextosLegalesVersiones { get; }
+    DbSet<AceptacionTextoLegal> AceptacionesTextoLegal { get; }
     DbSet<Notificacion> Notificaciones { get; }
     DbSet<SolicitudPresentacion> SolicitudesPresentacion { get; }
     DbSet<NotificacionPreferencia> NotificacionesPreferencias { get; }

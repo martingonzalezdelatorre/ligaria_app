@@ -2984,4 +2984,139 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get consentSinConsentimiento => 'Tutorearen baimenik gabe';
+
+  @override
+  String get menuAdministracion => 'Administrazioa';
+
+  @override
+  String get textosLegalesTitulo => 'Testu legalak';
+
+  @override
+  String get textosLegalesAyuda =>
+      'Gurasoek eta tutoreek jasotzen eta sinatzen dituzten testuak. Sinatuta dagoen bat editatzen baduzu, bertsio berri bat sortuko da eta berriro agertuko zaie onartzeko.';
+
+  @override
+  String get sinTextosLegales => 'Oraindik ez dago testu legalik.';
+
+  @override
+  String get anadirTextoLegal => 'Gehitu testua';
+
+  @override
+  String get editarTextoLegal => 'Editatu testu legala';
+
+  @override
+  String get nuevoTextoLegal => 'Testu legal berria';
+
+  @override
+  String get textoLegalTitulo => 'Izenburua';
+
+  @override
+  String get textoLegalContenido => 'Testua';
+
+  @override
+  String get textoLegalProceso => 'Hemen bidaltzen da';
+
+  @override
+  String get procesoAltaJugador => 'Jokalariaren alta';
+
+  @override
+  String get procesoInvitacionTutor => 'Tutorearen gonbidapena';
+
+  @override
+  String get procesoInscripcionLiga => 'Ligan izena ematea';
+
+  @override
+  String get procesoUsoImagen => 'Irudiaren erabilera';
+
+  @override
+  String get textoActivo => 'Aktibo';
+
+  @override
+  String get textoInactivo => 'Inaktibo';
+
+  @override
+  String get textoObligatorio => 'Derrigorrezkoa';
+
+  @override
+  String textoVersion(int n) {
+    return '$n. bertsioa';
+  }
+
+  @override
+  String textoFirmas(int n) {
+    return 'Sinadurak: $n';
+  }
+
+  @override
+  String get textoLegalGuardado => 'Testu legala gorde da';
+
+  @override
+  String textoAvisoNuevaVersion(int n, int v) {
+    return 'Testu honek $n sinadura ditu: aldaketak gordetzean $v. bertsioa sortuko da eta tutoreei berriro onartzeko eskatuko zaie.';
+  }
+
+  @override
+  String get historialVersiones => 'Bertsioen historia';
+
+  @override
+  String get eliminarTexto => 'Ezabatu testua';
+
+  @override
+  String get confirmarEliminarTexto =>
+      'Testu legal hau ezabatu nahi duzu? Ezin da desegin.';
+
+  @override
+  String get errTextoLegal => 'Ezin izan da testu legala gorde.';
+
+  @override
+  String get textoLegalCamposObligatorios =>
+      'Idatzi izenburu bat eta testu bat.';
+
+  @override
+  String get textosPendientesTitulo => 'Onartzeke dauden testuak';
+
+  @override
+  String get aceptoTexto => 'Onartzen dut';
+
+  @override
+  String get textoNuevaVersionEtiqueta => 'Bertsio berria';
+
+  @override
+  String get textoLegalVacio => 'Edukirik gabe';
+
+  @override
+  String firmaAvisoTitulo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Sinatzeke dauden $n dokumentu dituzu',
+      one: 'Sinatzeke dagoen dokumentu 1 duzu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firmaAvisoCuerpo =>
+      'Zure eskolak dokumentu hauek irakurtzea eta onartzea behar du zure seme-alaben datuak tratatzen jarraitu ahal izateko.';
+
+  @override
+  String get firmaRevisar => 'Berrikusi eta sinatu';
+
+  @override
+  String get firmaMasTarde => 'Geroago';
+
+  @override
+  String get firmaTodoListo =>
+      'Eskerrik asko, ez zaizu ezer sinatzeke gelditzen.';
+
+  @override
+  String firmaPara(String nombre) {
+    return '$nombre(r)entzat';
+  }
+
+  @override
+  String get firmaElige => 'Aukeratu dokumentu bat irakurtzeko eta sinatzeko.';
+
+  @override
+  String get firmaTituloPanel => 'Sinatzeko dokumentuak';
 }

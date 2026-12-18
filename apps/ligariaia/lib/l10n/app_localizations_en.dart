@@ -2981,4 +2981,137 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get consentSinConsentimiento => 'No guardian consent';
+
+  @override
+  String get menuAdministracion => 'Administration';
+
+  @override
+  String get textosLegalesTitulo => 'Legal texts';
+
+  @override
+  String get textosLegalesAyuda =>
+      'The texts that parents and guardians receive and sign. If you edit one that has already been signed, a new version is created and it will appear again for them to accept.';
+
+  @override
+  String get sinTextosLegales => 'There are no legal texts yet.';
+
+  @override
+  String get anadirTextoLegal => 'Add text';
+
+  @override
+  String get editarTextoLegal => 'Edit legal text';
+
+  @override
+  String get nuevoTextoLegal => 'New legal text';
+
+  @override
+  String get textoLegalTitulo => 'Title';
+
+  @override
+  String get textoLegalContenido => 'Text';
+
+  @override
+  String get textoLegalProceso => 'Sent in';
+
+  @override
+  String get procesoAltaJugador => 'Player registration';
+
+  @override
+  String get procesoInvitacionTutor => 'Guardian invitation';
+
+  @override
+  String get procesoInscripcionLiga => 'League registration';
+
+  @override
+  String get procesoUsoImagen => 'Image use';
+
+  @override
+  String get textoActivo => 'Active';
+
+  @override
+  String get textoInactivo => 'Inactive';
+
+  @override
+  String get textoObligatorio => 'Required';
+
+  @override
+  String textoVersion(int n) {
+    return 'Version $n';
+  }
+
+  @override
+  String textoFirmas(int n) {
+    return 'Signatures: $n';
+  }
+
+  @override
+  String get textoLegalGuardado => 'Legal text saved';
+
+  @override
+  String textoAvisoNuevaVersion(int n, int v) {
+    return 'This text already has $n signatures: saving your changes will create version $v and guardians will be asked to accept it again.';
+  }
+
+  @override
+  String get historialVersiones => 'Version history';
+
+  @override
+  String get eliminarTexto => 'Delete text';
+
+  @override
+  String get confirmarEliminarTexto =>
+      'Delete this legal text? This cannot be undone.';
+
+  @override
+  String get errTextoLegal => 'The legal text could not be saved.';
+
+  @override
+  String get textoLegalCamposObligatorios => 'Enter a title and a text.';
+
+  @override
+  String get textosPendientesTitulo => 'Texts waiting to be accepted';
+
+  @override
+  String get aceptoTexto => 'I accept';
+
+  @override
+  String get textoNuevaVersionEtiqueta => 'New version';
+
+  @override
+  String get textoLegalVacio => 'No content';
+
+  @override
+  String firmaAvisoTitulo(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You have $n documents waiting to be signed',
+      one: 'You have 1 document waiting to be signed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firmaAvisoCuerpo =>
+      'Your school needs you to read and accept these documents so it can keep processing your children\'s data.';
+
+  @override
+  String get firmaRevisar => 'Review and sign';
+
+  @override
+  String get firmaMasTarde => 'Later';
+
+  @override
+  String get firmaTodoListo => 'Thank you, there is nothing left to sign.';
+
+  @override
+  String firmaPara(String nombre) {
+    return 'For $nombre';
+  }
+
+  @override
+  String get firmaElige => 'Choose a document to read and sign it.';
+
+  @override
+  String get firmaTituloPanel => 'Documents to sign';
 }

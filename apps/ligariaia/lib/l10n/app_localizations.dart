@@ -5363,6 +5363,234 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Sin consentimiento del tutor'**
   String get consentSinConsentimiento;
+
+  /// No description provided for @menuAdministracion.
+  ///
+  /// In es, this message translates to:
+  /// **'Administración'**
+  String get menuAdministracion;
+
+  /// No description provided for @textosLegalesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos legales'**
+  String get textosLegalesTitulo;
+
+  /// No description provided for @textosLegalesAyuda.
+  ///
+  /// In es, this message translates to:
+  /// **'Los textos que madres, padres y tutores reciben y firman. Si editas uno que ya está firmado, se crea una versión nueva y les aparecerá de nuevo para aceptarla.'**
+  String get textosLegalesAyuda;
+
+  /// No description provided for @sinTextosLegales.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay textos legales.'**
+  String get sinTextosLegales;
+
+  /// No description provided for @anadirTextoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir texto'**
+  String get anadirTextoLegal;
+
+  /// No description provided for @editarTextoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar texto legal'**
+  String get editarTextoLegal;
+
+  /// No description provided for @nuevoTextoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo texto legal'**
+  String get nuevoTextoLegal;
+
+  /// No description provided for @textoLegalTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Título'**
+  String get textoLegalTitulo;
+
+  /// No description provided for @textoLegalContenido.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto'**
+  String get textoLegalContenido;
+
+  /// No description provided for @textoLegalProceso.
+  ///
+  /// In es, this message translates to:
+  /// **'Se envía en'**
+  String get textoLegalProceso;
+
+  /// No description provided for @procesoAltaJugador.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de jugador'**
+  String get procesoAltaJugador;
+
+  /// No description provided for @procesoInvitacionTutor.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación de tutor'**
+  String get procesoInvitacionTutor;
+
+  /// No description provided for @procesoInscripcionLiga.
+  ///
+  /// In es, this message translates to:
+  /// **'Inscripción en liga'**
+  String get procesoInscripcionLiga;
+
+  /// No description provided for @procesoUsoImagen.
+  ///
+  /// In es, this message translates to:
+  /// **'Uso de imagen'**
+  String get procesoUsoImagen;
+
+  /// No description provided for @textoActivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get textoActivo;
+
+  /// No description provided for @textoInactivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactivo'**
+  String get textoInactivo;
+
+  /// No description provided for @textoObligatorio.
+  ///
+  /// In es, this message translates to:
+  /// **'Obligatorio'**
+  String get textoObligatorio;
+
+  /// No description provided for @textoVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {n}'**
+  String textoVersion(int n);
+
+  /// No description provided for @textoFirmas.
+  ///
+  /// In es, this message translates to:
+  /// **'Firmas: {n}'**
+  String textoFirmas(int n);
+
+  /// No description provided for @textoLegalGuardado.
+  ///
+  /// In es, this message translates to:
+  /// **'Texto legal guardado'**
+  String get textoLegalGuardado;
+
+  /// No description provided for @textoAvisoNuevaVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Este texto ya tiene {n} firmas: al guardar los cambios se creará la versión {v} y se pedirá aceptarla de nuevo a los tutores.'**
+  String textoAvisoNuevaVersion(int n, int v);
+
+  /// No description provided for @historialVersiones.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de versiones'**
+  String get historialVersiones;
+
+  /// No description provided for @eliminarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar texto'**
+  String get eliminarTexto;
+
+  /// No description provided for @confirmarEliminarTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este texto legal? No se puede deshacer.'**
+  String get confirmarEliminarTexto;
+
+  /// No description provided for @errTextoLegal.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el texto legal.'**
+  String get errTextoLegal;
+
+  /// No description provided for @textoLegalCamposObligatorios.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un título y un texto.'**
+  String get textoLegalCamposObligatorios;
+
+  /// No description provided for @textosPendientesTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos pendientes de aceptar'**
+  String get textosPendientesTitulo;
+
+  /// No description provided for @aceptoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepto'**
+  String get aceptoTexto;
+
+  /// No description provided for @textoNuevaVersionEtiqueta.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión nueva'**
+  String get textoNuevaVersionEtiqueta;
+
+  /// No description provided for @textoLegalVacio.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contenido'**
+  String get textoLegalVacio;
+
+  /// No description provided for @firmaAvisoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'{n, plural, =1{Tienes 1 documento pendiente de firmar} other{Tienes {n} documentos pendientes de firmar}}'**
+  String firmaAvisoTitulo(int n);
+
+  /// No description provided for @firmaAvisoCuerpo.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu escuela necesita que leas y aceptes estos documentos para poder seguir con el tratamiento de los datos de tus hijos.'**
+  String get firmaAvisoCuerpo;
+
+  /// No description provided for @firmaRevisar.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisar y firmar'**
+  String get firmaRevisar;
+
+  /// No description provided for @firmaMasTarde.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get firmaMasTarde;
+
+  /// No description provided for @firmaTodoListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Gracias, no te queda nada por firmar.'**
+  String get firmaTodoListo;
+
+  /// No description provided for @firmaPara.
+  ///
+  /// In es, this message translates to:
+  /// **'Para {nombre}'**
+  String firmaPara(String nombre);
+
+  /// No description provided for @firmaElige.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un documento para leerlo y firmarlo.'**
+  String get firmaElige;
+
+  /// No description provided for @firmaTituloPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'Documentos por firmar'**
+  String get firmaTituloPanel;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

@@ -22,6 +22,47 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.AceptacionTextoLegal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<DateTimeOffset>("AceptadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("aceptado_en")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<Guid>("JugadorId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("jugador_id");
+
+                    b.Property<Guid>("TextoLegalId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("texto_legal_id");
+
+                    b.Property<Guid?>("TutorUsuarioId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tutor_usuario_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_aceptacion_texto_legal");
+
+                    b.HasIndex("TextoLegalId");
+
+                    b.HasIndex("JugadorId", "TextoLegalId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("aceptacion_texto_legal", (string)null);
+                });
+
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.AsignacionRol", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1393,6 +1434,109 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         });
                 });
 
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit")
+                        .HasColumnName("activo");
+
+                    b.Property<DateTimeOffset>("ActualizadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("actualizado_en")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("contenido");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<bool>("Obligatorio")
+                        .HasColumnType("bit")
+                        .HasColumnName("obligatorio");
+
+                    b.Property<Guid>("OrganizacionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("organizacion_id");
+
+                    b.Property<string>("Proceso")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("proceso");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("titulo");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_texto_legal");
+
+                    b.HasIndex("OrganizacionId", "Proceso", "Activo");
+
+                    b.ToTable("texto_legal", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_texto_legal_proceso", "[proceso] IN ('ALTA_JUGADOR', 'INVITACION_TUTOR', 'INSCRIPCION_LIGA', 'USO_IMAGEN')");
+                        });
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegalVersion", b =>
+                {
+                    b.Property<Guid>("TextoLegalId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("texto_legal_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("contenido");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("creado_en")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<Guid?>("CreadoPor")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("creado_por");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("titulo");
+
+                    b.HasKey("TextoLegalId", "Version")
+                        .HasName("pk_texto_legal_version");
+
+                    b.ToTable("texto_legal_version", (string)null);
+                });
+
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TutorJugador", b =>
                 {
                     b.Property<Guid>("TutorUsuarioId")
@@ -1505,6 +1649,25 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         .IsUnique();
 
                     b.ToTable("usuario", (string)null);
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.AceptacionTextoLegal", b =>
+                {
+                    b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.Jugador", "Jugador")
+                        .WithMany()
+                        .HasForeignKey("JugadorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegal", "TextoLegal")
+                        .WithMany()
+                        .HasForeignKey("TextoLegalId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Jugador");
+
+                    b.Navigation("TextoLegal");
                 });
 
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.AsignacionRol", b =>
@@ -1902,6 +2065,28 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                     b.Navigation("Partido");
                 });
 
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegal", b =>
+                {
+                    b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("OrganizacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organizacion");
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegalVersion", b =>
+                {
+                    b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegal", "TextoLegal")
+                        .WithMany("Versiones")
+                        .HasForeignKey("TextoLegalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TextoLegal");
+                });
+
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TutorJugador", b =>
                 {
                     b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.Jugador", "Jugador")
@@ -1974,6 +2159,11 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.Sede", b =>
                 {
                     b.Navigation("Pistas");
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.TextoLegal", b =>
+                {
+                    b.Navigation("Versiones");
                 });
 
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.Usuario", b =>

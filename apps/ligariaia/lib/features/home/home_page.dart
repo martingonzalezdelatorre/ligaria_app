@@ -7,6 +7,7 @@ import 'package:ligaria_notificaciones/ligaria_notificaciones.dart';
 import '../../core/auth.dart';
 import '../../core/notificaciones.dart';
 import '../../core/widgets.dart';
+import '../administracion/administracion_home.dart';
 import '../alumno/alumno_home.dart';
 import '../entrenador/entrenador_home.dart';
 import '../cuenta/cuenta_page.dart';
@@ -93,6 +94,26 @@ List<AreaApp> areasDe(List<Pertenencia> perts) {
           orgTipo: p.orgTipo,
           coorganizador: p.coorganizador,
         ),
+      ),
+    );
+  }
+  // Administración: una por escuela u organización, para quien la administra o la organiza
+  // (los co-organizadores, que solo gestionan algunas ligas, no la ven).
+  final conAdministracion = <String>{};
+  for (final p in perts.where(
+    (p) =>
+        p.escuelaId != null &&
+        (p.rol == Rol.adminEscuela ||
+            (p.rol == Rol.organizadorLiga && !p.coorganizador)),
+  )) {
+    if (!conAdministracion.add(p.escuelaId!)) continue;
+    areas.add(
+      AreaApp(
+        id: 'admin-${p.escuelaId}',
+        titulo: l10nActual.menuAdministracion,
+        subtitulo: p.escuela,
+        icono: Icons.settings_outlined,
+        builder: () => AdministracionHome(orgId: p.escuelaId!),
       ),
     );
   }
@@ -198,6 +219,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             estado.popUntil((r) => r.isFirst);
             estado.push(MaterialPageRoute<void>(builder: (_) => pagina));
           }
+
           return Scaffold(
             body: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
