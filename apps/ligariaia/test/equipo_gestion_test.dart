@@ -52,7 +52,9 @@ MockRepo _repo({bool enLiga = false}) {
   when(() => repo.categorias(any())).thenAnswer((_) async => const []);
   when(() => repo.deportes()).thenAnswer((_) async => const []);
   when(() => repo.jugadores('eq1')).thenAnswer((_) async => const [_ana]);
-  when(() => repo.entrenadoresEquipo('eq1')).thenAnswer((_) async => const [_eva]);
+  when(
+    () => repo.entrenadoresEquipo('eq1'),
+  ).thenAnswer((_) async => const [_eva]);
   return repo;
 }
 
@@ -87,22 +89,27 @@ Future<void> _abrirEquipo(WidgetTester tester, MockRepo repo) async {
 }
 
 void main() {
-  testWidgets('la ficha del equipo lista entrenadores y jugadores con su botón de quitar', (
-    tester,
-  ) async {
-    await _abrirEquipo(tester, _repo());
-    expect(find.text('Eva Soto'), findsOneWidget);
-    expect(find.text('Ana López'), findsOneWidget);
-    expect(find.byKey(const Key('quitar-entrenador-u1')), findsOneWidget);
-    expect(find.byKey(const Key('quitar-jugador-p1')), findsOneWidget);
-    expect(find.byKey(const Key('editar-equipo')), findsOneWidget);
-    expect(find.byKey(const Key('eliminar-equipo')), findsOneWidget);
-  });
+  testWidgets(
+    'la ficha del equipo lista entrenadores y jugadores con su botón de quitar',
+    (tester) async {
+      await _abrirEquipo(tester, _repo());
+      expect(find.text('Eva Soto'), findsOneWidget);
+      expect(find.text('Ana López'), findsOneWidget);
+      expect(find.byKey(const Key('quitar-entrenador-u1')), findsOneWidget);
+      expect(find.byKey(const Key('quitar-jugador-p1')), findsOneWidget);
+      expect(find.byKey(const Key('editar-equipo')), findsOneWidget);
+      expect(find.byKey(const Key('eliminar-equipo')), findsOneWidget);
+    },
+  );
 
   testWidgets('editar el equipo cambia nombre y categoría', (tester) async {
     final repo = _repo();
     when(
-      () => repo.actualizarEquipo(any(), any(), categoria: any(named: 'categoria')),
+      () => repo.actualizarEquipo(
+        any(),
+        any(),
+        categoria: any(named: 'categoria'),
+      ),
     ).thenAnswer((_) async {});
     await _abrirEquipo(tester, repo);
 
@@ -110,7 +117,10 @@ void main() {
     await tester.pumpAndSettle();
     // El formulario parte de los datos actuales.
     expect(find.widgetWithText(TextFormField, 'Sub12'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('editar-equipo-nombre')), '  Sub14 A ');
+    await tester.enterText(
+      find.byKey(const Key('editar-equipo-nombre')),
+      '  Sub14 A ',
+    );
     await tester.tap(find.byKey(const Key('editar-equipo-categoria')));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Infantil').last);
@@ -119,7 +129,11 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(
-      () => repo.actualizarEquipo('eq1', 'Sub14 A', categoria: CategoriaEquipo.infantil),
+      () => repo.actualizarEquipo(
+        'eq1',
+        'Sub14 A',
+        categoria: CategoriaEquipo.infantil,
+      ),
     ).called(1);
     expect(find.text('Equipo actualizado.'), findsOneWidget);
   });
@@ -129,44 +143,59 @@ void main() {
     await _abrirEquipo(tester, repo);
     await tester.tap(find.byKey(const Key('editar-equipo')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const Key('editar-equipo-nombre')), '   ');
+    await tester.enterText(
+      find.byKey(const Key('editar-equipo-nombre')),
+      '   ',
+    );
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
     expect(find.text('Introduce un nombre'), findsOneWidget);
     verifyNever(
-      () => repo.actualizarEquipo(any(), any(), categoria: any(named: 'categoria')),
+      () => repo.actualizarEquipo(
+        any(),
+        any(),
+        categoria: any(named: 'categoria'),
+      ),
     );
   });
 
-  testWidgets('un equipo inscrito en una liga no deja cambiar la categoría ni eliminarlo', (
+  testWidgets(
+    'un equipo inscrito en una liga no deja cambiar la categoría ni eliminarlo',
+    (tester) async {
+      final repo = _repo(enLiga: true);
+      await _abrirEquipo(tester, repo);
+
+      await tester.tap(find.byKey(const Key('editar-equipo')));
+      await tester.pumpAndSettle();
+      final categoria = tester.widget<DropdownButtonFormField<CategoriaEquipo>>(
+        find.byKey(const Key('editar-equipo-categoria')),
+      );
+      expect(categoria.onChanged, isNull);
+      expect(
+        find.text(
+          'La categoría no se puede cambiar mientras el equipo esté inscrito en una liga.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tapAt(const Offset(5, 5)); // cierra la hoja
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('eliminar-equipo')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'No se puede eliminar ni cambiar de categoría un equipo inscrito en una liga.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('confirmar-eliminar-equipo')), findsNothing);
+      verifyNever(() => repo.eliminarEquipo(any()));
+    },
+  );
+
+  testWidgets('eliminar el equipo pide confirmación y vuelve a la lista', (
     tester,
   ) async {
-    final repo = _repo(enLiga: true);
-    await _abrirEquipo(tester, repo);
-
-    await tester.tap(find.byKey(const Key('editar-equipo')));
-    await tester.pumpAndSettle();
-    final categoria = tester.widget<DropdownButtonFormField<CategoriaEquipo>>(
-      find.byKey(const Key('editar-equipo-categoria')),
-    );
-    expect(categoria.onChanged, isNull);
-    expect(
-      find.text('La categoría no se puede cambiar mientras el equipo esté inscrito en una liga.'),
-      findsOneWidget,
-    );
-    await tester.tapAt(const Offset(5, 5)); // cierra la hoja
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('eliminar-equipo')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('No se puede eliminar ni cambiar de categoría un equipo inscrito en una liga.'), findsOneWidget,
-    );
-    expect(find.byKey(const Key('confirmar-eliminar-equipo')), findsNothing);
-    verifyNever(() => repo.eliminarEquipo(any()));
-  });
-
-  testWidgets('eliminar el equipo pide confirmación y vuelve a la lista', (tester) async {
     final repo = _repo();
     when(() => repo.eliminarEquipo('eq1')).thenAnswer((_) async {});
     await _abrirEquipo(tester, repo);
@@ -180,7 +209,10 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => repo.eliminarEquipo('eq1')).called(1);
     expect(find.text('Equipo eliminado.'), findsOneWidget);
-    expect(find.byKey(const Key('eliminar-equipo')), findsNothing); // ya no está la ficha
+    expect(
+      find.byKey(const Key('eliminar-equipo')),
+      findsNothing,
+    ); // ya no está la ficha
   });
 
   testWidgets('cancelar la confirmación no elimina nada', (tester) async {
@@ -194,25 +226,34 @@ void main() {
     expect(find.byKey(const Key('eliminar-equipo')), findsOneWidget);
   });
 
-  testWidgets('si el servidor rechaza eliminar por estar en una liga lo explica', (tester) async {
-    final repo = _repo(); // el cliente aún no lo sabía
-    when(() => repo.eliminarEquipo('eq1')).thenAnswer(
-      (_) async => throw ApiException(
-        409,
-        'No se puede eliminar un equipo inscrito en una liga.',
-        codigo: 'EQUIPO_EN_LIGA',
-      ),
-    );
-    await _abrirEquipo(tester, repo);
-    await tester.tap(find.byKey(const Key('eliminar-equipo')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirmar-eliminar-equipo')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('No se puede eliminar ni cambiar de categoría un equipo inscrito en una liga.'), findsOneWidget,
-    );
-    expect(find.byKey(const Key('eliminar-equipo')), findsOneWidget); // sigue en la ficha
-  });
+  testWidgets(
+    'si el servidor rechaza eliminar por estar en una liga lo explica',
+    (tester) async {
+      final repo = _repo(); // el cliente aún no lo sabía
+      when(() => repo.eliminarEquipo('eq1')).thenAnswer(
+        (_) async => throw ApiException(
+          409,
+          'No se puede eliminar un equipo inscrito en una liga.',
+          codigo: 'EQUIPO_EN_LIGA',
+        ),
+      );
+      await _abrirEquipo(tester, repo);
+      await tester.tap(find.byKey(const Key('eliminar-equipo')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirmar-eliminar-equipo')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'No se puede eliminar ni cambiar de categoría un equipo inscrito en una liga.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('eliminar-equipo')),
+        findsOneWidget,
+      ); // sigue en la ficha
+    },
+  );
 
   testWidgets('quitar un jugador del equipo pide confirmación', (tester) async {
     final repo = _repo();
@@ -221,7 +262,10 @@ void main() {
 
     await tester.tap(find.byKey(const Key('quitar-jugador-p1')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ana López dejará de estar en Sub12'), findsOneWidget);
+    expect(
+      find.textContaining('Ana López dejará de estar en Sub12'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('confirmar-quitar')));
     await tester.pumpAndSettle();
 
@@ -231,14 +275,19 @@ void main() {
     verify(() => repo.jugadores('eq1')).called(greaterThan(1));
   });
 
-  testWidgets('quitar un entrenador del equipo pide confirmación', (tester) async {
+  testWidgets('quitar un entrenador del equipo pide confirmación', (
+    tester,
+  ) async {
     final repo = _repo();
     when(() => repo.quitarEntrenador('eq1', 'u1')).thenAnswer((_) async {});
     await _abrirEquipo(tester, repo);
 
     await tester.tap(find.byKey(const Key('quitar-entrenador-u1')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Eva Soto dejará de entrenar a Sub12'), findsOneWidget);
+    expect(
+      find.textContaining('Eva Soto dejará de entrenar a Sub12'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const Key('confirmar-quitar')));
     await tester.pumpAndSettle();
 
@@ -246,20 +295,29 @@ void main() {
     expect(find.text('Entrenador quitado del equipo.'), findsOneWidget);
   });
 
-  testWidgets('al asignar entrenador no se ofrecen los que ya entrenan al equipo', (
-    tester,
-  ) async {
-    final repo = _repo();
-    when(() => repo.usuarios('esc1')).thenAnswer(
-      (_) async => const [
-        _eva,
-        UsuarioEscuela(usuarioId: 'u2', email: 'leo@x.es', nombre: 'Leo Gil', rol: 'ENTRENADOR'),
-      ],
-    );
-    await _abrirEquipo(tester, repo);
-    await tester.tap(find.byKey(const Key('asignar-entrenador')));
-    await tester.pumpAndSettle();
-    expect(find.text('Leo Gil'), findsOneWidget);
-    expect(find.text('Eva Soto'), findsOneWidget); // solo la de la lista de entrenadores del equipo
-  });
+  testWidgets(
+    'al asignar entrenador no se ofrecen los que ya entrenan al equipo',
+    (tester) async {
+      final repo = _repo();
+      when(() => repo.usuarios('esc1')).thenAnswer(
+        (_) async => const [
+          _eva,
+          UsuarioEscuela(
+            usuarioId: 'u2',
+            email: 'leo@x.es',
+            nombre: 'Leo Gil',
+            rol: 'ENTRENADOR',
+          ),
+        ],
+      );
+      await _abrirEquipo(tester, repo);
+      await tester.tap(find.byKey(const Key('asignar-entrenador')));
+      await tester.pumpAndSettle();
+      expect(find.text('Leo Gil'), findsOneWidget);
+      expect(
+        find.text('Eva Soto'),
+        findsOneWidget,
+      ); // solo la de la lista de entrenadores del equipo
+    },
+  );
 }

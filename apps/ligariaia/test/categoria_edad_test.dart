@@ -35,6 +35,9 @@ void main() {
     expect(CategoriaEquipo.alevin.aniosNacimiento(y), (2014, 2015));
     expect(CategoriaEquipo.benjamin.aniosNacimiento(y), (2016, null));
     // Al cambiar de año la categoría avanza sola.
-    expect(CategoriaEquipo.alevin.aniosNacimiento(DateTime(2027)), (2015, 2016));
+    expect(CategoriaEquipo.alevin.aniosNacimiento(DateTime(2027)), (
+      2015,
+      2016,
+    ));
   });
 }

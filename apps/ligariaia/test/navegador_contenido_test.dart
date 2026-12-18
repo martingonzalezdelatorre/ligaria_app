@@ -37,23 +37,24 @@ Widget _app(GlobalKey<NavigatorState> clave, {String id = 'a'}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('una pantalla abierta desde el contenido deja el menú a la vista', (
-    tester,
-  ) async {
-    final clave = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(_app(clave));
+  testWidgets(
+    'una pantalla abierta desde el contenido deja el menú a la vista',
+    (tester) async {
+      final clave = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(_app(clave));
 
-    await tester.tap(find.byKey(const Key('abrir')));
-    await tester.pumpAndSettle();
-    expect(find.text('contenido del detalle'), findsOneWidget);
-    expect(find.text('MENU'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('abrir')));
+      await tester.pumpAndSettle();
+      expect(find.text('contenido del detalle'), findsOneWidget);
+      expect(find.text('MENU'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.text('contenido del detalle'), findsNothing);
-    expect(find.text('MENU'), findsOneWidget);
-    expect(find.byKey(const Key('abrir')), findsOneWidget);
-  });
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('contenido del detalle'), findsNothing);
+      expect(find.text('MENU'), findsOneWidget);
+      expect(find.byKey(const Key('abrir')), findsOneWidget);
+    },
+  );
 
   testWidgets('cambiar de página raíz (otra área) descarta lo abierto encima', (
     tester,

@@ -54,6 +54,35 @@
       "port": 8083
     },
     {
+      "name": "api-ligariaia",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "backend/ligariaia/dotnet/src/IberiaTechnology.Ligariaia.Services.API",
+        "--urls",
+        "http://localhost:5152"
+      ],
+      "port": 5152
+    },
+    {
+      "name": "app-flutter-web",
+      "runtimeExecutable": "flutter",
+      "runtimeArgs": [
+        "run",
+        "-d",
+        "web-server",
+        "--web-port",
+        "5174",
+        "--web-hostname",
+        "localhost",
+        "-t",
+        "lib/main.dart"
+      ],
+      "cwd": "apps/ligariaia",
+      "port": 5174
+    },
+    {
       "name": "app-vue",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

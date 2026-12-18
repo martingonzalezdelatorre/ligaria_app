@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
+import '../../core/exportar.dart';
 import '../../core/idioma.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
@@ -31,6 +32,36 @@ class ItemAgenda {
   final DateTime? fecha;
   bool get esEntreno => entreno != null;
 }
+
+/// Los elementos con fecha de la agenda, como eventos de calendario (.ics).
+List<EventoIcs> eventosIcs(List<ItemAgenda> items) => [
+  for (final i in items)
+    if (i.fecha != null)
+      if (i.entreno case final e?)
+        EventoIcs(
+          uid: 'entreno-${e.id}',
+          inicio: e.fecha,
+          duracionMin: e.duracionMin ?? 60,
+          titulo: 'Entreno · ${e.equipo}',
+          lugar: e.lugar,
+          descripcion: e.notas,
+        )
+      else if (i.encuentro case final e?)
+        EventoIcs(
+          uid: 'partido-${e.id}',
+          inicio: e.fecha!,
+          duracionMin: 120,
+          titulo: '${e.local} – ${e.visitante}',
+          lugar: [
+            if (e.sede != null && e.sede!.isNotEmpty) e.sede!,
+            if (e.pista != null && e.pista!.isNotEmpty) e.pista!,
+          ].join(' · '),
+          descripcion: [
+            if (e.categoria != null && e.categoria!.isNotEmpty) e.categoria!,
+            'Jornada ${e.jornada}',
+          ].join(' · '),
+        ),
+];
 
 /// Entrenos y partidos de mis equipos, ordenados por fecha (los partidos sin fecha, al final).
 final agendaProvider = FutureProvider.family<List<ItemAgenda>, bool>((
@@ -134,7 +165,26 @@ class CalendarioTab extends ConsumerWidget {
           );
         }
 
-        final children = <Widget>[];
+        final children = <Widget>[
+          if (items.any((i) => i.fecha != null))
+            Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+                child: TextButton.icon(
+                  key: const Key('exportar-calendario'),
+                  onPressed: () => exportarArchivo(
+                    context,
+                    nombre: 'ligaria-calendario.ics',
+                    mime: 'text/calendar',
+                    contenido: generarIcs(eventosIcs(items)),
+                  ),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text(l.exportarCalendario),
+                ),
+              ),
+            ),
+        ];
         DateTime? dia;
         if (proximos.isNotEmpty) children.add(titulo(l.agendaProximos));
         for (final i in proximos) {

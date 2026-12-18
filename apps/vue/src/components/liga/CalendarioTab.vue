@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { intlLocale } from '@/i18n'
 import { computed, ref } from 'vue'
-import { ChevronLeft, ChevronRight, Dumbbell, Swords, CalendarDays, Check, X } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, Dumbbell, Swords, CalendarDays, Check, X, Download } from 'lucide-vue-next'
 import { encuentros as apiEnc, entrenos as apiEntr, familia, ligas } from '@/api'
 import type { Convocatoria, Encuentro, Entreno } from '@/api/types'
 import { useAsync } from '@/composables/useAsync'
 import { useAcciones } from '@/composables/useAcciones'
 import { fechaEncuentro, fmtDia } from '@/lib/dominio'
+import { descargarIcs, type EventoIcs } from '@/lib/exportar'
 import AsyncBlock from '../AsyncBlock.vue'
 import EmptyState from '../EmptyState.vue'
 import EncuentroItem from './EncuentroItem.vue'
@@ -57,6 +58,14 @@ const dia2 = (e: Date) => e.toLocaleTimeString(intlLocale(), { hour: '2-digit', 
 async function responder(c: Convocatoria, asiste: boolean) {
   await ejecutar(async () => { await apiEnc.responderConvocatoria(c.encuentroId, c.jugadorId, asiste); ui.ok(asiste ? 'Asistencia confirmada' : 'Has indicado que no asistes'); await datos.recargar() })
 }
+function exportarIcs() {
+  const l: EventoIcs[] = eventos.value.map((e) => e.tipo === 'partido'
+    ? { uid: `partido-${e.enc!.encuentroId}`, inicio: e.fecha, duracionMin: 120, titulo: `${e.enc!.local} – ${e.enc!.visitante}`, lugar: [e.enc!.sede, e.enc!.pista].filter(Boolean).join(' · ') || null, descripcion: [e.enc!.categoria, `Jornada ${e.enc!.jornada}`].filter(Boolean).join(' · ') }
+    : { uid: `entreno-${e.ent!.entrenoId}`, inicio: e.fecha, duracionMin: e.ent!.duracionMin ?? 60, titulo: `Entreno · ${e.ent!.equipo}`, lugar: e.ent!.lugar, descripcion: e.ent!.notas })
+  if (!l.length) { ui.error('No hay eventos que exportar'); return }
+  descargarIcs('ligaria-calendario', l)
+  ui.ok('Calendario exportado: ábrelo para añadirlo a Google, Apple u Outlook')
+}
 void props
 </script>
 
@@ -78,6 +87,7 @@ void props
             <button class="btn icon" @click="mover(-1)"><ChevronLeft :size="20" /></button>
             <strong class="grow center" style="text-transform: capitalize; font-size: 17px">{{ titulo }}</strong>
             <button class="btn icon" @click="mover(1)"><ChevronRight :size="20" /></button>
+            <button class="btn outline s" title="Descargar .ics para tu calendario" style="margin-left: 8px" @click="exportarIcs"><Download :size="16" /> .ics</button>
           </div>
           <div class="cal-grid small muted center" style="margin-bottom: 6px"><span v-for="d in ['L','M','X','J','V','S','D']" :key="d">{{ d }}</span></div>
           <div class="cal-grid">

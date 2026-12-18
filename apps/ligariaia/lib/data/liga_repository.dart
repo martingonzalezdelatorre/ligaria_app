@@ -293,4 +293,3 @@ abstract class LigaRepository {
 final ligaRepositoryProvider = Provider<LigaRepository>(
   (ref) => ApiLigaRepository(ref.watch(apiProvider)),
 );
-

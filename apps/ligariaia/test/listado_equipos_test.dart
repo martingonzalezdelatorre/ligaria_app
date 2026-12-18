@@ -74,23 +74,27 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('buscar-equipo')), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('Ningún equipo coincide con la búsqueda.'), findsOneWidget);
+    expect(
+      find.text('Ningún equipo coincide con la búsqueda.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('el filtro por categoría deja solo los equipos de esa categoría', (
-    tester,
-  ) async {
-    await _abrir(tester, equipos);
-    await tester.tap(find.byKey(const Key('filtro-equipo-INFANTIL')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('equipo-b')), findsOneWidget);
-    expect(find.byKey(const Key('equipo-a')), findsNothing);
-    expect(find.byKey(const Key('equipo-c')), findsNothing);
+  testWidgets(
+    'el filtro por categoría deja solo los equipos de esa categoría',
+    (tester) async {
+      await _abrir(tester, equipos);
+      await tester.tap(find.byKey(const Key('filtro-equipo-INFANTIL')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('equipo-b')), findsOneWidget);
+      expect(find.byKey(const Key('equipo-a')), findsNothing);
+      expect(find.byKey(const Key('equipo-c')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('filtro-equipo-')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('equipo-c')), findsOneWidget);
-  });
+      await tester.tap(find.byKey(const Key('filtro-equipo-')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('equipo-c')), findsOneWidget);
+    },
+  );
 
   testWidgets('con más de diez equipos se pagina', (tester) async {
     await _abrir(tester, [

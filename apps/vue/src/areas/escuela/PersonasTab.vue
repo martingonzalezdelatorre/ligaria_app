@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { Plus, Search, UserPlus, Mail, Trash2, ShieldCheck, ShieldAlert, Users, FileUp } from 'lucide-vue-next'
+import { Plus, Search, UserPlus, Mail, Trash2, ShieldCheck, ShieldAlert, Users, FileUp, Download } from 'lucide-vue-next'
 import { cuenta, org } from '@/api'
 import type { JugadorLite, TutorJugador } from '@/api/types'
 import { useAsync } from '@/composables/useAsync'
 import { useAcciones } from '@/composables/useAcciones'
+import { descargarCsv } from '@/lib/exportar'
 import { categoriaPorEdad, edadDeportiva, fmtFecha, iniciales, PARENTESCOS } from '@/lib/dominio'
 import AsyncBlock from '@/components/AsyncBlock.vue'
 import AppModal from '@/components/AppModal.vue'
@@ -46,6 +47,10 @@ async function guardarTutor() {
   await ejecutar(async () => { await org.anadirTutor(tut.jugador!.id, { nombre: tut.nombre.trim(), parentesco: tut.parentesco, email: tut.email.trim(), telefono: tut.telefono.trim() }); ui.ok('Invitación enviada al tutor'); tut.abierto = false; await datos.recargar() })
 }
 const importar = ref(false)
+function exportar() {
+  descargarCsv('jugadores', ['Nombre', 'Apellidos', 'Fecha de nacimiento', 'Categoría'],
+    lista.value.map((j) => [j.nombre, j.apellidos, j.fechaNacimiento ?? '', j.fechaNacimiento ? categoriaPorEdad(j.fechaNacimiento) : '']))
+}
 const fam = reactive({ abierto: false, emails: '' })
 async function invitarFamilias() {
   const emails = [...new Set(fam.emails.split(/[\s,;]+/).filter(Boolean))]
@@ -60,6 +65,7 @@ void Trash2
     <div class="row wrap">
       <h2 class="grow">Jugadores y tutores</h2>
       <button class="btn outline s" @click="importar = true"><FileUp :size="16" /> Importar</button>
+      <button class="btn outline s" :disabled="!lista.length" @click="exportar"><Download :size="16" /> Exportar</button>
       <button class="btn outline s" @click="fam.abierto = true"><Mail :size="16" /> Invitar familias</button>
       <button class="btn s" @click="abrirNuevo"><Plus :size="17" /> Nuevo jugador</button>
     </div>

@@ -2483,6 +2483,18 @@ class AppL10nEs extends AppL10n {
   String get importarLista => 'Importar lista';
 
   @override
+  String get exportarCsv => 'Exportar CSV';
+
+  @override
+  String get exportarCalendario => 'Añadir a mi calendario (.ics)';
+
+  @override
+  String get exportacionVacia => 'No hay nada que exportar';
+
+  @override
+  String get exportacionHecha => 'Archivo guardado';
+
+  @override
   String get impTitulo => 'Importar jugadores';
 
   @override

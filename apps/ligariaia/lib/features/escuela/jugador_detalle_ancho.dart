@@ -251,9 +251,7 @@ class _SeccionTutores extends StatelessWidget {
               const SizedBox(width: 12),
               FilledButton.icon(
                 key: const Key('anadir-tutor-detalle'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                ),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: onAnadir,
                 icon: const Icon(Icons.person_add_alt_1_rounded),
                 label: Text(

@@ -20,15 +20,16 @@ class ApiNotificacionesRepository implements NotificacionesRepositorio {
   @override
   final String usuarioId;
 
-  static Notificacion _aNotificacion(Map<String, dynamic> f) => Notificacion.desdeMapa({
-    'id': f['id'],
-    'tipo': f['tipo'],
-    'titulo': f['titulo'],
-    'cuerpo': f['cuerpo'],
-    'datos': f['datos'],
-    'created_at': f['createdAt'],
-    'leida_at': f['leidaAt'],
-  });
+  static Notificacion _aNotificacion(Map<String, dynamic> f) =>
+      Notificacion.desdeMapa({
+        'id': f['id'],
+        'tipo': f['tipo'],
+        'titulo': f['titulo'],
+        'cuerpo': f['cuerpo'],
+        'datos': f['datos'],
+        'created_at': f['createdAt'],
+        'leida_at': f['leidaAt'],
+      });
 
   @override
   Stream<Notificacion> nuevas() {
@@ -60,27 +61,37 @@ class ApiNotificacionesRepository implements NotificacionesRepositorio {
 
   @override
   Future<List<Notificacion>> listar({int limite = 50}) async {
-    final filas = (await _api.get('/api/notificaciones', query: {'limite': '$limite'}) as List)
-        .cast<Map<String, dynamic>>();
+    final filas =
+        (await _api.get('/api/notificaciones', query: {'limite': '$limite'})
+                as List)
+            .cast<Map<String, dynamic>>();
     return filas.map(_aNotificacion).toList();
   }
 
   @override
-  Future<void> marcarLeida(String id) => _api.put('/api/notificaciones/$id/leida');
+  Future<void> marcarLeida(String id) =>
+      _api.put('/api/notificaciones/$id/leida');
 
   @override
   Future<void> marcarTodasLeidas() => _api.put('/api/notificaciones/leidas');
 
   @override
   Future<Map<String, PreferenciaNotificacion>> preferencias() async {
-    final filas = (await _api.get('/api/notificaciones/preferencias') as List).cast<Map<String, dynamic>>();
+    final filas = (await _api.get('/api/notificaciones/preferencias') as List)
+        .cast<Map<String, dynamic>>();
     return {
       for (final f in filas)
-        f['tipo'] as String: PreferenciaNotificacion(app: f['app'] as bool, email: f['email'] as bool),
+        f['tipo'] as String: PreferenciaNotificacion(
+          app: f['app'] as bool,
+          email: f['email'] as bool,
+        ),
     };
   }
 
   @override
   Future<void> guardarPreferencia(String tipo, PreferenciaNotificacion pref) =>
-      _api.put('/api/notificaciones/preferencias/${Uri.encodeComponent(tipo)}', {'app': pref.app, 'email': pref.email});
+      _api.put(
+        '/api/notificaciones/preferencias/${Uri.encodeComponent(tipo)}',
+        {'app': pref.app, 'email': pref.email},
+      );
 }

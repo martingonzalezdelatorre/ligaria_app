@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../data/models.dart';
+import 'exportar.dart';
 import 'idioma.dart';
 
 AppL10n get _l => lookupAppL10n(Locale(codigoIdiomaActual));
@@ -277,8 +278,74 @@ class ClasificacionPorCategoria extends StatelessWidget {
   final List<FilaClasificacion> filas;
   final Set<String> destacados;
 
+  void _exportar(BuildContext context) {
+    exportarArchivo(
+      context,
+      nombre: 'clasificacion.csv',
+      mime: 'text/csv',
+      vacio: filas.isEmpty,
+      contenido: generarCsv(
+        [
+          'Categoría',
+          'Grupo',
+          'Posición',
+          'Equipo',
+          'Escuela',
+          'PJ',
+          'G',
+          'E',
+          'P',
+          'Sets F',
+          'Sets C',
+          'Juegos F',
+          'Juegos C',
+          'Puntos',
+        ],
+        [
+          for (final f in filas)
+            [
+              f.categoria ?? '',
+              f.grupo == null ? '' : nombreGrupo(f.grupo!),
+              f.posicion,
+              f.equipo,
+              f.escuela,
+              f.pj,
+              f.pg,
+              f.pe,
+              f.pp,
+              f.setsF,
+              f.setsC,
+              f.juegosF,
+              f.juegosC,
+              f.puntos,
+            ],
+        ],
+      ),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (filas.isNotEmpty)
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+            child: TextButton.icon(
+              key: const Key('exportar-clasificacion'),
+              onPressed: () => _exportar(context),
+              icon: const Icon(Icons.download_outlined),
+              label: Text(context.l10n.exportarCsv),
+            ),
+          ),
+        ),
+      _contenido(context),
+    ],
+  );
+
+  Widget _contenido(BuildContext context) {
     final categorias = filas.map((f) => f.categoria ?? '').toSet();
     final grupos = <(String, int?), List<FilaClasificacion>>{};
     for (final f in filas) {

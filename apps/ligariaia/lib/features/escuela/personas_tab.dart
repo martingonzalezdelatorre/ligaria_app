@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/auth.dart';
+import '../../core/exportar.dart';
 import '../../core/idioma.dart';
 import '../../core/widgets.dart';
 import '../../data/categoria_edad.dart';
@@ -131,11 +132,21 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
             alignment: Alignment.centerRight,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 0),
-              child: TextButton.icon(
-                key: const Key('importar-lista'),
-                onPressed: () => _importar(context, ref),
-                icon: const Icon(Icons.upload_file_outlined),
-                label: Text(context.l10n.importarLista),
+              child: Wrap(
+                children: [
+                  TextButton.icon(
+                    key: const Key('exportar-jugadores'),
+                    onPressed: () => _exportar(context, datos.value ?? const []),
+                    icon: const Icon(Icons.download_outlined),
+                    label: Text(context.l10n.exportarCsv),
+                  ),
+                  TextButton.icon(
+                    key: const Key('importar-lista'),
+                    onPressed: () => _importar(context, ref),
+                    icon: const Icon(Icons.upload_file_outlined),
+                    label: Text(context.l10n.importarLista),
+                  ),
+                ],
               ),
             ),
           ),
@@ -208,6 +219,31 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  void _exportar(BuildContext context, List<JugadorLite> lista) {
+    final orden = [...lista]
+      ..sort((a, b) => a.nombreCompleto.compareTo(b.nombreCompleto));
+    exportarArchivo(
+      context,
+      nombre: 'jugadores.csv',
+      mime: 'text/csv',
+      vacio: orden.isEmpty,
+      contenido: generarCsv(
+        ['Nombre', 'Apellidos', 'Fecha de nacimiento', 'Categoría'],
+        [
+          for (final j in orden)
+            [
+              j.nombre,
+              j.apellidos,
+              j.fechaNacimiento == null
+                  ? ''
+                  : j.fechaNacimiento!.toIso8601String().substring(0, 10),
+              _categoriaDe(j),
+            ],
         ],
       ),
     );
@@ -338,103 +374,120 @@ class _PersonasTabState extends ConsumerState<PersonasTab> {
               ),
             )
           : ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(p.nombreCompleto, style: t.textTheme.titleLarge),
-                  const SizedBox(height: 8),
-                  if (nac != null)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
+              padding: const EdgeInsets.all(12),
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Insignia(categoriaPorEdad(nac), color: cs.primary),
-                        if (sinConsentimiento)
-                          Insignia(
-                            context.l10n.consentSinConsentimiento,
-                            color: cs.error,
+                        Text(p.nombreCompleto, style: t.textTheme.titleLarge),
+                        const SizedBox(height: 8),
+                        if (nac != null)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Insignia(
+                                categoriaPorEdad(nac),
+                                color: cs.primary,
+                              ),
+                              if (sinConsentimiento)
+                                Insignia(
+                                  context.l10n.consentSinConsentimiento,
+                                  color: cs.error,
+                                ),
+                            ],
                           ),
+                        const SizedBox(height: 8),
+                        Text(
+                          nac == null
+                              ? context.l10n.sinFechaNac
+                              : context.l10n.edadYFecha(
+                                  edadDe(nac),
+                                  fechaLarga(nac),
+                                ),
+                        ),
                       ],
                     ),
-                  const SizedBox(height: 8),
-                  Text(
-                    nac == null
-                        ? context.l10n.sinFechaNac
-                        : context.l10n.edadYFecha(edadDe(nac), fechaLarga(nac)),
                   ),
+                ),
+                if (tutores.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    context.l10n.tituloTutores,
+                    style: t.textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 4),
                 ],
-              ),
-            ),
-          ),
-          if (tutores.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(context.l10n.tituloTutores, style: t.textTheme.titleSmall),
-            const SizedBox(height: 4),
-          ],
-          for (final x in tutores)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${x.nombre}${x.parentesco == null ? '' : ' (${etiquetaParentesco(context.l10n, x.parentesco)})'}',
-                      style: t.textTheme.titleSmall,
-                    ),
-                    for (final dato in [
-                      if (x.email.isNotEmpty && x.email != x.nombre) x.email,
-                      if ((x.telefono ?? '').isNotEmpty) x.telefono!,
-                      if (x.pendiente) context.l10n.pendiente,
-                    ])
-                      Text(
-                        dato,
-                        style: t.textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    if (x.pendiente)
-                      Wrap(
-                        spacing: 4,
+                for (final x in tutores)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          TextButton.icon(
-                            key: Key('reenviar-${x.email}'),
-                            onPressed: () => _reenviar(context, ref, [x]),
-                            icon: const Icon(Icons.send_outlined, size: 16),
-                            label: Text(context.l10n.reenviar),
+                          Text(
+                            '${x.nombre}${x.parentesco == null ? '' : ' (${etiquetaParentesco(context.l10n, x.parentesco)})'}',
+                            style: t.textTheme.titleSmall,
                           ),
-                          IconButton(
-                            key: Key('editar-${x.email}'),
-                            tooltip: context.l10n.editar,
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            onPressed: () => _editarTutor(context, ref, p, x),
-                          ),
+                          for (final dato in [
+                            if (x.email.isNotEmpty && x.email != x.nombre)
+                              x.email,
+                            if ((x.telefono ?? '').isNotEmpty) x.telefono!,
+                            if (x.pendiente) context.l10n.pendiente,
+                          ])
+                            Text(
+                              dato,
+                              style: t.textTheme.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          if (x.pendiente)
+                            Wrap(
+                              spacing: 4,
+                              children: [
+                                TextButton.icon(
+                                  key: Key('reenviar-${x.email}'),
+                                  onPressed: () => _reenviar(context, ref, [x]),
+                                  icon: const Icon(
+                                    Icons.send_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(context.l10n.reenviar),
+                                ),
+                                IconButton(
+                                  key: Key('editar-${x.email}'),
+                                  tooltip: context.l10n.editar,
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () =>
+                                      _editarTutor(context, ref, p, x),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
-                  ],
-                ),
-              ),
+                    ),
+                  ),
+                if (tutores.length < maxTutores) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('anadir-tutor-detalle'),
+                    onPressed: () => _anadirTutor(context, ref, p),
+                    icon: const Icon(Icons.person_add_alt_1_rounded),
+                    label: Text(
+                      tutores.isEmpty
+                          ? context.l10n.anadirTutor
+                          : context.l10n.anadirSegundoTutor,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          if (tutores.length < maxTutores) ...[
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              key: const Key('anadir-tutor-detalle'),
-              onPressed: () => _anadirTutor(context, ref, p),
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: Text(
-                tutores.isEmpty
-                    ? context.l10n.anadirTutor
-                    : context.l10n.anadirSegundoTutor,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 

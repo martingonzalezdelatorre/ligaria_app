@@ -179,7 +179,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         labelStyle: TextStyle(color: tono.textoTenue),
         floatingLabelStyle: TextStyle(color: tono.acento),
         prefixIconColor: WidgetStateColor.resolveWith(
-          (s) => s.contains(WidgetState.focused) ? tono.acento : tono.textoTenue,
+          (s) =>
+              s.contains(WidgetState.focused) ? tono.acento : tono.textoTenue,
         ),
         suffixIconColor: tono.textoTenue,
         errorStyle: TextStyle(color: tono.error),
@@ -443,15 +444,19 @@ class _Tono {
   Color get tarjetaBorde =>
       claro ? Colors.white : Colors.white.withValues(alpha: .16);
   List<Color> get tarjetaGradiente => claro
-      ? [Colors.white.withValues(alpha: .96), Colors.white.withValues(alpha: .86)]
+      ? [
+          Colors.white.withValues(alpha: .96),
+          Colors.white.withValues(alpha: .86),
+        ]
       : [
           Colors.white.withValues(alpha: .13),
           Colors.white.withValues(alpha: .04),
         ];
   Color get tarjetaSombra =>
       claro ? tintaClara.withValues(alpha: .10) : const Color(0x66000000);
-  Color get chipFondo =>
-      claro ? Colors.white.withValues(alpha: .8) : Colors.white.withValues(alpha: .07);
+  Color get chipFondo => claro
+      ? Colors.white.withValues(alpha: .8)
+      : Colors.white.withValues(alpha: .07);
   Color get chipBorde =>
       claro ? bordeClaro : Colors.white.withValues(alpha: .14);
   List<Color> get titular =>
@@ -549,9 +554,17 @@ class _Portada extends StatelessWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              _chip(tono, Icons.calendar_month_rounded, context.l10n.calendarios),
+              _chip(
+                tono,
+                Icons.calendar_month_rounded,
+                context.l10n.calendarios,
+              ),
               _chip(tono, Icons.scoreboard_rounded, context.l10n.resultados),
-              _chip(tono, Icons.leaderboard_rounded, context.l10n.clasificacion),
+              _chip(
+                tono,
+                Icons.leaderboard_rounded,
+                context.l10n.clasificacion,
+              ),
             ],
           ),
         ),

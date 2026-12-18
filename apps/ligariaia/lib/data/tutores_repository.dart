@@ -96,7 +96,12 @@ class ApiTutoresRepository implements TutoresRepository {
     'telefono': t.telefono,
   };
 
-  Map<String, dynamic> _hijo(String nombre, String apellidos, DateTime nacimiento, String? parentesco) => {
+  Map<String, dynamic> _hijo(
+    String nombre,
+    String apellidos,
+    DateTime nacimiento,
+    String? parentesco,
+  ) => {
     'nombre': nombre,
     'apellidos': apellidos,
     'fechaNacimiento': _iso(nacimiento),
@@ -119,16 +124,30 @@ class ApiTutoresRepository implements TutoresRepository {
 
   @override
   Future<String> anadirTutor(String jugadorId, TutorNuevo t) async =>
-      (await _api.post('/api/jugadores/$jugadorId/tutores', _tutor(t))) as String;
+      (await _api.post('/api/jugadores/$jugadorId/tutores', _tutor(t)))
+          as String;
 
   @override
-  Future<String> editarTutorPendiente(String jugadorId, String emailActual, TutorNuevo t) async =>
-      (await _api.put('/api/jugadores/$jugadorId/tutores', {'emailActual': emailActual, 'tutor': _tutor(t)})) as String;
+  Future<String> editarTutorPendiente(
+    String jugadorId,
+    String emailActual,
+    TutorNuevo t,
+  ) async =>
+      (await _api.put('/api/jugadores/$jugadorId/tutores', {
+            'emailActual': emailActual,
+            'tutor': _tutor(t),
+          }))
+          as String;
 
   @override
-  Future<Map<String, List<TutorJugador>>> tutoresDe(List<String> jugadorIds) async {
+  Future<Map<String, List<TutorJugador>>> tutoresDe(
+    List<String> jugadorIds,
+  ) async {
     if (jugadorIds.isEmpty) return {};
-    final filas = (await _api.post('/api/tutores/consulta', {'jugadores': jugadorIds}) as List).cast<Map<String, dynamic>>();
+    final filas =
+        (await _api.post('/api/tutores/consulta', {'jugadores': jugadorIds})
+                as List)
+            .cast<Map<String, dynamic>>();
     final m = <String, List<TutorJugador>>{};
     for (final f in filas) {
       (m[f['jugadorId'] as String] ??= []).add(
@@ -148,7 +167,10 @@ class ApiTutoresRepository implements TutoresRepository {
   Future<bool> enviarInvitaciones(String orgId, List<String> emails) async {
     if (emails.isEmpty) return true;
     try {
-      final r = await _api.post('/api/organizaciones/$orgId/invitaciones-familia', {'emails': emails});
+      final r = await _api.post(
+        '/api/organizaciones/$orgId/invitaciones-familia',
+        {'emails': emails},
+      );
       return r is Map && r['ok'] == true;
     } catch (_) {
       return false;
@@ -156,15 +178,31 @@ class ApiTutoresRepository implements TutoresRepository {
   }
 
   @override
-  Future<void> anadirHijo(String orgId, String nombre, String apellidos, DateTime nacimiento, String parentesco) =>
-      _api.post('/api/organizaciones/$orgId/hijos', _hijo(nombre, apellidos, nacimiento, parentesco));
+  Future<void> anadirHijo(
+    String orgId,
+    String nombre,
+    String apellidos,
+    DateTime nacimiento,
+    String parentesco,
+  ) => _api.post(
+    '/api/organizaciones/$orgId/hijos',
+    _hijo(nombre, apellidos, nacimiento, parentesco),
+  );
 
   @override
-  Future<void> editarHijo(String jugadorId, String nombre, String apellidos, DateTime nacimiento) =>
-      _api.put('/api/hijos/$jugadorId', _hijo(nombre, apellidos, nacimiento, null));
+  Future<void> editarHijo(
+    String jugadorId,
+    String nombre,
+    String apellidos,
+    DateTime nacimiento,
+  ) => _api.put(
+    '/api/hijos/$jugadorId',
+    _hijo(nombre, apellidos, nacimiento, null),
+  );
 
   @override
-  Future<void> borrarHijo(String jugadorId) => _api.delete('/api/hijos/$jugadorId');
+  Future<void> borrarHijo(String jugadorId) =>
+      _api.delete('/api/hijos/$jugadorId');
 }
 
 final tutoresRepositoryProvider = Provider<TutoresRepository>(

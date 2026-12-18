@@ -57,12 +57,18 @@ class ApiCuentaRepository implements CuentaRepository {
   }
 
   @override
-  Future<void> guardarPerfil({required String nombre, required String telefono}) =>
-      _api.put('/api/mi-perfil', {'nombre': nombre.trim(), 'telefono': telefono.trim()});
+  Future<void> guardarPerfil({
+    required String nombre,
+    required String telefono,
+  }) => _api.put('/api/mi-perfil', {
+    'nombre': nombre.trim(),
+    'telefono': telefono.trim(),
+  });
 
   @override
   Future<DatosOrganizacion> organizacion(String orgId) async {
-    final f = await _api.get('/api/organizaciones/$orgId') as Map<String, dynamic>;
+    final f =
+        await _api.get('/api/organizaciones/$orgId') as Map<String, dynamic>;
     return DatosOrganizacion(
       id: orgId,
       nombre: _t(f['nombre']),
@@ -78,17 +84,18 @@ class ApiCuentaRepository implements CuentaRepository {
   }
 
   @override
-  Future<void> guardarOrganizacion(DatosOrganizacion d) => _api.put('/api/organizaciones/${d.id}', {
-    'nombre': d.nombre,
-    'cif': d.cif,
-    'ciudad': d.ciudad,
-    'direccion': d.direccion,
-    'codigoPostal': d.codigoPostal,
-    'provincia': d.provincia,
-    'telefono': d.telefono,
-    'emailContacto': d.emailContacto,
-    'web': d.web,
-  });
+  Future<void> guardarOrganizacion(DatosOrganizacion d) =>
+      _api.put('/api/organizaciones/${d.id}', {
+        'nombre': d.nombre,
+        'cif': d.cif,
+        'ciudad': d.ciudad,
+        'direccion': d.direccion,
+        'codigoPostal': d.codigoPostal,
+        'provincia': d.provincia,
+        'telefono': d.telefono,
+        'emailContacto': d.emailContacto,
+        'web': d.web,
+      });
 }
 
 final cuentaRepositoryProvider = Provider<CuentaRepository>(

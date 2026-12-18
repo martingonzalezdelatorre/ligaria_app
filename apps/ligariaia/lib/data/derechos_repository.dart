@@ -33,32 +33,45 @@ class ApiDerechosRepository implements DerechosRepository {
   final ApiClient _api;
 
   @override
-  Future<Map<String, ConsentimientoEstado>> consentimientos({String? orgId}) async {
-    final rows = (await _api.get('/api/consentimientos', query: {'organizacion': orgId}) as List).cast<Map<String, dynamic>>();
+  Future<Map<String, ConsentimientoEstado>> consentimientos({
+    String? orgId,
+  }) async {
+    final rows =
+        (await _api.get('/api/consentimientos', query: {'organizacion': orgId})
+                as List)
+            .cast<Map<String, dynamic>>();
     return {
       for (final r in rows)
         r['jugadorId'] as String: ConsentimientoEstado(
           estado: r['estado'] as String,
           requerido: r['requerido'] as bool? ?? false,
-          otorgadoEn: r['otorgadoEn'] == null ? null : DateTime.parse(r['otorgadoEn'] as String).toLocal(),
+          otorgadoEn: r['otorgadoEn'] == null
+              ? null
+              : DateTime.parse(r['otorgadoEn'] as String).toLocal(),
         ),
     };
   }
 
   @override
-  Future<void> darConsentimiento(String jugadorId) => _api.put('/api/jugadores/$jugadorId/consentimiento');
+  Future<void> darConsentimiento(String jugadorId) =>
+      _api.put('/api/jugadores/$jugadorId/consentimiento');
 
   @override
-  Future<void> retirarConsentimiento(String jugadorId) => _api.delete('/api/jugadores/$jugadorId/consentimiento');
+  Future<void> retirarConsentimiento(String jugadorId) =>
+      _api.delete('/api/jugadores/$jugadorId/consentimiento');
 
   @override
   Future<String> exportar({String? jugadorId}) async =>
-      const JsonEncoder.withIndent('  ').convert(await _api.get('/api/mis-datos', query: {'jugador': jugadorId}));
+      const JsonEncoder.withIndent('  ').convert(
+        await _api.get('/api/mis-datos', query: {'jugador': jugadorId}),
+      );
 
   @override
   Future<void> eliminarMiCuenta() async {
     await _api.delete('/api/mi-cuenta');
-    await _api.fijarToken(null); // la cuenta ya no existe: se cierra la sesión local
+    await _api.fijarToken(
+      null,
+    ); // la cuenta ya no existe: se cierra la sesión local
   }
 }
 

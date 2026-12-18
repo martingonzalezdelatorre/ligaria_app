@@ -12,7 +12,8 @@ class ApiException implements Exception {
   final String mensaje;
   final String? codigo;
   @override
-  String toString() => 'ApiException($status${codigo != null ? ' $codigo' : ''}): $mensaje';
+  String toString() =>
+      'ApiException($status${codigo != null ? ' $codigo' : ''}): $mensaje';
 }
 
 /// Cliente HTTP de la API de Ligaria IA. Guarda el token JWT, lo envía en cada petición y avisa
@@ -51,14 +52,17 @@ class ApiClient {
     _sesion.add(usuarioId);
   }
 
-  Map<String, dynamic>? get _claims => _token == null ? null : _decodificar(_token!);
+  Map<String, dynamic>? get _claims =>
+      _token == null ? null : _decodificar(_token!);
   String? get usuarioId => _claims?['sub'] as String?;
   String? get email => _claims?['email'] as String?;
 
   static Map<String, dynamic>? _decodificar(String jwt) {
     try {
       final partes = jwt.split('.');
-      final cuerpo = utf8.decode(base64Url.decode(base64Url.normalize(partes[1])));
+      final cuerpo = utf8.decode(
+        base64Url.decode(base64Url.normalize(partes[1])),
+      );
       return jsonDecode(cuerpo) as Map<String, dynamic>;
     } catch (_) {
       return null;
@@ -73,8 +77,10 @@ class ApiClient {
 
   Future<dynamic> get(String ruta, {Map<String, String?>? query}) =>
       _enviar('GET', ruta, query: query);
-  Future<dynamic> post(String ruta, [Object? cuerpo]) => _enviar('POST', ruta, cuerpo: cuerpo);
-  Future<dynamic> put(String ruta, [Object? cuerpo]) => _enviar('PUT', ruta, cuerpo: cuerpo);
+  Future<dynamic> post(String ruta, [Object? cuerpo]) =>
+      _enviar('POST', ruta, cuerpo: cuerpo);
+  Future<dynamic> put(String ruta, [Object? cuerpo]) =>
+      _enviar('PUT', ruta, cuerpo: cuerpo);
   Future<dynamic> delete(String ruta) => _enviar('DELETE', ruta);
 
   Future<dynamic> _enviar(
@@ -103,7 +109,11 @@ class ApiClient {
         await _http.send(req).timeout(const Duration(seconds: 30)),
       );
     } catch (_) {
-      throw ApiException(0, 'No se pudo conectar con el servidor.', codigo: 'CONEXION');
+      throw ApiException(
+        0,
+        'No se pudo conectar con el servidor.',
+        codigo: 'CONEXION',
+      );
     }
     if (r.statusCode == 401 && _token != null) await fijarToken(null);
     if (r.statusCode >= 200 && r.statusCode < 300) {

@@ -66,7 +66,9 @@ class _CuentaPageState extends ConsumerState<CuentaPage> {
   Future<void> _cambiar() async {
     if (!_form.currentState!.validate()) return;
     try {
-      await ref.read(authRepositoryProvider).cambiarPassword(_actual.text, _nueva.text);
+      await ref
+          .read(authRepositoryProvider)
+          .cambiarPassword(_actual.text, _nueva.text);
       _actual.clear();
       _nueva.clear();
       setState(() => _mensaje = context.l10n.contrasenaActualizada);

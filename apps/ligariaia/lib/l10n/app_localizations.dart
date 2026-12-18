@@ -4524,6 +4524,30 @@ abstract class AppL10n {
   /// **'Importar lista'**
   String get importarLista;
 
+  /// No description provided for @exportarCsv.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar CSV'**
+  String get exportarCsv;
+
+  /// No description provided for @exportarCalendario.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a mi calendario (.ics)'**
+  String get exportarCalendario;
+
+  /// No description provided for @exportacionVacia.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nada que exportar'**
+  String get exportacionVacia;
+
+  /// No description provided for @exportacionHecha.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo guardado'**
+  String get exportacionHecha;
+
   /// No description provided for @impTitulo.
   ///
   /// In es, this message translates to:

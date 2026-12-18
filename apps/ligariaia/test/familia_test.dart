@@ -161,7 +161,9 @@ void main() {
           escuela: 'Escuela Norte',
           nombre: 'Leo',
           apellidos: 'Gómez',
-          fechaNacimiento: DateTime.now().subtract(const Duration(days: 365 * 9)),
+          fechaNacimiento: DateTime.now().subtract(
+            const Duration(days: 365 * 9),
+          ),
           relacion: 'tutor',
         ),
       ],
@@ -176,8 +178,12 @@ void main() {
         ),
       },
     );
-    when(() => derechos.darConsentimiento('1')).thenAnswer((_) async => dado = true);
-    when(() => derechos.retirarConsentimiento('1')).thenAnswer((_) async => dado = false);
+    when(
+      () => derechos.darConsentimiento('1'),
+    ).thenAnswer((_) async => dado = true);
+    when(
+      () => derechos.retirarConsentimiento('1'),
+    ).thenAnswer((_) async => dado = false);
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -185,7 +191,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('tarjeta-consentimiento')), findsOneWidget);
-    expect(find.textContaining('Escuela Norte a tratar los datos'), findsOneWidget);
+    expect(
+      find.textContaining('Escuela Norte a tratar los datos'),
+      findsOneWidget,
+    );
     expect(find.text('Falta tu consentimiento como tutor'), findsOneWidget);
     await tester.tap(find.byKey(const Key('dar-consentimiento')));
     await tester.pumpAndSettle();
@@ -207,7 +216,9 @@ void main() {
           jugadorId: '1',
           nombre: 'Leo',
           apellidos: 'Gómez',
-          fechaNacimiento: DateTime.now().subtract(const Duration(days: 365 * 9)),
+          fechaNacimiento: DateTime.now().subtract(
+            const Duration(days: 365 * 9),
+          ),
           relacion: 'tutor',
         ),
       ],
