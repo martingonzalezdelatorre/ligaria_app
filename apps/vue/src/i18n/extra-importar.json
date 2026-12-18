@@ -1,0 +1,198 @@
+{
+ "Importar": {
+  "en": "Import",
+  "ca": "Importa",
+  "eu": "Inportatu",
+  "fr": "Importer",
+  "gl": "Importar"
+ },
+ "Importar jugadores": {
+  "en": "Import players",
+  "ca": "Importa jugadors",
+  "eu": "Jokalariak inportatu",
+  "fr": "Importer des joueurs",
+  "gl": "Importar xogadores"
+ },
+ "Pega las filas desde Excel o carga un archivo CSV. Columnas: nombre, apellidos, fecha de nacimiento y, opcionalmente, tutor y correo del tutor.": {
+  "en": "Paste rows from Excel or load a CSV file. Columns: first name, surname, date of birth and, optionally, guardian and guardian email.",
+  "ca": "Enganxa les files des d'Excel o carrega un fitxer CSV. Columnes: nom, cognoms, data de naixement i, opcionalment, tutor i correu del tutor.",
+  "eu": "Itsatsi Excelen errenkadak edo kargatu CSV fitxategi bat. Zutabeak: izena, abizenak, jaiotze-data eta, aukeran, tutorea eta tutorearen posta.",
+  "fr": "Collez des lignes depuis Excel ou chargez un fichier CSV. Colonnes : prénom, nom, date de naissance et, en option, tuteur et e-mail du tuteur.",
+  "gl": "Pega as filas desde Excel ou carga un ficheiro CSV. Columnas: nome, apelidos, data de nacemento e, opcionalmente, titor e correo do titor."
+ },
+ "Cargar archivo": {
+  "en": "Load file",
+  "ca": "Carrega fitxer",
+  "eu": "Fitxategia kargatu",
+  "fr": "Charger un fichier",
+  "gl": "Cargar ficheiro"
+ },
+ "Descargar modelo": {
+  "en": "Download template",
+  "ca": "Descarrega el model",
+  "eu": "Eredua deskargatu",
+  "fr": "Télécharger le modèle",
+  "gl": "Descargar modelo"
+ },
+ "{0} válidas": {
+  "en": "{0} valid",
+  "ca": "{0} vàlides",
+  "eu": "{0} baliozko",
+  "fr": "{0} valides",
+  "gl": "{0} válidas"
+ },
+ "{0} con errores (se omitirán)": {
+  "en": "{0} with errors (will be skipped)",
+  "ca": "{0} amb errors (s'ometran)",
+  "eu": "{0} akatsekin (saltatuko dira)",
+  "fr": "{0} avec erreurs (ignorées)",
+  "gl": "{0} con erros (omitiranse)"
+ },
+ "Jugador": {
+  "en": "Player",
+  "ca": "Jugador",
+  "eu": "Jokalaria",
+  "fr": "Joueur",
+  "gl": "Xogador"
+ },
+ "Nacimiento": {
+  "en": "Birth date",
+  "ca": "Naixement",
+  "eu": "Jaiotza",
+  "fr": "Naissance",
+  "gl": "Nacemento"
+ },
+ "Estado": {
+  "en": "Status",
+  "ca": "Estat",
+  "eu": "Egoera",
+  "fr": "Statut",
+  "gl": "Estado"
+ },
+ "Importando {0} de {0}…": {
+  "en": "Importing {0} of {0}…",
+  "ca": "Important {0} de {0}…",
+  "eu": "{0}/{0} inportatzen…",
+  "fr": "Importation de {0} sur {0}…",
+  "gl": "Importando {0} de {0}…"
+ },
+ "{0} jugadores creados": {
+  "en": "{0} players created",
+  "ca": "{0} jugadors creats",
+  "eu": "{0} jokalari sortu dira",
+  "fr": "{0} joueurs créés",
+  "gl": "{0} xogadores creados"
+ },
+ "Se han enviado las invitaciones a las familias.": {
+  "en": "Invitations have been sent to the families.",
+  "ca": "S'han enviat les invitacions a les famílies.",
+  "eu": "Familiei gonbidapenak bidali zaizkie.",
+  "fr": "Les invitations ont été envoyées aux familles.",
+  "gl": "Enviáronse as invitacións ás familias."
+ },
+ "No se pudieron enviar algunos correos a las familias.": {
+  "en": "Some emails to families could not be sent.",
+  "ca": "No s'han pogut enviar alguns correus a les famílies.",
+  "eu": "Familiei bidalitako posta batzuk ezin izan dira bidali.",
+  "fr": "Certains e-mails aux familles n'ont pas pu être envoyés.",
+  "gl": "Non se puideron enviar algúns correos ás familias."
+ },
+ "{0} no se pudieron crear": {
+  "en": "{0} could not be created",
+  "ca": "{0} no s'han pogut crear",
+  "eu": "{0} ezin izan dira sortu",
+  "fr": "{0} n'ont pas pu être créés",
+  "gl": "{0} non se puideron crear"
+ },
+ "Revisar": {
+  "en": "Review",
+  "ca": "Revisa",
+  "eu": "Berrikusi",
+  "fr": "Vérifier",
+  "gl": "Revisar"
+ },
+ "Atrás": {
+  "en": "Back",
+  "ca": "Enrere",
+  "eu": "Atzera",
+  "fr": "Retour",
+  "gl": "Atrás"
+ },
+ "Terminar": {
+  "en": "Finish",
+  "ca": "Acaba",
+  "eu": "Amaitu",
+  "fr": "Terminer",
+  "gl": "Rematar"
+ },
+ "Importar {0} jugadores": {
+  "en": "Import {0} players",
+  "ca": "Importa {0} jugadors",
+  "eu": "{0} jokalari inportatu",
+  "fr": "Importer {0} joueurs",
+  "gl": "Importar {0} xogadores"
+ },
+ "Falta el nombre": {
+  "en": "Name is missing",
+  "ca": "Falta el nom",
+  "eu": "Izena falta da",
+  "fr": "Nom manquant",
+  "gl": "Falta o nome"
+ },
+ "Fecha de nacimiento no válida": {
+  "en": "Invalid date of birth",
+  "ca": "Data de naixement no vàlida",
+  "eu": "Jaiotze-data baliogabea",
+  "fr": "Date de naissance invalide",
+  "gl": "Data de nacemento non válida"
+ },
+ "Correo del tutor no válido": {
+  "en": "Invalid guardian email",
+  "ca": "Correu del tutor no vàlid",
+  "eu": "Tutorearen posta baliogabea",
+  "fr": "E-mail du tuteur invalide",
+  "gl": "Correo do titor non válido"
+ },
+ "Repetida en el archivo": {
+  "en": "Duplicated in the file",
+  "ca": "Repetida al fitxer",
+  "eu": "Fitxategian errepikatuta",
+  "fr": "Dupliquée dans le fichier",
+  "gl": "Repetida no ficheiro"
+ },
+ "Ya existe en la escuela": {
+  "en": "Already exists in the school",
+  "ca": "Ja existeix a l'escola",
+  "eu": "Ikastetxean badago jada",
+  "fr": "Existe déjà dans l'école",
+  "gl": "Xa existe na escola"
+ },
+ "No se encontraron filas en el texto.": {
+  "en": "No rows found in the text.",
+  "ca": "No s'han trobat files al text.",
+  "eu": "Ez da errenkadarik aurkitu testuan.",
+  "fr": "Aucune ligne trouvée dans le texte.",
+  "gl": "Non se atoparon filas no texto."
+ },
+ "Idioma": {
+  "en": "Language",
+  "ca": "Idioma",
+  "eu": "Hizkuntza",
+  "fr": "Langue",
+  "gl": "Idioma"
+ },
+ "Mostrar": {
+  "en": "Show",
+  "ca": "Mostra",
+  "eu": "Erakutsi",
+  "fr": "Afficher",
+  "gl": "Mostrar"
+ },
+ "Ocultar": {
+  "en": "Hide",
+  "ca": "Amaga",
+  "eu": "Ezkutatu",
+  "fr": "Masquer",
+  "gl": "Ocultar"
+ }
+}

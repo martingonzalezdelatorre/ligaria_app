@@ -1,0 +1,2004 @@
+{
+ "Consentimientos, políticas y autorizaciones que firman familias y jugadores.": {
+  "en": "Consents, policies and authorizations signed by families and players.",
+  "ca": "Consentiments, polítiques i autoritzacions que signen famílies i jugadors.",
+  "eu": "Familiek eta jokalariek sinatzen dituzten baimenak, politikak eta baimen-agiriak.",
+  "fr": "Consentements, politiques et autorisations signés par les familles et les joueurs.",
+  "gl": "Consentimentos, políticas e autorizacións que asinan familias e xogadores."
+ },
+ "Cada vez que modificas un texto se crea una versión nueva y las familias deberán volver a firmarlo.": {
+  "en": "Every time you edit a text a new version is created and families will have to sign it again.",
+  "ca": "Cada vegada que modifiques un text es crea una versió nova i les famílies l'hauran de tornar a signar.",
+  "eu": "Testu bat aldatzen duzun bakoitzean bertsio berri bat sortzen da eta familiek berriro sinatu beharko dute.",
+  "fr": "Chaque modification d'un texte crée une nouvelle version et les familles devront la signer à nouveau.",
+  "gl": "Cada vez que modificas un texto créase unha versión nova e as familias terán que volver asinala."
+ },
+ "Nuevo texto": {
+  "en": "New text",
+  "ca": "Text nou",
+  "eu": "Testu berria",
+  "fr": "Nouveau texte",
+  "gl": "Texto novo"
+ },
+ "{0} aceptaciones": {
+  "en": "{0} acceptances",
+  "ca": "{0} acceptacions",
+  "eu": "{0} onarpen",
+  "fr": "{0} acceptations",
+  "gl": "{0} aceptacións"
+ },
+ "¿Cuándo se firma?": {
+  "en": "When is it signed?",
+  "ca": "Quan se signa?",
+  "eu": "Noiz sinatzen da?",
+  "fr": "Quand est-il signé ?",
+  "gl": "Cando se asina?"
+ },
+ "Contenido": {
+  "en": "Content",
+  "ca": "Contingut",
+  "eu": "Edukia",
+  "fr": "Contenu",
+  "gl": "Contido"
+ },
+ "Sin firmarlo no se puede completar el proceso.": {
+  "en": "The process can't be completed without signing it.",
+  "ca": "Sense signar-lo no es pot completar el procés.",
+  "eu": "Sinatu gabe ezin da prozesua osatu.",
+  "fr": "Sans signature, le processus ne peut pas être terminé.",
+  "gl": "Sen asinalo non se pode completar o proceso."
+ },
+ "Versión {0}": {
+  "en": "Version {0}",
+  "ca": "Versió {0}",
+  "eu": "{0}. bertsioa",
+  "fr": "Version {0}",
+  "gl": "Versión {0}"
+ },
+ "Aún no hay textos legales": {
+  "en": "No legal texts yet",
+  "ca": "Encara no hi ha textos legals",
+  "eu": "Oraindik ez dago lege-testurik",
+  "fr": "Aucun texte légal pour le moment",
+  "gl": "Aínda non hai textos legais"
+ },
+ "Historial": {
+  "en": "History",
+  "ca": "Historial",
+  "eu": "Historiala",
+  "fr": "Historique",
+  "gl": "Historial"
+ },
+ "Escribe el título y el contenido.": {
+  "en": "Enter the title and content.",
+  "ca": "Escriu el títol i el contingut.",
+  "eu": "Idatzi izenburua eta edukia.",
+  "fr": "Saisissez le titre et le contenu.",
+  "gl": "Escribe o título e o contido."
+ },
+ "Texto guardado": {
+  "en": "Text saved",
+  "ca": "Text desat",
+  "eu": "Testua gordeta",
+  "fr": "Texte enregistré",
+  "gl": "Texto gardado"
+ },
+ "¿Eliminar «{0}»?": {
+  "en": "Delete \"{0}\"?",
+  "ca": "Eliminar «{0}»?",
+  "eu": "«{0}» ezabatu?",
+  "fr": "Supprimer « {0} » ?",
+  "gl": "Eliminar «{0}»?"
+ },
+ "Eliminar": {
+  "en": "Delete",
+  "ca": "Elimina",
+  "eu": "Ezabatu",
+  "fr": "Supprimer",
+  "gl": "Eliminar"
+ },
+ "· {0} min": {
+  "en": "· {0} min",
+  "ca": "· {0} min",
+  "eu": "· {0} min",
+  "fr": "· {0} min",
+  "gl": "· {0} min"
+ },
+ "No hay entrenos programados": {
+  "en": "No trainings scheduled",
+  "ca": "No hi ha entrenaments programats",
+  "eu": "Ez dago programatutako entrenamendurik",
+  "fr": "Aucun entraînement programmé",
+  "gl": "Non hai adestramentos programados"
+ },
+ "Elige el equipo y la fecha.": {
+  "en": "Choose the team and the date.",
+  "ca": "Tria l'equip i la data.",
+  "eu": "Aukeratu taldea eta data.",
+  "fr": "Choisissez l'équipe et la date.",
+  "gl": "Escolle o equipo e a data."
+ },
+ "Entreno guardado": {
+  "en": "Training saved",
+  "ca": "Entrenament desat",
+  "eu": "Entrenamendua gordeta",
+  "fr": "Entraînement enregistré",
+  "gl": "Adestramento gardado"
+ },
+ "¿Eliminar este entreno?": {
+  "en": "Delete this training?",
+  "ca": "Eliminar aquest entrenament?",
+  "eu": "Entrenamendu hau ezabatu?",
+  "fr": "Supprimer cet entraînement ?",
+  "gl": "Eliminar este adestramento?"
+ },
+ "Entreno eliminado": {
+  "en": "Training deleted",
+  "ca": "Entrenament eliminat",
+  "eu": "Entrenamendua ezabatuta",
+  "fr": "Entraînement supprimé",
+  "gl": "Adestramento eliminado"
+ },
+ "{0} jugadores": {
+  "en": "{0} players",
+  "ca": "{0} jugadors",
+  "eu": "{0} jokalari",
+  "fr": "{0} joueurs",
+  "gl": "{0} xogadores"
+ },
+ "Sin jugadores en la plantilla": {
+  "en": "No players in the squad",
+  "ca": "Sense jugadors a la plantilla",
+  "eu": "Jokalaririk ez plantillan",
+  "fr": "Aucun joueur dans l'effectif",
+  "gl": "Sen xogadores na plantilla"
+ },
+ "Todavía no entrenas ningún equipo": {
+  "en": "You don't coach any team yet",
+  "ca": "Encara no entrenes cap equip",
+  "eu": "Oraindik ez duzu talderik entrenatzen",
+  "fr": "Vous n'entraînez aucune équipe pour le moment",
+  "gl": "Aínda non adestras ningún equipo"
+ },
+ "Próximo partido": {
+  "en": "Next match",
+  "ca": "Proper partit",
+  "eu": "Hurrengo partida",
+  "fr": "Prochain match",
+  "gl": "Próximo partido"
+ },
+ "Pendientes": {
+  "en": "Pending",
+  "ca": "Pendents",
+  "eu": "Zain",
+  "fr": "En attente",
+  "gl": "Pendentes"
+ },
+ "No hay partidos programados para tus equipos": {
+  "en": "No matches scheduled for your teams",
+  "ca": "No hi ha partits programats per als teus equips",
+  "eu": "Ez dago zure taldeentzat programatutako partidarik",
+  "fr": "Aucun match programmé pour vos équipes",
+  "gl": "Non hai partidos programados para os teus equipos"
+ },
+ "Sin categoría (cualquier edad)": {
+  "en": "No category (any age)",
+  "ca": "Sense categoria (qualsevol edat)",
+  "eu": "Kategoriarik gabe (edozein adin)",
+  "fr": "Sans catégorie (tous âges)",
+  "gl": "Sen categoría (calquera idade)"
+ },
+ "Jugadores ({0})": {
+  "en": "Players ({0})",
+  "ca": "Jugadors ({0})",
+  "eu": "Jokalariak ({0})",
+  "fr": "Joueurs ({0})",
+  "gl": "Xogadores ({0})"
+ },
+ "Añadir jugador…": {
+  "en": "Add player…",
+  "ca": "Afegeix jugador…",
+  "eu": "Gehitu jokalaria…",
+  "fr": "Ajouter un joueur…",
+  "gl": "Engadir xogador…"
+ },
+ "Sin jugadores.": {
+  "en": "No players.",
+  "ca": "Sense jugadors.",
+  "eu": "Jokalaririk ez.",
+  "fr": "Aucun joueur.",
+  "gl": "Sen xogadores."
+ },
+ "Asignar entrenador…": {
+  "en": "Assign coach…",
+  "ca": "Assigna entrenador…",
+  "eu": "Esleitu entrenatzailea…",
+  "fr": "Assigner un entraîneur…",
+  "gl": "Asignar adestrador…"
+ },
+ "Sin entrenador asignado. Invita antes a un entrenador desde «Usuarios».": {
+  "en": "No coach assigned. First invite a coach from \"Users\".",
+  "ca": "Sense entrenador assignat. Convida abans un entrenador des d'«Usuaris».",
+  "eu": "Entrenatzailerik esleitu gabe. Gonbidatu lehenik entrenatzaile bat «Erabiltzaileak» atalean.",
+  "fr": "Aucun entraîneur assigné. Invitez d'abord un entraîneur depuis « Utilisateurs ».",
+  "gl": "Sen adestrador asignado. Convida antes un adestrador desde «Usuarios»."
+ },
+ "Aún no hay equipos": {
+  "en": "No teams yet",
+  "ca": "Encara no hi ha equips",
+  "eu": "Oraindik ez dago talderik",
+  "fr": "Aucune équipe pour le moment",
+  "gl": "Aínda non hai equipos"
+ },
+ "Crea un equipo, añade jugadores y asígnale un entrenador.": {
+  "en": "Create a team, add players and assign a coach.",
+  "ca": "Crea un equip, afegeix jugadors i assigna-li un entrenador.",
+  "eu": "Sortu talde bat, gehitu jokalariak eta esleitu entrenatzaile bat.",
+  "fr": "Créez une équipe, ajoutez des joueurs et assignez-lui un entraîneur.",
+  "gl": "Crea un equipo, engade xogadores e asígnalle un adestrador."
+ },
+ "Indica el nombre del equipo.": {
+  "en": "Enter the team name.",
+  "ca": "Indica el nom de l'equip.",
+  "eu": "Idatzi taldearen izena.",
+  "fr": "Indiquez le nom de l'équipe.",
+  "gl": "Indica o nome do equipo."
+ },
+ "Equipo guardado": {
+  "en": "Team saved",
+  "ca": "Equip desat",
+  "eu": "Taldea gordeta",
+  "fr": "Équipe enregistrée",
+  "gl": "Equipo gardado"
+ },
+ "¿Eliminar {0}?": {
+  "en": "Delete {0}?",
+  "ca": "Eliminar {0}?",
+  "eu": "{0} ezabatu?",
+  "fr": "Supprimer {0} ?",
+  "gl": "Eliminar {0}?"
+ },
+ "Se quitará también de las ligas en las que esté inscrito.": {
+  "en": "It will also be removed from the leagues it is enrolled in.",
+  "ca": "També s'eliminarà de les lligues en què estigui inscrit.",
+  "eu": "Izena emanda dagoen ligetatik ere kenduko da.",
+  "fr": "Il sera aussi retiré des ligues auxquelles il est inscrit.",
+  "gl": "Tamén se quitará das ligas nas que estea inscrito."
+ },
+ "Equipo eliminado": {
+  "en": "Team deleted",
+  "ca": "Equip eliminat",
+  "eu": "Taldea ezabatuta",
+  "fr": "Équipe supprimée",
+  "gl": "Equipo eliminado"
+ },
+ "{0} no cumple la edad de la categoría {0}.": {
+  "en": "{0} doesn't meet the age of category {0}.",
+  "ca": "{0} no compleix l'edat de la categoria {0}.",
+  "eu": "{0} ez dator bat {0} kategoriaren adinarekin.",
+  "fr": "{0} ne respecte pas l'âge de la catégorie {0}.",
+  "gl": "{0} non cumpre a idade da categoría {0}."
+ },
+ "Primeros pasos · {0}/{0}": {
+  "en": "Getting started · {0}/{0}",
+  "ca": "Primers passos · {0}/{0}",
+  "eu": "Lehen urratsak · {0}/{0}",
+  "fr": "Premiers pas · {0}/{0}",
+  "gl": "Primeiros pasos · {0}/{0}"
+ },
+ "Invitaciones a ligas": {
+  "en": "League invitations",
+  "ca": "Invitacions a lligues",
+  "eu": "Ligetarako gonbidapenak",
+  "fr": "Invitations à des ligues",
+  "gl": "Convites a ligas"
+ },
+ "{0} · organiza {0}": {
+  "en": "{0} · organized by {0}",
+  "ca": "{0} · organitza {0}",
+  "eu": "{0} · antolatzailea: {0}",
+  "fr": "{0} · organisé par {0}",
+  "gl": "{0} · organiza {0}"
+ },
+ "Ligas con inscripción abierta": {
+  "en": "Leagues with open enrollment",
+  "ca": "Lligues amb inscripció oberta",
+  "eu": "Izen-ematea irekita duten ligak",
+  "fr": "Ligues avec inscription ouverte",
+  "gl": "Ligas con inscrición aberta"
+ },
+ "Organiza {0}": {
+  "en": "Organized by {0}",
+  "ca": "Organitza {0}",
+  "eu": "Antolatzailea: {0}",
+  "fr": "Organisé par {0}",
+  "gl": "Organiza {0}"
+ },
+ "Inscribir un equipo": {
+  "en": "Enroll a team",
+  "ca": "Inscriu un equip",
+  "eu": "Eman izena talde batekin",
+  "fr": "Inscrire une équipe",
+  "gl": "Inscribir un equipo"
+ },
+ "Mis inscripciones": {
+  "en": "My enrollments",
+  "ca": "Les meves inscripcions",
+  "eu": "Nire izen-emateak",
+  "fr": "Mes inscriptions",
+  "gl": "As miñas inscricións"
+ },
+ "Elige un equipo…": {
+  "en": "Choose a team…",
+  "ca": "Tria un equip…",
+  "eu": "Aukeratu talde bat…",
+  "fr": "Choisissez une équipe…",
+  "gl": "Escolle un equipo…"
+ },
+ "No tienes equipos de {0}": {
+  "en": "You have no {0} teams",
+  "ca": "No tens equips de {0}",
+  "eu": "Ez duzu {0} taldeterik",
+  "fr": "Vous n'avez pas d'équipes de {0}",
+  "gl": "Non tes equipos de {0}"
+ },
+ "de categoría {0}": {
+  "en": "of category {0}",
+  "ca": "de categoria {0}",
+  "eu": "{0} kategoriakoak",
+  "fr": "de catégorie {0}",
+  "gl": "de categoría {0}"
+ },
+ "disponibles.": {
+  "en": "available.",
+  "ca": "disponibles.",
+  "eu": "eskuragarri.",
+  "fr": "disponibles.",
+  "gl": "dispoñibles."
+ },
+ "Categoría de la liga": {
+  "en": "League category",
+  "ca": "Categoria de la lliga",
+  "eu": "Ligaren kategoria",
+  "fr": "Catégorie de la ligue",
+  "gl": "Categoría da liga"
+ },
+ "Elige…": {
+  "en": "Choose…",
+  "ca": "Tria…",
+  "eu": "Aukeratu…",
+  "fr": "Choisir…",
+  "gl": "Escolle…"
+ },
+ "Enviar solicitud": {
+  "en": "Send request",
+  "ca": "Envia la sol·licitud",
+  "eu": "Bidali eskaera",
+  "fr": "Envoyer la demande",
+  "gl": "Enviar solicitude"
+ },
+ "No hay ligas abiertas ahora mismo": {
+  "en": "No open leagues right now",
+  "ca": "Ara mateix no hi ha lligues obertes",
+  "eu": "Une honetan ez dago ligarik irekita",
+  "fr": "Aucune ligue ouverte pour le moment",
+  "gl": "Agora mesmo non hai ligas abertas"
+ },
+ "Elige un equipo.": {
+  "en": "Choose a team.",
+  "ca": "Tria un equip.",
+  "eu": "Aukeratu talde bat.",
+  "fr": "Choisissez une équipe.",
+  "gl": "Escolle un equipo."
+ },
+ "Elige la categoría de la liga.": {
+  "en": "Choose the league category.",
+  "ca": "Tria la categoria de la lliga.",
+  "eu": "Aukeratu ligaren kategoria.",
+  "fr": "Choisissez la catégorie de la ligue.",
+  "gl": "Escolle a categoría da liga."
+ },
+ "Solicitud enviada al organizador": {
+  "en": "Request sent to the organizer",
+  "ca": "Sol·licitud enviada a l'organitzador",
+  "eu": "Eskaera antolatzaileari bidali zaio",
+  "fr": "Demande envoyée à l'organisateur",
+  "gl": "Solicitude enviada ao organizador"
+ },
+ "Invitar familias": {
+  "en": "Invite families",
+  "ca": "Convida famílies",
+  "eu": "Gonbidatu familiak",
+  "fr": "Inviter des familles",
+  "gl": "Convidar familias"
+ },
+ "{0} tutor(es)": {
+  "en": "{0} guardian(s)",
+  "ca": "{0} tutor(s)",
+  "eu": "{0} tutore",
+  "fr": "{0} tuteur(s)",
+  "gl": "{0} titor(es)"
+ },
+ "Invitación pendiente": {
+  "en": "Invitation pending",
+  "ca": "Invitació pendent",
+  "eu": "Gonbidapena zain",
+  "fr": "Invitation en attente",
+  "gl": "Convite pendente"
+ },
+ "Sin tutores vinculados.": {
+  "en": "No linked guardians.",
+  "ca": "Sense tutors vinculats.",
+  "eu": "Lotutako tutorerik ez.",
+  "fr": "Aucun tuteur associé.",
+  "gl": "Sen titores vinculados."
+ },
+ "Añadir tutor": {
+  "en": "Add guardian",
+  "ca": "Afegeix tutor",
+  "eu": "Gehitu tutorea",
+  "fr": "Ajouter un tuteur",
+  "gl": "Engadir titor"
+ },
+ "Máximo dos tutores.": {
+  "en": "Maximum two guardians.",
+  "ca": "Màxim dos tutors.",
+  "eu": "Gehienez bi tutore.",
+  "fr": "Maximum deux tuteurs.",
+  "gl": "Máximo dous titores."
+ },
+ "Es menor de edad: añade a su madre, padre o tutor para que pueda seguir sus ligas (máx. 2).": {
+  "en": "Minor: add their mother, father or guardian so they can follow their leagues (max. 2).",
+  "ca": "És menor d'edat: afegeix-ne la mare, el pare o el tutor perquè pugui seguir les seves lligues (màx. 2).",
+  "eu": "Adingabea da: gehitu bere ama, aita edo tutorea bere ligak jarrai ditzan (gehienez 2).",
+  "fr": "Mineur : ajoutez sa mère, son père ou son tuteur pour qu'il puisse suivre ses ligues (max. 2).",
+  "gl": "É menor de idade: engade a súa nai, pai ou titor para que poida seguir as súas ligas (máx. 2)."
+ },
+ "Tutor {0}": {
+  "en": "Guardian {0}",
+  "ca": "Tutor {0}",
+  "eu": "{0}. tutorea",
+  "fr": "Tuteur {0}",
+  "gl": "Titor {0}"
+ },
+ "Correo": {
+  "en": "Email",
+  "ca": "Correu",
+  "eu": "Posta elektronikoa",
+  "fr": "E-mail",
+  "gl": "Correo"
+ },
+ "Crear jugador": {
+  "en": "Create player",
+  "ca": "Crea jugador",
+  "eu": "Sortu jokalaria",
+  "fr": "Créer un joueur",
+  "gl": "Crear xogador"
+ },
+ "Correos de madres, padres y tutores": {
+  "en": "Emails of mothers, fathers and guardians",
+  "ca": "Correus de mares, pares i tutors",
+  "eu": "Amen, aiten eta tutoreen posta elektronikoak",
+  "fr": "E-mails des mères, pères et tuteurs",
+  "gl": "Correos de nais, pais e titores"
+ },
+ "Recibirán un enlace para registrarse en tu escuela.": {
+  "en": "They will receive a link to sign up at your school.",
+  "ca": "Rebran un enllaç per registrar-se a la teva escola.",
+  "eu": "Zure eskolan erregistratzeko esteka jasoko dute.",
+  "fr": "Ils recevront un lien pour s'inscrire dans votre école.",
+  "gl": "Recibirán unha ligazón para rexistrarse na túa escola."
+ },
+ "Enviar": {
+  "en": "Send",
+  "ca": "Envia",
+  "eu": "Bidali",
+  "fr": "Envoyer",
+  "gl": "Enviar"
+ },
+ "Buscar jugador…": {
+  "en": "Search player…",
+  "ca": "Cerca jugador…",
+  "eu": "Bilatu jokalaria…",
+  "fr": "Rechercher un joueur…",
+  "gl": "Buscar xogador…"
+ },
+ "Da de alta a tus jugadores y vincula a sus tutores para que sigan sus ligas.": {
+  "en": "Register your players and link their guardians so they can follow their leagues.",
+  "ca": "Dona d'alta els teus jugadors i vincula'n els tutors perquè segueixin les seves lligues.",
+  "eu": "Eman alta zure jokalariak eta lotu haien tutoreak ligak jarrai ditzaten.",
+  "fr": "Inscrivez vos joueurs et associez leurs tuteurs pour qu'ils suivent leurs ligues.",
+  "gl": "Dá de alta os teus xogadores e vincula os seus titores para que sigan as súas ligas."
+ },
+ "uno@correo.com, otro@correo.com": {
+  "en": "one@email.com, other@email.com",
+  "ca": "un@correu.com, altre@correu.com",
+  "eu": "bat@posta.com, beste@posta.com",
+  "fr": "un@email.com, autre@email.com",
+  "gl": "un@correo.com, outro@correo.com"
+ },
+ "Indica nombre y fecha de nacimiento.": {
+  "en": "Enter name and date of birth.",
+  "ca": "Indica nom i data de naixement.",
+  "eu": "Idatzi izena eta jaioteguna.",
+  "fr": "Indiquez le nom et la date de naissance.",
+  "gl": "Indica nome e data de nacemento."
+ },
+ "Revisa los datos de los tutores.": {
+  "en": "Check the guardians' details.",
+  "ca": "Revisa les dades dels tutors.",
+  "eu": "Berrikusi tutoreen datuak.",
+  "fr": "Vérifiez les informations des tuteurs.",
+  "gl": "Revisa os datos dos titores."
+ },
+ "Jugador creado": {
+  "en": "Player created",
+  "ca": "Jugador creat",
+  "eu": "Jokalaria sortuta",
+  "fr": "Joueur créé",
+  "gl": "Xogador creado"
+ },
+ "Indica nombre y un correo válido.": {
+  "en": "Enter a name and a valid email.",
+  "ca": "Indica nom i un correu vàlid.",
+  "eu": "Idatzi izena eta baliozko posta elektroniko bat.",
+  "fr": "Indiquez un nom et un e-mail valide.",
+  "gl": "Indica nome e un correo válido."
+ },
+ "Invitación enviada al tutor": {
+  "en": "Invitation sent to the guardian",
+  "ca": "Invitació enviada al tutor",
+  "eu": "Gonbidapena tutoreari bidali zaio",
+  "fr": "Invitation envoyée au tuteur",
+  "gl": "Convite enviado ao titor"
+ },
+ "{0} invitación(es) enviada(s)": {
+  "en": "{0} invitation(s) sent",
+  "ca": "{0} invitació(ns) enviada(des)",
+  "eu": "{0} gonbidapen bidalita",
+  "fr": "{0} invitation(s) envoyée(s)",
+  "gl": "{0} convite(s) enviado(s)"
+ },
+ "No hay usuarios todavía": {
+  "en": "No users yet",
+  "ca": "Encara no hi ha usuaris",
+  "eu": "Oraindik ez dago erabiltzailerik",
+  "fr": "Aucun utilisateur pour le moment",
+  "gl": "Aínda non hai usuarios"
+ },
+ "Tu escuela necesita tu aceptación para continuar.": {
+  "en": "Your school needs your acceptance to continue.",
+  "ca": "La teva escola necessita la teva acceptació per continuar.",
+  "eu": "Zure eskolak zure onarpena behar du jarraitzeko.",
+  "fr": "Votre école a besoin de votre acceptation pour continuer.",
+  "gl": "A túa escola necesita a túa aceptación para continuar."
+ },
+ "No quedan documentos por firmar. ¡Gracias!": {
+  "en": "No documents left to sign. Thank you!",
+  "ca": "No queden documents per signar. Gràcies!",
+  "eu": "Ez dago sinatzeko dokumenturik. Eskerrik asko!",
+  "fr": "Aucun document à signer. Merci !",
+  "gl": "Non quedan documentos por asinar. Grazas!"
+ },
+ "Nueva versión": {
+  "en": "New version",
+  "ca": "Versió nova",
+  "eu": "Bertsio berria",
+  "fr": "Nouvelle version",
+  "gl": "Versión nova"
+ },
+ "Acepto y firmo": {
+  "en": "I accept and sign",
+  "ca": "Accepto i signo",
+  "eu": "Onartu eta sinatzen dut",
+  "fr": "J'accepte et je signe",
+  "gl": "Acepto e asino"
+ },
+ "Documentos pendientes": {
+  "en": "Pending documents",
+  "ca": "Documents pendents",
+  "eu": "Zain dauden dokumentuak",
+  "fr": "Documents en attente",
+  "gl": "Documentos pendentes"
+ },
+ "Documento firmado": {
+  "en": "Document signed",
+  "ca": "Document signat",
+  "eu": "Dokumentua sinatuta",
+  "fr": "Document signé",
+  "gl": "Documento asinado"
+ },
+ "Mis fichas": {
+  "en": "My profiles",
+  "ca": "Les meves fitxes",
+  "eu": "Nire fitxak",
+  "fr": "Mes fiches",
+  "gl": "As miñas fichas"
+ },
+ "Nacimiento": {
+  "en": "Birth",
+  "ca": "Naixement",
+  "eu": "Jaiotza",
+  "fr": "Naissance",
+  "gl": "Nacemento"
+ },
+ "Categoría": {
+  "en": "Category",
+  "ca": "Categoria",
+  "eu": "Kategoria",
+  "fr": "Catégorie",
+  "gl": "Categoría"
+ },
+ "{0} · {0} años": {
+  "en": "{0} · {0} years old",
+  "ca": "{0} · {0} anys",
+  "eu": "{0} · {0} urte",
+  "fr": "{0} · {0} ans",
+  "gl": "{0} · {0} anos"
+ },
+ "Mano": {
+  "en": "Hand",
+  "ca": "Mà",
+  "eu": "Eskua",
+  "fr": "Main",
+  "gl": "Man"
+ },
+ "Consentimiento de tratamiento de datos (menor de 14)": {
+  "en": "Data processing consent (under 14)",
+  "ca": "Consentiment de tractament de dades (menor de 14)",
+  "eu": "Datuak tratatzeko baimena (14 urtetik beherakoa)",
+  "fr": "Consentement au traitement des données (moins de 14 ans)",
+  "gl": "Consentimento de tratamento de datos (menor de 14)"
+ },
+ "Otorgar": {
+  "en": "Grant",
+  "ca": "Atorga",
+  "eu": "Eman",
+  "fr": "Accorder",
+  "gl": "Outorgar"
+ },
+ "Retirar": {
+  "en": "Withdraw",
+  "ca": "Retira",
+  "eu": "Kendu",
+  "fr": "Retirer",
+  "gl": "Retirar"
+ },
+ "No tienes fichas todavía": {
+  "en": "You have no profiles yet",
+  "ca": "Encara no tens fitxes",
+  "eu": "Oraindik ez duzu fitxarik",
+  "fr": "Vous n'avez pas encore de fiche",
+  "gl": "Aínda non tes fichas"
+ },
+ "Tu escuela creará tu ficha o la de tus hijos al darte de alta.": {
+  "en": "Your school will create your profile or your children's when you are registered.",
+  "ca": "La teva escola crearà la teva fitxa o la dels teus fills en donar-te d'alta.",
+  "eu": "Zure eskolak zure fitxa edo zure seme-alaben fitxa sortuko du alta ematean.",
+  "fr": "Votre école créera votre fiche ou celle de vos enfants lors de votre inscription.",
+  "gl": "A túa escola creará a túa ficha ou a dos teus fillos ao darte de alta."
+ },
+ "Indica el nombre y la fecha de nacimiento.": {
+  "en": "Enter the name and date of birth.",
+  "ca": "Indica el nom i la data de naixement.",
+  "eu": "Idatzi izena eta jaioteguna.",
+  "fr": "Indiquez le nom et la date de naissance.",
+  "gl": "Indica o nome e a data de nacemento."
+ },
+ "¿Eliminar a {0}?": {
+  "en": "Delete {0}?",
+  "ca": "Eliminar {0}?",
+  "eu": "{0} ezabatu?",
+  "fr": "Supprimer {0} ?",
+  "gl": "Eliminar a {0}?"
+ },
+ "Se eliminarán su ficha y sus datos de la escuela.": {
+  "en": "Their profile and school data will be deleted.",
+  "ca": "Se n'eliminaran la fitxa i les dades de l'escola.",
+  "eu": "Bere fitxa eta eskolako datuak ezabatuko dira.",
+  "fr": "Sa fiche et ses données de l'école seront supprimées.",
+  "gl": "Eliminaranse a súa ficha e os seus datos da escola."
+ },
+ "Ficha eliminada": {
+  "en": "Profile deleted",
+  "ca": "Fitxa eliminada",
+  "eu": "Fitxa ezabatuta",
+  "fr": "Fiche supprimée",
+  "gl": "Ficha eliminada"
+ },
+ "Tipo de competición": {
+  "en": "Competition type",
+  "ca": "Tipus de competició",
+  "eu": "Lehiaketa mota",
+  "fr": "Type de compétition",
+  "gl": "Tipo de competición"
+ },
+ "Formato": {
+  "en": "Format",
+  "ca": "Format",
+  "eu": "Formatua",
+  "fr": "Format",
+  "gl": "Formato"
+ },
+ "Inicio": {
+  "en": "Start",
+  "ca": "Inici",
+  "eu": "Hasiera",
+  "fr": "Début",
+  "gl": "Inicio"
+ },
+ "Fin": {
+  "en": "End",
+  "ca": "Fi",
+  "eu": "Amaiera",
+  "fr": "Fin",
+  "gl": "Fin"
+ },
+ "Visibilidad": {
+  "en": "Visibility",
+  "ca": "Visibilitat",
+  "eu": "Ikusgaitasuna",
+  "fr": "Visibilité",
+  "gl": "Visibilidade"
+ },
+ "Pública": {
+  "en": "Public",
+  "ca": "Pública",
+  "eu": "Publikoa",
+  "fr": "Publique",
+  "gl": "Pública"
+ },
+ "Solo por invitación": {
+  "en": "Invitation only",
+  "ca": "Només per invitació",
+  "eu": "Gonbidapenez soilik",
+  "fr": "Sur invitation uniquement",
+  "gl": "Só por convite"
+ },
+ "Categoría de edad de los equipos": {
+  "en": "Age category of the teams",
+  "ca": "Categoria d'edat dels equips",
+  "eu": "Taldeen adin kategoria",
+  "fr": "Catégorie d'âge des équipes",
+  "gl": "Categoría de idade dos equipos"
+ },
+ "Reglas del marcador": {
+  "en": "Scoring rules",
+  "ca": "Regles del marcador",
+  "eu": "Markagailuaren arauak",
+  "fr": "Règles du score",
+  "gl": "Regras do marcador"
+ },
+ "Al mejor de (sets)": {
+  "en": "Best of (sets)",
+  "ca": "Al millor de (sets)",
+  "eu": "Zenbat setetan irabazi (setak)",
+  "fr": "Au meilleur de (sets)",
+  "gl": "Ao mellor de (sets)"
+ },
+ "Súper tie-break en el set decisivo": {
+  "en": "Super tie-break in the deciding set",
+  "ca": "Súper tie-break al set decisiu",
+  "eu": "Super tie-break set erabakigarrian",
+  "fr": "Super tie-break au set décisif",
+  "gl": "Super tie-break no set decisivo"
+ },
+ "Liga de otoño 2026": {
+  "en": "Autumn league 2026",
+  "ca": "Lliga de tardor 2026",
+  "eu": "2026ko udazkeneko liga",
+  "fr": "Ligue d'automne 2026",
+  "gl": "Liga de outono 2026"
+ },
+ "Indica el nombre de la liga.": {
+  "en": "Enter the league name.",
+  "ca": "Indica el nom de la lliga.",
+  "eu": "Idatzi ligaren izena.",
+  "fr": "Indiquez le nom de la ligue.",
+  "gl": "Indica o nome da liga."
+ },
+ "Liga creada": {
+  "en": "League created",
+  "ca": "Lliga creada",
+  "eu": "Liga sortuta",
+  "fr": "Ligue créée",
+  "gl": "Liga creada"
+ },
+ "Equipo de organización": {
+  "en": "Organizing team",
+  "ca": "Equip d'organització",
+  "eu": "Antolakuntza taldea",
+  "fr": "Équipe d'organisation",
+  "gl": "Equipo de organización"
+ },
+ "Personas que pueden crear y gestionar ligas en tu organización.": {
+  "en": "People who can create and manage leagues in your organization.",
+  "ca": "Persones que poden crear i gestionar lligues a la teva organització.",
+  "eu": "Zure erakundean ligak sortu eta kudeatu ditzaketen pertsonak.",
+  "fr": "Personnes pouvant créer et gérer des ligues dans votre organisation.",
+  "gl": "Persoas que poden crear e xestionar ligas na túa organización."
+ },
+ "Organizador": {
+  "en": "Organizer",
+  "ca": "Organitzador",
+  "eu": "Antolatzailea",
+  "fr": "Organisateur",
+  "gl": "Organizador"
+ },
+ "Todavía no hay más organizadores": {
+  "en": "No other organizers yet",
+  "ca": "Encara no hi ha més organitzadors",
+  "eu": "Oraindik ez dago antolatzaile gehiagorik",
+  "fr": "Aucun autre organisateur pour le moment",
+  "gl": "Aínda non hai máis organizadores"
+ },
+ "La liga está {0}: algunas reglas ya no se pueden cambiar.": {
+  "en": "The league is {0}: some rules can no longer be changed.",
+  "ca": "La lliga està {0}: algunes regles ja no es poden canviar.",
+  "eu": "Liga {0} dago: arau batzuk ezin dira jada aldatu.",
+  "fr": "La ligue est {0} : certaines règles ne peuvent plus être modifiées.",
+  "gl": "A liga está {0}: algunhas regras xa non se poden cambiar."
+ },
+ "Guardar categoría": {
+  "en": "Save category",
+  "ca": "Desa la categoria",
+  "eu": "Gorde kategoria",
+  "fr": "Enregistrer la catégorie",
+  "gl": "Gardar categoría"
+ },
+ "Al mejor de": {
+  "en": "Best of",
+  "ca": "Al millor de",
+  "eu": "Zenbat setetan irabazi",
+  "fr": "Au meilleur de",
+  "gl": "Ao mellor de"
+ },
+ "Guardar marcador": {
+  "en": "Save scoring",
+  "ca": "Desa el marcador",
+  "eu": "Gorde markagailua",
+  "fr": "Enregistrer le score",
+  "gl": "Gardar marcador"
+ },
+ "Guardar puntuación": {
+  "en": "Save points",
+  "ca": "Desa la puntuació",
+  "eu": "Gorde puntuazioa",
+  "fr": "Enregistrer les points",
+  "gl": "Gardar puntuación"
+ },
+ "Criterios de desempate": {
+  "en": "Tie-break criteria",
+  "ca": "Criteris de desempat",
+  "eu": "Berdinketa-hausteko irizpideak",
+  "fr": "Critères de départage",
+  "gl": "Criterios de desempate"
+ },
+ "Se aplican por orden cuando dos equipos empatan a puntos.": {
+  "en": "Applied in order when two teams are tied on points.",
+  "ca": "S'apliquen per ordre quan dos equips empaten a punts.",
+  "eu": "Ordenaren arabera aplikatzen dira bi talde puntuetan berdinduta daudenean.",
+  "fr": "Appliqués dans l'ordre lorsque deux équipes sont à égalité de points.",
+  "gl": "Aplícanse por orde cando dous equipos empatan a puntos."
+ },
+ "Guardar desempate": {
+  "en": "Save tie-break",
+  "ca": "Desa el desempat",
+  "eu": "Gorde berdinketa-haustea",
+  "fr": "Enregistrer le départage",
+  "gl": "Gardar desempate"
+ },
+ "Categorías de la liga": {
+  "en": "League categories",
+  "ca": "Categories de la lliga",
+  "eu": "Ligaren kategoriak",
+  "fr": "Catégories de la ligue",
+  "gl": "Categorías da liga"
+ },
+ "Opcional: divide la liga en categorías (género, edad, nivel). Cada equipo elegirá una al inscribirse.": {
+  "en": "Optional: split the league into categories (gender, age, level). Each team will pick one when enrolling.",
+  "ca": "Opcional: divideix la lliga en categories (gènere, edat, nivell). Cada equip en triarà una en inscriure's.",
+  "eu": "Aukerakoa: banatu liga kategoriatan (generoa, adina, maila). Talde bakoitzak bat aukeratuko du izena ematean.",
+  "fr": "Facultatif : divisez la ligue en catégories (genre, âge, niveau). Chaque équipe en choisira une en s'inscrivant.",
+  "gl": "Opcional: divide a liga en categorías (xénero, idade, nivel). Cada equipo escollerá unha ao inscribirse."
+ },
+ "Edad mín.": {
+  "en": "Min. age",
+  "ca": "Edat mín.",
+  "eu": "Gutxieneko adina",
+  "fr": "Âge min.",
+  "gl": "Idade mín."
+ },
+ "Edad máx.": {
+  "en": "Max. age",
+  "ca": "Edat màx.",
+  "eu": "Gehieneko adina",
+  "fr": "Âge max.",
+  "gl": "Idade máx."
+ },
+ "Añadir categoría": {
+  "en": "Add category",
+  "ca": "Afegeix categoria",
+  "eu": "Gehitu kategoria",
+  "fr": "Ajouter une catégorie",
+  "gl": "Engadir categoría"
+ },
+ "Personas que gestionan solo esta liga (no crean ligas ni invitan a otros).": {
+  "en": "People who manage only this league (they can't create leagues or invite others).",
+  "ca": "Persones que gestionen només aquesta lliga (no creen lligues ni conviden altres persones).",
+  "eu": "Liga hau bakarrik kudeatzen duten pertsonak (ez dituzte ligak sortzen ezta beste inor gonbidatzen).",
+  "fr": "Personnes qui gèrent uniquement cette ligue (elles ne créent pas de ligues et n'invitent personne).",
+  "gl": "Persoas que xestionan só esta liga (non crean ligas nin convidan a outras persoas)."
+ },
+ "Sub-12 masculino": {
+  "en": "Under-12 boys",
+  "ca": "Sub-12 masculí",
+  "eu": "12 urte azpikoak, gizonezkoak",
+  "fr": "Moins de 12 ans masculin",
+  "gl": "Sub-12 masculino"
+ },
+ "Iniciación": {
+  "en": "Beginner",
+  "ca": "Iniciació",
+  "eu": "Hastapena",
+  "fr": "Initiation",
+  "gl": "Iniciación"
+ },
+ "correo@ejemplo.com": {
+  "en": "email@example.com",
+  "ca": "correu@exemple.com",
+  "eu": "posta@adibidea.com",
+  "fr": "email@exemple.com",
+  "gl": "correo@exemplo.com"
+ },
+ "¿Eliminar la categoría?": {
+  "en": "Delete the category?",
+  "ca": "Eliminar la categoria?",
+  "eu": "Kategoria ezabatu?",
+  "fr": "Supprimer la catégorie ?",
+  "gl": "Eliminar a categoría?"
+ },
+ "Se crearán los emparejamientos con los equipos aceptados. Tras generarlo, la liga pasará a «en curso».": {
+  "en": "Pairings will be created with the accepted teams. After generating, the league will move to \"in progress\".",
+  "ca": "Es crearan els emparellaments amb els equips acceptats. Un cop generat, la lliga passarà a «en curs».",
+  "eu": "Onartutako taldeekin parekatzeak sortuko dira. Sortu ondoren, liga «martxan» egoerara pasako da.",
+  "fr": "Les rencontres seront créées avec les équipes acceptées. Une fois générées, la ligue passera « en cours ».",
+  "gl": "Crearanse os emparellamentos cos equipos aceptados. Tras xeralo, a liga pasará a «en curso»."
+ },
+ "Publica la liga y acepta las inscripciones antes de generar el calendario.": {
+  "en": "Publish the league and accept enrollments before generating the schedule.",
+  "ca": "Publica la lliga i accepta les inscripcions abans de generar el calendari.",
+  "eu": "Argitaratu liga eta onartu izen-emateak egutegia sortu aurretik.",
+  "fr": "Publiez la ligue et acceptez les inscriptions avant de générer le calendrier.",
+  "gl": "Publica a liga e acepta as inscricións antes de xerar o calendario."
+ },
+ "Vueltas": {
+  "en": "Rounds",
+  "ca": "Voltes",
+  "eu": "Itzuliak",
+  "fr": "Tours",
+  "gl": "Voltas"
+ },
+ "Solo ida": {
+  "en": "Single round",
+  "ca": "Només anada",
+  "eu": "Joaldia bakarrik",
+  "fr": "Aller simple",
+  "gl": "Só ida"
+ },
+ "Nº de grupos": {
+  "en": "No. of groups",
+  "ca": "Nre. de grups",
+  "eu": "Talde kopurua",
+  "fr": "Nb de groupes",
+  "gl": "N.º de grupos"
+ },
+ "Partidos individuales": {
+  "en": "Singles matches",
+  "ca": "Partits individuals",
+  "eu": "Banakako partidak",
+  "fr": "Matchs en simple",
+  "gl": "Partidos individuais"
+ },
+ "Partidos de dobles": {
+  "en": "Doubles matches",
+  "ca": "Partits de dobles",
+  "eu": "Binakako partidak",
+  "fr": "Matchs en double",
+  "gl": "Partidos de dobres"
+ },
+ "Fase final": {
+  "en": "Final stage",
+  "ca": "Fase final",
+  "eu": "Azken fasea",
+  "fr": "Phase finale",
+  "gl": "Fase final"
+ },
+ "La fase de liga ha terminado. Genera el cuadro eliminatorio con los mejores de cada grupo.": {
+  "en": "The league stage is over. Generate the knockout bracket with the best of each group.",
+  "ca": "La fase de lliga ha acabat. Genera el quadre eliminatori amb els millors de cada grup.",
+  "eu": "Liga fasea amaitu da. Sortu kanporaketa-koadroa talde bakoitzeko onenekin.",
+  "fr": "La phase de ligue est terminée. Générez le tableau à élimination avec les meilleurs de chaque groupe.",
+  "gl": "A fase de liga rematou. Xera o cadro eliminatorio cos mellores de cada grupo."
+ },
+ "Clasifican por grupo": {
+  "en": "Qualify per group",
+  "ca": "Es classifiquen per grup",
+  "eu": "Talde bakoitzeko sailkatuak",
+  "fr": "Qualifiés par groupe",
+  "gl": "Clasifican por grupo"
+ },
+ "Generar fase final": {
+  "en": "Generate final stage",
+  "ca": "Genera la fase final",
+  "eu": "Sortu azken fasea",
+  "fr": "Générer la phase finale",
+  "gl": "Xerar fase final"
+ },
+ "Automático": {
+  "en": "Automatic",
+  "ca": "Automàtic",
+  "eu": "Automatikoa",
+  "fr": "Automatique",
+  "gl": "Automático"
+ },
+ "Calendario generado ({0} encuentros)": {
+  "en": "Schedule generated ({0} fixtures)",
+  "ca": "Calendari generat ({0} encontres)",
+  "eu": "Egutegia sortuta ({0} norgehiagoka)",
+  "fr": "Calendrier généré ({0} rencontres)",
+  "gl": "Calendario xerado ({0} encontros)"
+ },
+ "Fase final generada ({0} encuentros)": {
+  "en": "Final stage generated ({0} fixtures)",
+  "ca": "Fase final generada ({0} encontres)",
+  "eu": "Azken fasea sortuta ({0} norgehiagoka)",
+  "fr": "Phase finale générée ({0} rencontres)",
+  "gl": "Fase final xerada ({0} encontros)"
+ },
+ "Abrir inscripción": {
+  "en": "Open enrollment",
+  "ca": "Obre la inscripció",
+  "eu": "Ireki izen-ematea",
+  "fr": "Ouvrir les inscriptions",
+  "gl": "Abrir inscrición"
+ },
+ "Reabrir": {
+  "en": "Reopen",
+  "ca": "Reobre",
+  "eu": "Berrireki",
+  "fr": "Rouvrir",
+  "gl": "Reabrir"
+ },
+ "victoria / empate / derrota": {
+  "en": "win / draw / loss",
+  "ca": "victòria / empat / derrota",
+  "eu": "garaipena / berdinketa / porrota",
+  "fr": "victoire / nul / défaite",
+  "gl": "vitoria / empate / derrota"
+ },
+ "Encuentros": {
+  "en": "Fixtures",
+  "ca": "Encontres",
+  "eu": "Norgehiagokak",
+  "fr": "Rencontres",
+  "gl": "Encontros"
+ },
+ "{0} equipos clasificados": {
+  "en": "{0} teams qualified",
+  "ca": "{0} equips classificats",
+  "eu": "{0} talde sailkatu dira",
+  "fr": "{0} équipes qualifiées",
+  "gl": "{0} equipos clasificados"
+ },
+ "La clasificación aparecerá cuando haya resultados": {
+  "en": "Standings will appear once there are results",
+  "ca": "La classificació apareixerà quan hi hagi resultats",
+  "eu": "Sailkapena emaitzak daudenean agertuko da",
+  "fr": "Le classement apparaîtra dès qu'il y aura des résultats",
+  "gl": "A clasificación aparecerá cando haxa resultados"
+ },
+ "No se encontró la liga o no tienes acceso a ella.": {
+  "en": "League not found or you don't have access to it.",
+  "ca": "No s'ha trobat la lliga o no hi tens accés.",
+  "eu": "Ez da liga aurkitu edo ez duzu sarbiderik.",
+  "fr": "Ligue introuvable ou vous n'y avez pas accès.",
+  "gl": "Non se atopou a liga ou non tes acceso a ela."
+ },
+ "¿Abrir la inscripción?": {
+  "en": "Open enrollment?",
+  "ca": "Obrir la inscripció?",
+  "eu": "Izen-ematea ireki?",
+  "fr": "Ouvrir les inscriptions ?",
+  "gl": "Abrir a inscrición?"
+ },
+ "La liga será visible para las escuelas que puedan inscribirse.": {
+  "en": "The league will be visible to schools that can enroll.",
+  "ca": "La lliga serà visible per a les escoles que s'hi puguin inscriure.",
+  "eu": "Liga izena eman dezaketen eskolentzat ikusgai egongo da.",
+  "fr": "La ligue sera visible pour les écoles pouvant s'inscrire.",
+  "gl": "A liga será visible para as escolas que poidan inscribirse."
+ },
+ "¿Finalizar la liga?": {
+  "en": "Finish the league?",
+  "ca": "Finalitzar la lliga?",
+  "eu": "Liga amaitu?",
+  "fr": "Terminer la ligue ?",
+  "gl": "Finalizar a liga?"
+ },
+ "Se cerrará la competición. Podrás reabrirla si hace falta.": {
+  "en": "The competition will be closed. You can reopen it if needed.",
+  "ca": "Es tancarà la competició. Podràs reobrir-la si cal.",
+  "eu": "Lehiaketa itxiko da. Beharrezkoa bada, berriro ireki ahal izango duzu.",
+  "fr": "La compétition sera clôturée. Vous pourrez la rouvrir si besoin.",
+  "gl": "Pecharase a competición. Poderás reabrila se fai falta."
+ },
+ "Finalizar": {
+  "en": "Finish",
+  "ca": "Finalitza",
+  "eu": "Amaitu",
+  "fr": "Terminer",
+  "gl": "Finalizar"
+ },
+ "Solicitudes de equipos": {
+  "en": "Team requests",
+  "ca": "Sol·licituds d'equips",
+  "eu": "Taldeen eskaerak",
+  "fr": "Demandes d'équipes",
+  "gl": "Solicitudes de equipos"
+ },
+ "Escuelas invitadas": {
+  "en": "Invited schools",
+  "ca": "Escoles convidades",
+  "eu": "Gonbidatutako eskolak",
+  "fr": "Écoles invitées",
+  "gl": "Escolas convidadas"
+ },
+ "No has invitado a ninguna escuela.": {
+  "en": "You haven't invited any school.",
+  "ca": "No has convidat cap escola.",
+  "eu": "Ez duzu eskolarik gonbidatu.",
+  "fr": "Vous n'avez invité aucune école.",
+  "gl": "Non convidaches ningunha escola."
+ },
+ "Invitación enviada": {
+  "en": "Invitation sent",
+  "ca": "Invitació enviada",
+  "eu": "Gonbidapena bidalita",
+  "fr": "Invitation envoyée",
+  "gl": "Convite enviado"
+ },
+ "Aún no hay ligas": {
+  "en": "No leagues yet",
+  "ca": "Encara no hi ha lligues",
+  "eu": "Oraindik ez dago ligarik",
+  "fr": "Aucune ligue pour le moment",
+  "gl": "Aínda non hai ligas"
+ },
+ "Crea tu primera liga, abre la inscripción y genera el calendario.": {
+  "en": "Create your first league, open enrollment and generate the schedule.",
+  "ca": "Crea la teva primera lliga, obre la inscripció i genera el calendari.",
+  "eu": "Sortu zure lehen liga, ireki izen-ematea eta sortu egutegia.",
+  "fr": "Créez votre première ligue, ouvrez les inscriptions et générez le calendrier.",
+  "gl": "Crea a túa primeira liga, abre a inscrición e xera o calendario."
+ },
+ "{0} admin.": {
+  "en": "{0} admin.",
+  "ca": "{0} admin.",
+  "eu": "{0} admin.",
+  "fr": "{0} admin.",
+  "gl": "{0} admin."
+ },
+ "Aún no hay organizaciones": {
+  "en": "No organizations yet",
+  "ca": "Encara no hi ha organitzacions",
+  "eu": "Oraindik ez dago erakunderik",
+  "fr": "Aucune organisation pour le moment",
+  "gl": "Aínda non hai organizacións"
+ },
+ "No hay ligas": {
+  "en": "No leagues",
+  "ca": "No hi ha lligues",
+  "eu": "Ez dago ligarik",
+  "fr": "Aucune ligue",
+  "gl": "Non hai ligas"
+ },
+ "Indica el nombre.": {
+  "en": "Enter the name.",
+  "ca": "Indica el nom.",
+  "eu": "Idatzi izena.",
+  "fr": "Indiquez le nom.",
+  "gl": "Indica o nome."
+ },
+ "Organización creada": {
+  "en": "Organization created",
+  "ca": "Organització creada",
+  "eu": "Erakundea sortuta",
+  "fr": "Organisation créée",
+  "gl": "Organización creada"
+ },
+ "Correo(s) electrónico(s)": {
+  "en": "Email(s)",
+  "ca": "Correu(s) electrònic(s)",
+  "eu": "Posta elektronikoa(k)",
+  "fr": "E-mail(s)",
+  "gl": "Correo(s) electrónico(s)"
+ },
+ "Recibirán un enlace para crear su cuenta. Puedes pegar varios separados por comas o saltos de línea.": {
+  "en": "They will receive a link to create their account. You can paste several separated by commas or line breaks.",
+  "ca": "Rebran un enllaç per crear el seu compte. Pots enganxar-ne diversos separats per comes o salts de línia.",
+  "eu": "Kontua sortzeko esteka jasoko dute. Hainbat itsatsi ditzakezu komaz edo lerro-jauziz bereizita.",
+  "fr": "Ils recevront un lien pour créer leur compte. Vous pouvez en coller plusieurs séparés par des virgules ou des retours à la ligne.",
+  "gl": "Recibirán unha ligazón para crear a súa conta. Podes pegar varios separados por comas ou saltos de liña."
+ },
+ "Introduce correos válidos.": {
+  "en": "Enter valid emails.",
+  "ca": "Introdueix correus vàlids.",
+  "eu": "Sartu baliozko posta elektronikoak.",
+  "fr": "Saisissez des e-mails valides.",
+  "gl": "Introduce correos válidos."
+ },
+ "Elige a qué jugador corresponde la invitación.": {
+  "en": "Choose which player the invitation is for.",
+  "ca": "Tria a quin jugador correspon la invitació.",
+  "eu": "Aukeratu gonbidapena zein jokalarirentzat den.",
+  "fr": "Choisissez à quel joueur correspond l'invitation.",
+  "gl": "Escolle a que xogador corresponde o convite."
+ },
+ "Convocatorias por responder": {
+  "en": "Call-ups to answer",
+  "ca": "Convocatòries per respondre",
+  "eu": "Erantzuteko deialdiak",
+  "fr": "Convocations à confirmer",
+  "gl": "Convocatorias por responder"
+ },
+ "Asisto": {
+  "en": "I'll attend",
+  "ca": "Assisteixo",
+  "eu": "Joango naiz",
+  "fr": "J'y vais",
+  "gl": "Asisto"
+ },
+ "No asisto": {
+  "en": "I won't attend",
+  "ca": "No assisteixo",
+  "eu": "Ez naiz joango",
+  "fr": "Je n'y vais pas",
+  "gl": "Non asisto"
+ },
+ "Entreno · {0}": {
+  "en": "Training · {0}",
+  "ca": "Entrenament · {0}",
+  "eu": "Entrenamendua · {0}",
+  "fr": "Entraînement · {0}",
+  "gl": "Adestramento · {0}"
+ },
+ "Pulsa otro día del calendario para ver sus partidos y entrenos.": {
+  "en": "Tap another day on the calendar to see its matches and trainings.",
+  "ca": "Prem un altre dia del calendari per veure'n els partits i entrenaments.",
+  "eu": "Sakatu egutegiko beste egun bat bere partidak eta entrenamenduak ikusteko.",
+  "fr": "Touchez un autre jour du calendrier pour voir ses matchs et entraînements.",
+  "gl": "Preme outro día do calendario para ver os seus partidos e adestramentos."
+ },
+ "Próximos eventos": {
+  "en": "Upcoming events",
+  "ca": "Propers esdeveniments",
+  "eu": "Hurrengo ekitaldiak",
+  "fr": "Prochains événements",
+  "gl": "Próximos eventos"
+ },
+ "No hay eventos próximos": {
+  "en": "No upcoming events",
+  "ca": "No hi ha esdeveniments propers",
+  "eu": "Ez dago hurrengo ekitaldirik",
+  "fr": "Aucun événement à venir",
+  "gl": "Non hai eventos próximos"
+ },
+ "Sets": {
+  "en": "Sets",
+  "ca": "Sets",
+  "eu": "Setak",
+  "fr": "Sets",
+  "gl": "Sets"
+ },
+ "Juegos": {
+  "en": "Games",
+  "ca": "Jocs",
+  "eu": "Jokoak",
+  "fr": "Jeux",
+  "gl": "Xogos"
+ },
+ "No hay convocatoria disponible para este partido.": {
+  "en": "No call-up available for this match.",
+  "ca": "No hi ha convocatòria disponible per a aquest partit.",
+  "eu": "Ez dago deialdirik partida honetarako.",
+  "fr": "Aucune convocation disponible pour ce match.",
+  "gl": "Non hai convocatoria dispoñible para este partido."
+ },
+ "Editar convocatoria": {
+  "en": "Edit call-up",
+  "ca": "Edita la convocatòria",
+  "eu": "Editatu deialdia",
+  "fr": "Modifier la convocation",
+  "gl": "Editar convocatoria"
+ },
+ "Sin jugadores convocados todavía": {
+  "en": "No players called up yet",
+  "ca": "Encara no hi ha jugadors convocats",
+  "eu": "Oraindik ez dago deitutako jokalaririk",
+  "fr": "Aucun joueur convoqué pour le moment",
+  "gl": "Aínda non hai xogadores convocados"
+ },
+ "Convocatoria guardada": {
+  "en": "Call-up saved",
+  "ca": "Convocatòria desada",
+  "eu": "Deialdia gordeta",
+  "fr": "Convocation enregistrée",
+  "gl": "Convocatoria gardada"
+ },
+ "Aún no participas en ninguna liga": {
+  "en": "You're not in any league yet",
+  "ca": "Encara no participes en cap lliga",
+  "eu": "Oraindik ez zara ligarik batean parte hartzen",
+  "fr": "Vous ne participez à aucune ligue pour le moment",
+  "gl": "Aínda non participas en ningunha liga"
+ },
+ "Cuando tu equipo se inscriba en una liga, aparecerá aquí.": {
+  "en": "When your team enrolls in a league, it will appear here.",
+  "ca": "Quan el teu equip s'inscrigui en una lliga, apareixerà aquí.",
+  "eu": "Zure taldea liga batean izena ematen duenean, hemen agertuko da.",
+  "fr": "Quand votre équipe s'inscrira à une ligue, elle apparaîtra ici.",
+  "gl": "Cando o teu equipo se inscriba nunha liga, aparecerá aquí."
+ },
+ "Juega: {0}": {
+  "en": "Plays: {0}",
+  "ca": "Juga: {0}",
+  "eu": "Jokatzen du: {0}",
+  "fr": "Joue : {0}",
+  "gl": "Xoga: {0}"
+ },
+ "Aún no tienes equipo en esta liga": {
+  "en": "You don't have a team in this league yet",
+  "ca": "Encara no tens equip en aquesta lliga",
+  "eu": "Oraindik ez duzu talderik liga honetan",
+  "fr": "Vous n'avez pas encore d'équipe dans cette ligue",
+  "gl": "Aínda non tes equipo nesta liga"
+ },
+ "Aún no hay calendario": {
+  "en": "No schedule yet",
+  "ca": "Encara no hi ha calendari",
+  "eu": "Oraindik ez dago egutegirik",
+  "fr": "Pas encore de calendrier",
+  "gl": "Aínda non hai calendario"
+ },
+ "El organizador lo generará cuando se cierren las inscripciones.": {
+  "en": "The organizer will generate it when enrollment closes.",
+  "ca": "L'organitzador el generarà quan es tanquin les inscripcions.",
+  "eu": "Antolatzaileak sortuko du izen-ematea itxi denean.",
+  "fr": "L'organisateur le générera à la clôture des inscriptions.",
+  "gl": "O organizador xerarao cando se pechen as inscricións."
+ },
+ "Todavía no hay resultados confirmados": {
+  "en": "No confirmed results yet",
+  "ca": "Encara no hi ha resultats confirmats",
+  "eu": "Oraindik ez dago baieztatutako emaitzarik",
+  "fr": "Aucun résultat confirmé pour le moment",
+  "gl": "Aínda non hai resultados confirmados"
+ },
+ "Un equipo no se presentó.": {
+  "en": "A team didn't show up.",
+  "ca": "Un equip no es va presentar.",
+  "eu": "Talde bat ez zen aurkeztu.",
+  "fr": "Une équipe ne s'est pas présentée.",
+  "gl": "Un equipo non se presentou."
+ },
+ "¿Quién no se presentó?": {
+  "en": "Who didn't show up?",
+  "ca": "Qui no es va presentar?",
+  "eu": "Nor ez zen aurkeztu?",
+  "fr": "Qui ne s'est pas présenté ?",
+  "gl": "Quen non se presentou?"
+ },
+ "Sets a {0} juegos · al mejor de {0}": {
+  "en": "Sets to {0} games · best of {0}",
+  "ca": "Sets a {0} jocs · al millor de {0}",
+  "eu": "Setak {0} jokotara · {0} setetatik onena",
+  "fr": "Sets en {0} jeux · au meilleur de {0}",
+  "gl": "Sets a {0} xogos · ao mellor de {0}"
+ },
+ "· súper tie-break a 10": {
+  "en": "· super tie-break to 10",
+  "ca": "· súper tie-break a 10",
+  "eu": "· super tie-break 10era",
+  "fr": "· super tie-break à 10",
+  "gl": "· super tie-break a 10"
+ },
+ "Partido {0}": {
+  "en": "Match {0}",
+  "ca": "Partit {0}",
+  "eu": "{0}. partida",
+  "fr": "Match {0}",
+  "gl": "Partido {0}"
+ },
+ "Jugador…": {
+  "en": "Player…",
+  "ca": "Jugador…",
+  "eu": "Jokalaria…",
+  "fr": "Joueur…",
+  "gl": "Xogador…"
+ },
+ "Sin plantilla visible": {
+  "en": "No visible squad",
+  "ca": "Sense plantilla visible",
+  "eu": "Plantilla ikusgairik ez",
+  "fr": "Aucun effectif visible",
+  "gl": "Sen plantilla visible"
+ },
+ "Completa los marcadores del partido {0}.": {
+  "en": "Complete the scores of match {0}.",
+  "ca": "Completa els marcadors del partit {0}.",
+  "eu": "Osatu {0}. partidaren markagailuak.",
+  "fr": "Complétez les scores du match {0}.",
+  "gl": "Completa os marcadores do partido {0}."
+ },
+ "Un set no puede acabar en empate (partido {0}).": {
+  "en": "A set can't end in a tie (match {0}).",
+  "ca": "Un set no pot acabar en empat (partit {0}).",
+  "eu": "Set bat ezin da berdinketan amaitu ({0}. partida).",
+  "fr": "Un set ne peut pas finir sur une égalité (match {0}).",
+  "gl": "Un set non pode acabar en empate (partido {0})."
+ },
+ "El set {0} del partido {0} no es un marcador posible.": {
+  "en": "Set {0} of match {0} is not a possible score.",
+  "ca": "El set {0} del partit {0} no és un marcador possible.",
+  "eu": "{0}. partidako {0}. set-a ez da markagailu posible bat.",
+  "fr": "Le set {0} du match {0} n'est pas un score possible.",
+  "gl": "O set {0} do partido {0} non é un marcador posible."
+ },
+ "El partido {0} aún no tiene ganador.": {
+  "en": "Match {0} has no winner yet.",
+  "ca": "El partit {0} encara no té guanyador.",
+  "eu": "{0}. partidak oraindik ez du irabazlerik.",
+  "fr": "Le match {0} n'a pas encore de vainqueur.",
+  "gl": "O partido {0} aínda non ten gañador."
+ },
+ "Elige los jugadores locales del partido {0}.": {
+  "en": "Choose the home players for match {0}.",
+  "ca": "Tria els jugadors locals del partit {0}.",
+  "eu": "Aukeratu {0}. partidako jokalari lokalak.",
+  "fr": "Choisissez les joueurs locaux du match {0}.",
+  "gl": "Escolle os xogadores locais do partido {0}."
+ },
+ "Añade al menos un set con marcador.": {
+  "en": "Add at least one set with a score.",
+  "ca": "Afegeix almenys un set amb marcador.",
+  "eu": "Gehitu gutxienez set bat markagailuarekin.",
+  "fr": "Ajoutez au moins un set avec un score.",
+  "gl": "Engade polo menos un set con marcador."
+ },
+ "Resultado guardado": {
+  "en": "Result saved",
+  "ca": "Resultat desat",
+  "eu": "Emaitza gordeta",
+  "fr": "Résultat enregistré",
+  "gl": "Resultado gardado"
+ },
+ "Progreso de la liga": {
+  "en": "League progress",
+  "ca": "Progrés de la lliga",
+  "eu": "Ligaren aurrerapena",
+  "fr": "Progression de la ligue",
+  "gl": "Progreso da liga"
+ },
+ "{0} jugados": {
+  "en": "{0} played",
+  "ca": "{0} jugats",
+  "eu": "{0} jokatuta",
+  "fr": "{0} joués",
+  "gl": "{0} xogados"
+ },
+ "{0} pendientes": {
+  "en": "{0} pending",
+  "ca": "{0} pendents",
+  "eu": "{0} zain",
+  "fr": "{0} en attente",
+  "gl": "{0} pendentes"
+ },
+ "Marcar leídas": {
+  "en": "Mark as read",
+  "ca": "Marca com a llegides",
+  "eu": "Markatu irakurritako gisa",
+  "fr": "Marquer comme lues",
+  "gl": "Marcar como lidas"
+ },
+ "No tienes notificaciones": {
+  "en": "You have no notifications",
+  "ca": "No tens notificacions",
+  "eu": "Ez duzu jakinarazpenik",
+  "fr": "Vous n'avez pas de notifications",
+  "gl": "Non tes notificacións"
+ },
+ "Entre escuelas": {
+  "en": "Between schools",
+  "ca": "Entre escoles",
+  "eu": "Eskolen artean",
+  "fr": "Entre écoles",
+  "gl": "Entre escolas"
+ },
+ "Absoluto": {
+  "en": "Senior",
+  "ca": "Absolut",
+  "eu": "Absolutua",
+  "fr": "Senior",
+  "gl": "Absoluto"
+ },
+ "Liga (todos contra todos)": {
+  "en": "League (round robin)",
+  "ca": "Lliga (tots contra tots)",
+  "eu": "Liga (denak denen aurka)",
+  "fr": "Ligue (tous contre tous)",
+  "gl": "Liga (todos contra todos)"
+ },
+ "Mixto (liga + eliminatoria)": {
+  "en": "Mixed (league + knockout)",
+  "ca": "Mixt (lliga + eliminatòria)",
+  "eu": "Mistoa (liga + kanporaketa)",
+  "fr": "Mixte (ligue + élimination)",
+  "gl": "Mixto (liga + eliminatoria)"
+ },
+ "Inscripción abierta": {
+  "en": "Enrollment open",
+  "ca": "Inscripció oberta",
+  "eu": "Izen-ematea irekita",
+  "fr": "Inscriptions ouvertes",
+  "gl": "Inscrición aberta"
+ },
+ "No presentado": {
+  "en": "No-show",
+  "ca": "No presentat",
+  "eu": "Aurkeztu gabea",
+  "fr": "Non présenté",
+  "gl": "Non presentado"
+ },
+ "Administrador": {
+  "en": "Administrator",
+  "ca": "Administrador",
+  "eu": "Administratzailea",
+  "fr": "Administrateur",
+  "gl": "Administrador"
+ },
+ "Admin. de escuela": {
+  "en": "School admin.",
+  "ca": "Admin. d'escola",
+  "eu": "Eskolako admin.",
+  "fr": "Admin. d'école",
+  "gl": "Admin. de escola"
+ },
+ "Madre/padre/tutor": {
+  "en": "Mother/father/guardian",
+  "ca": "Mare/pare/tutor",
+  "eu": "Ama/aita/tutorea",
+  "fr": "Mère/père/tuteur",
+  "gl": "Nai/pai/titor"
+ },
+ "Alta del jugador": {
+  "en": "Player registration",
+  "ca": "Alta del jugador",
+  "eu": "Jokalariaren alta",
+  "fr": "Inscription du joueur",
+  "gl": "Alta do xogador"
+ },
+ "Invitación de tutores": {
+  "en": "Guardian invitations",
+  "ca": "Invitació de tutors",
+  "eu": "Tutoreen gonbidapena",
+  "fr": "Invitation des tuteurs",
+  "gl": "Convite de titores"
+ },
+ "Calendario de ligas": {
+  "en": "League calendar",
+  "ca": "Calendari de lligues",
+  "eu": "Ligen egutegia",
+  "fr": "Calendrier des ligues",
+  "gl": "Calendario de ligas"
+ },
+ "Inscripciones": {
+  "en": "Enrollments",
+  "ca": "Inscripcions",
+  "eu": "Izen-emateak",
+  "fr": "Inscriptions",
+  "gl": "Inscricións"
+ },
+ "Programación de partidos": {
+  "en": "Match scheduling",
+  "ca": "Programació de partits",
+  "eu": "Partiden programazioa",
+  "fr": "Programmation des matchs",
+  "gl": "Programación de partidos"
+ },
+ "Convocatorias": {
+  "en": "Call-ups",
+  "ca": "Convocatòries",
+  "eu": "Deialdiak",
+  "fr": "Convocations",
+  "gl": "Convocatorias"
+ },
+ "Clasificado": {
+  "en": "Qualified",
+  "ca": "Classificat",
+  "eu": "Sailkatua",
+  "fr": "Qualifié",
+  "gl": "Clasificado"
+ },
+ "Esta área no existe": {
+  "en": "This area doesn't exist",
+  "ca": "Aquesta àrea no existeix",
+  "eu": "Eremu hau ez da existitzen",
+  "fr": "Cette zone n'existe pas",
+  "gl": "Esta área non existe"
+ },
+ "Mis roles": {
+  "en": "My roles",
+  "ca": "Els meus rols",
+  "eu": "Nire rolak",
+  "fr": "Mes rôles",
+  "gl": "Os meus roles"
+ },
+ "Perfil": {
+  "en": "Profile",
+  "ca": "Perfil",
+  "eu": "Profila",
+  "fr": "Profil",
+  "gl": "Perfil"
+ },
+ "Guardar perfil": {
+  "en": "Save profile",
+  "ca": "Desa el perfil",
+  "eu": "Gorde profila",
+  "fr": "Enregistrer le profil",
+  "gl": "Gardar perfil"
+ },
+ "Código postal": {
+  "en": "Postal code",
+  "ca": "Codi postal",
+  "eu": "Posta-kodea",
+  "fr": "Code postal",
+  "gl": "Código postal"
+ },
+ "Correo de contacto": {
+  "en": "Contact email",
+  "ca": "Correu de contacte",
+  "eu": "Harremanetarako posta elektronikoa",
+  "fr": "E-mail de contact",
+  "gl": "Correo de contacto"
+ },
+ "Guardar organización": {
+  "en": "Save organization",
+  "ca": "Desa l'organització",
+  "eu": "Gorde erakundea",
+  "fr": "Enregistrer l'organisation",
+  "gl": "Gardar organización"
+ },
+ "Aviso": {
+  "en": "Notice",
+  "ca": "Avís",
+  "eu": "Oharra",
+  "fr": "Avis",
+  "gl": "Aviso"
+ },
+ "Contraseña actual": {
+  "en": "Current password",
+  "ca": "Contrasenya actual",
+  "eu": "Uneko pasahitza",
+  "fr": "Mot de passe actuel",
+  "gl": "Contrasinal actual"
+ },
+ "Nueva": {
+  "en": "New",
+  "ca": "Nova",
+  "eu": "Berria",
+  "fr": "Nouveau",
+  "gl": "Novo"
+ },
+ "Repetir": {
+  "en": "Repeat",
+  "ca": "Repeteix",
+  "eu": "Errepikatu",
+  "fr": "Répéter",
+  "gl": "Repetir"
+ },
+ "Privacidad y datos": {
+  "en": "Privacy and data",
+  "ca": "Privacitat i dades",
+  "eu": "Pribatutasuna eta datuak",
+  "fr": "Confidentialité et données",
+  "gl": "Privacidade e datos"
+ },
+ "Puedes descargar una copia de tus datos o eliminar tu cuenta definitivamente.": {
+  "en": "You can download a copy of your data or delete your account permanently.",
+  "ca": "Pots descarregar una còpia de les teves dades o eliminar el teu compte definitivament.",
+  "eu": "Zure datuen kopia bat deskarga dezakezu edo kontua behin betiko ezabatu.",
+  "fr": "Vous pouvez télécharger une copie de vos données ou supprimer définitivement votre compte.",
+  "gl": "Podes descargar unha copia dos teus datos ou eliminar a túa conta definitivamente."
+ },
+ "Perfil guardado": {
+  "en": "Profile saved",
+  "ca": "Perfil desat",
+  "eu": "Profila gordeta",
+  "fr": "Profil enregistré",
+  "gl": "Perfil gardado"
+ },
+ "Datos de la organización guardados": {
+  "en": "Organization details saved",
+  "ca": "Dades de l'organització desades",
+  "eu": "Erakundearen datuak gordeta",
+  "fr": "Données de l'organisation enregistrées",
+  "gl": "Datos da organización gardados"
+ },
+ "La nueva contraseña debe tener al menos 8 caracteres.": {
+  "en": "The new password must be at least 8 characters.",
+  "ca": "La nova contrasenya ha de tenir almenys 8 caràcters.",
+  "eu": "Pasahitz berriak gutxienez 8 karaktere izan behar ditu.",
+  "fr": "Le nouveau mot de passe doit contenir au moins 8 caractères.",
+  "gl": "O novo contrasinal debe ter polo menos 8 caracteres."
+ },
+ "Las contraseñas no coinciden.": {
+  "en": "Passwords don't match.",
+  "ca": "Les contrasenyes no coincideixen.",
+  "eu": "Pasahitzak ez datoz bat.",
+  "fr": "Les mots de passe ne correspondent pas.",
+  "gl": "Os contrasinais non coinciden."
+ },
+ "Contraseña cambiada": {
+  "en": "Password changed",
+  "ca": "Contrasenya canviada",
+  "eu": "Pasahitza aldatuta",
+  "fr": "Mot de passe modifié",
+  "gl": "Contrasinal cambiado"
+ },
+ "¿Eliminar tu cuenta?": {
+  "en": "Delete your account?",
+  "ca": "Eliminar el teu compte?",
+  "eu": "Zure kontua ezabatu?",
+  "fr": "Supprimer votre compte ?",
+  "gl": "Eliminar a túa conta?"
+ },
+ "Se borrarán tus datos de forma definitiva. Esta acción no se puede deshacer.": {
+  "en": "Your data will be permanently erased. This action can't be undone.",
+  "ca": "Les teves dades s'esborraran definitivament. Aquesta acció no es pot desfer.",
+  "eu": "Zure datuak behin betiko ezabatuko dira. Ekintza hau ezin da desegin.",
+  "fr": "Vos données seront définitivement effacées. Cette action est irréversible.",
+  "gl": "Os teus datos borraranse definitivamente. Esta acción non se pode desfacer."
+ },
+ "Eliminar cuenta": {
+  "en": "Delete account",
+  "ca": "Elimina el compte",
+  "eu": "Ezabatu kontua",
+  "fr": "Supprimer le compte",
+  "gl": "Eliminar conta"
+ },
+ "Conectado como {0}": {
+  "en": "Signed in as {0}",
+  "ca": "Connectat com a {0}",
+  "eu": "{0} gisa konektatuta",
+  "fr": "Connecté en tant que {0}",
+  "gl": "Conectado como {0}"
+ },
+ "Ya me han invitado": {
+  "en": "I've already been invited",
+  "ca": "Ja m'han convidat",
+  "eu": "Jada gonbidatu naute",
+  "fr": "J'ai déjà été invité(e)",
+  "gl": "Xa me convidaron"
+ },
+ "Todavía no encontramos ninguna invitación para este correo.": {
+  "en": "We haven't found any invitation for this email yet.",
+  "ca": "Encara no hem trobat cap invitació per a aquest correu.",
+  "eu": "Oraindik ez dugu gonbidapenik aurkitu posta elektroniko honentzat.",
+  "fr": "Nous n'avons encore trouvé aucune invitation pour cet e-mail.",
+  "gl": "Aínda non atopamos ningún convite para este correo."
+ },
+ "Entrar con otro correo": {
+  "en": "Sign in with another email",
+  "ca": "Entra amb un altre correu",
+  "eu": "Sartu beste posta elektroniko batekin",
+  "fr": "Se connecter avec un autre e-mail",
+  "gl": "Entrar con outro correo"
+ },
+ "Aún no perteneces a ninguna organización": {
+  "en": "You don't belong to any organization yet",
+  "ca": "Encara no pertanys a cap organització",
+  "eu": "Oraindik ez zara inongo erakundeko kide",
+  "fr": "Vous n'appartenez encore à aucune organisation",
+  "gl": "Aínda non pertences a ningunha organización"
+ },
+ "Tu cuenta no está asociada a ninguna escuela, ayuntamiento o grupo. Pide a tu escuela que te invite con este correo.": {
+  "en": "Your account isn't linked to any school, council or group. Ask your school to invite you with this email.",
+  "ca": "El teu compte no està associat a cap escola, ajuntament o grup. Demana a la teva escola que et convidi amb aquest correu.",
+  "eu": "Zure kontua ez dago eskola, udal edo talde batekin lotuta. Eskatu zure eskolari posta elektroniko honekin gonbida zaitzan.",
+  "fr": "Votre compte n'est associé à aucune école, mairie ou groupe. Demandez à votre école de vous inviter avec cet e-mail.",
+  "gl": "A túa conta non está asociada a ningunha escola, concello ou grupo. Pídelle á túa escola que te convide con este correo."
+ },
+ "Tu liga,": {
+  "en": "Your league,",
+  "ca": "La teva lliga,",
+  "eu": "Zure liga,",
+  "fr": "Votre ligue,",
+  "gl": "A túa liga,"
+ },
+ "sin complicaciones": {
+  "en": "made simple",
+  "ca": "sense complicacions",
+  "eu": "konplikaziorik gabe",
+  "fr": "sans complications",
+  "gl": "sen complicacións"
+ },
+ "Inscripciones, calendarios, resultados y clasificaciones de tenis y pádel para escuelas, ayuntamientos y grupos de amigos.": {
+  "en": "Enrollments, schedules, results and standings for tennis and padel for schools, councils and groups of friends.",
+  "ca": "Inscripcions, calendaris, resultats i classificacions de tennis i pàdel per a escoles, ajuntaments i grups d'amics.",
+  "eu": "Tenis eta padeleko izen-emateak, egutegiak, emaitzak eta sailkapenak eskolentzat, udalentzat eta lagun-taldeentzat.",
+  "fr": "Inscriptions, calendriers, résultats et classements de tennis et de padel pour écoles, mairies et groupes d'amis.",
+  "gl": "Inscricións, calendarios, resultados e clasificacións de tenis e pádel para escolas, concellos e grupos de amigos."
+ },
+ "Clasificaciones y cuadros al instante": {
+  "en": "Instant standings and brackets",
+  "ca": "Classificacions i quadres a l'instant",
+  "eu": "Sailkapenak eta koadroak berehala",
+  "fr": "Classements et tableaux instantanés",
+  "gl": "Clasificacións e cadros ao instante"
+ },
+ "Calendarios, convocatorias y entrenos": {
+  "en": "Schedules, call-ups and trainings",
+  "ca": "Calendaris, convocatòries i entrenaments",
+  "eu": "Egutegiak, deialdiak eta entrenamenduak",
+  "fr": "Calendriers, convocations et entraînements",
+  "gl": "Calendarios, convocatorias e adestramentos"
+ },
+ "Familias, entrenadores y organizadores conectados": {
+  "en": "Families, coaches and organizers connected",
+  "ca": "Famílies, entrenadors i organitzadors connectats",
+  "eu": "Familiak, entrenatzaileak eta antolatzaileak konektatuta",
+  "fr": "Familles, entraîneurs et organisateurs connectés",
+  "gl": "Familias, adestradores e organizadores conectados"
+ },
+ "Iniciar sesión": {
+  "en": "Sign in",
+  "ca": "Inicia la sessió",
+  "eu": "Hasi saioa",
+  "fr": "Se connecter",
+  "gl": "Iniciar sesión"
+ },
+ "Accede con tu cuenta de Ligaria.": {
+  "en": "Sign in with your Ligaria account.",
+  "ca": "Accedeix amb el teu compte de Ligaria.",
+  "eu": "Sartu zure Ligaria kontuarekin.",
+  "fr": "Connectez-vous avec votre compte Ligaria.",
+  "gl": "Accede coa túa conta de Ligaria."
+ },
+ "¿Aún no tienes cuenta?": {
+  "en": "Don't have an account yet?",
+  "ca": "Encara no tens compte?",
+  "eu": "Oraindik ez duzu konturik?",
+  "fr": "Pas encore de compte ?",
+  "gl": "Aínda non tes conta?"
+ },
+ "Soy familia o tutor": {
+  "en": "I'm a family member or guardian",
+  "ca": "Sóc família o tutor",
+  "eu": "Familia edo tutorea naiz",
+  "fr": "Je suis une famille ou un tuteur",
+  "gl": "Son familia ou titor"
+ },
+ "Registrar mi escuela": {
+  "en": "Register my school",
+  "ca": "Registra la meva escola",
+  "eu": "Erregistratu nire eskola",
+  "fr": "Inscrire mon école",
+  "gl": "Rexistrar a miña escola"
+ },
+ "tu@correo.com": {
+  "en": "you@email.com",
+  "ca": "tu@correu.com",
+  "eu": "zu@posta.com",
+  "fr": "vous@email.com",
+  "gl": "ti@correo.com"
+ },
+ "Elige una contraseña de al menos 8 caracteres.": {
+  "en": "Choose a password of at least 8 characters.",
+  "ca": "Tria una contrasenya d'almenys 8 caràcters.",
+  "eu": "Aukeratu gutxienez 8 karaktereko pasahitz bat.",
+  "fr": "Choisissez un mot de passe d'au moins 8 caractères.",
+  "gl": "Escolle un contrasinal de polo menos 8 caracteres."
+ },
+ "Contraseña actualizada. Ya puedes iniciar sesión.": {
+  "en": "Password updated. You can now sign in.",
+  "ca": "Contrasenya actualitzada. Ja pots iniciar la sessió.",
+  "eu": "Pasahitza eguneratuta. Orain saioa has dezakezu.",
+  "fr": "Mot de passe mis à jour. Vous pouvez maintenant vous connecter.",
+  "gl": "Contrasinal actualizado. Xa podes iniciar sesión."
+ },
+ "Programar": {
+  "en": "Schedule",
+  "ca": "Programa",
+  "eu": "Programatu",
+  "fr": "Programmer",
+  "gl": "Programar"
+ },
+ "Aplazar": {
+  "en": "Postpone",
+  "ca": "Ajorna",
+  "eu": "Atzeratu",
+  "fr": "Reporter",
+  "gl": "Aprazar"
+ },
+ "Suspender": {
+  "en": "Suspend",
+  "ca": "Suspèn",
+  "eu": "Bertan behera utzi",
+  "fr": "Suspendre",
+  "gl": "Suspender"
+ },
+ "Reprogramar": {
+  "en": "Reschedule",
+  "ca": "Reprograma",
+  "eu": "Berriz programatu",
+  "fr": "Reprogrammer",
+  "gl": "Reprogramar"
+ },
+ "No se encontró el partido.": {
+  "en": "Match not found.",
+  "ca": "No s'ha trobat el partit.",
+  "eu": "Ez da partida aurkitu.",
+  "fr": "Match introuvable.",
+  "gl": "Non se atopou o partido."
+ },
+ "Programación guardada": {
+  "en": "Schedule saved",
+  "ca": "Programació desada",
+  "eu": "Programazioa gordeta",
+  "fr": "Programmation enregistrée",
+  "gl": "Programación gardada"
+ },
+ "Estado actualizado": {
+  "en": "Status updated",
+  "ca": "Estat actualitzat",
+  "eu": "Egoera eguneratuta",
+  "fr": "Statut mis à jour",
+  "gl": "Estado actualizado"
+ },
+ "Te enviaremos un enlace por correo para elegir una nueva.": {
+  "en": "We'll email you a link to choose a new one.",
+  "ca": "T'enviarem un enllaç per correu per triar-ne una de nova.",
+  "eu": "Posta elektronikoz esteka bat bidaliko dizugu berri bat aukeratzeko.",
+  "fr": "Nous vous enverrons un lien par e-mail pour en choisir un nouveau.",
+  "gl": "Enviarémosche unha ligazón por correo para escoller un novo."
+ },
+ "Si": {
+  "en": "If",
+  "ca": "Si",
+  "eu": "Baldin",
+  "fr": "Si",
+  "gl": "Se"
+ },
+ "tiene una cuenta, recibirás un enlace para restablecer la contraseña.": {
+  "en": "an account exists, you'll receive a link to reset your password.",
+  "ca": "té un compte, rebràs un enllaç per restablir la contrasenya.",
+  "eu": "kontu bat badago, pasahitza berrezartzeko esteka bat jasoko duzu.",
+  "fr": "un compte existe, vous recevrez un lien pour réinitialiser votre mot de passe.",
+  "gl": "ten unha conta, recibirás unha ligazón para restablecer o contrasinal."
+ },
+ "← Volver a iniciar sesión": {
+  "en": "← Back to sign in",
+  "ca": "← Torna a l'inici de sessió",
+  "eu": "← Itzuli saio-hasierara",
+  "fr": "← Retour à la connexion",
+  "gl": "← Volver ao inicio de sesión"
+ },
+ "Tu rol": {
+  "en": "Your role",
+  "ca": "El teu rol",
+  "eu": "Zure rola",
+  "fr": "Votre rôle",
+  "gl": "O teu rol"
+ }
+}

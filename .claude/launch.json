@@ -52,6 +52,17 @@
         "-c-1"
       ],
       "port": 8083
+    },
+    {
+      "name": "app-vue",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/vue",
+        "run",
+        "dev"
+      ],
+      "port": 5173
     }
   ]
 }
