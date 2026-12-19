@@ -8,11 +8,35 @@ class ConsentimientoEstado {
     required this.estado,
     required this.requerido,
     this.otorgadoEn,
+    this.jugadorId = '',
+    this.nombre = '',
+    this.apellidos,
+    this.soyTutor = false,
+    this.versionTexto,
+    this.escuela,
+    this.escuelaCif,
+    this.escuelaDireccion,
+    this.escuelaEmail,
   });
   final String estado; // pendiente | otorgado | retirado
   final bool requerido; // menor de 14 años
   final DateTime? otorgadoEn;
+  final String jugadorId, nombre;
+  final String? apellidos;
+
+  /// Soy madre, padre o tutor de este menor (y no solo administrador de su escuela).
+  final bool soyTutor;
+  final String? versionTexto,
+      escuela,
+      escuelaCif,
+      escuelaDireccion,
+      escuelaEmail;
   bool get otorgado => estado == 'otorgado';
+  bool get pendiente => estado == 'pendiente';
+  String get nombreCompleto => [
+    nombre,
+    apellidos,
+  ].whereType<String>().where((t) => t.isNotEmpty).join(' ');
 }
 
 /// Derechos sobre los datos personales: consentimiento del tutor, acceso/portabilidad y supresión.
@@ -48,6 +72,15 @@ class ApiDerechosRepository implements DerechosRepository {
           otorgadoEn: r['otorgadoEn'] == null
               ? null
               : DateTime.parse(r['otorgadoEn'] as String).toLocal(),
+          jugadorId: r['jugadorId'] as String,
+          nombre: r['nombre'] as String? ?? '',
+          apellidos: r['apellidos'] as String?,
+          soyTutor: r['soyTutor'] as bool? ?? false,
+          versionTexto: r['versionTexto'] as String?,
+          escuela: r['escuelaNombre'] as String?,
+          escuelaCif: r['escuelaCif'] as String?,
+          escuelaDireccion: r['escuelaDireccion'] as String?,
+          escuelaEmail: r['escuelaEmail'] as String?,
         ),
     };
   }
@@ -99,4 +132,14 @@ final consentimientosOrgProvider = FutureProvider.autoDispose
       } catch (_) {
         return const {};
       }
+    });
+
+/// Menores de 14 años de los que soy tutor y aún no tienen el consentimiento dado (ni retirado a propósito).
+final consentimientosPendientesProvider =
+    Provider.autoDispose<List<ConsentimientoEstado>>((ref) {
+      final todos = ref.watch(misConsentimientosProvider).value ?? const {};
+      return [
+        for (final c in todos.values)
+          if (c.soyTutor && c.requerido && c.pendiente) c,
+      ];
     });

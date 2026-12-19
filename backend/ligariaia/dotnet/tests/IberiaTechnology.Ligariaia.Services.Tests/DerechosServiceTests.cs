@@ -74,6 +74,29 @@ public class DerechosServiceTests
     }
 
     [Fact]
+    public async Task El_consentimiento_registra_la_version_del_texto_y_muestra_al_responsable()
+    {
+        var m = await Crear();
+        var esc = await m.Db.Organizaciones.SingleAsync(o => o.Id == m.EscA);
+        esc.Cif = "G12345678"; esc.Direccion = "Calle Mayor 1"; esc.Ciudad = "Madrid"; esc.EmailContacto = "info@escuela-a.es";
+        await m.Db.SaveChangesAsync();
+
+        var antes = (await m.Svc.ConsentimientosAsync(m.Madre, null, default)).Single(c => c.JugadorId == m.Hijo);
+        Assert.Null(antes.VersionTexto);                       // aún no consta ninguna versión aceptada
+        Assert.Equal("Escuela A", antes.EscuelaNombre);
+        Assert.Equal("G12345678", antes.EscuelaCif);
+        Assert.Equal("Calle Mayor 1, Madrid", antes.EscuelaDireccion);
+        Assert.Equal("info@escuela-a.es", antes.EscuelaEmail);
+        Assert.True(antes.SoyTutor);
+        // El administrador de la escuela ve al menor, pero no es su tutor: no se le pide consentimiento.
+        Assert.All(await m.Svc.ConsentimientosAsync(m.AdminA, m.EscA, default), c => Assert.False(c.SoyTutor));
+
+        await m.Svc.DarConsentimientoAsync(m.Madre, m.Hijo, default);
+        var despues = (await m.Svc.ConsentimientosAsync(m.Madre, null, default)).Single(c => c.JugadorId == m.Hijo);
+        Assert.Equal(ConsentimientoTexto.Version, despues.VersionTexto);
+    }
+
+    [Fact]
     public async Task Solo_el_tutor_firma_y_solo_la_escuela_o_la_familia_ven_a_los_menores()
     {
         var m = await Crear();

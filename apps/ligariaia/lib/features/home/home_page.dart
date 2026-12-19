@@ -10,6 +10,7 @@ import '../../core/widgets.dart';
 import '../administracion/administracion_home.dart';
 import '../alumno/alumno_home.dart';
 import '../entrenador/entrenador_home.dart';
+import '../consentimiento/aviso_consentimiento.dart';
 import '../cuenta/cuenta_page.dart';
 import '../escuela/escuela_home.dart';
 import '../organizador/organizador_home.dart';
@@ -196,12 +197,19 @@ class _HomePageState extends ConsumerState<HomePage> {
             : '${actual.titulo} · ${actual.subtitulo}';
         void elegir(AreaApp a) => setState(() => _areaId = a.id);
         final cuerpo = FondoBlobs(
-          child: KeyedSubtree(
-            key: ValueKey(actual.id),
-            child: Aparece(
-              desplazamiento: 10,
-              child: ContenidoCentrado(child: actual.builder()),
-            ),
+          child: Column(
+            children: [
+              const BannerConsentimiento(),
+              Expanded(
+                child: KeyedSubtree(
+                  key: ValueKey(actual.id),
+                  child: Aparece(
+                    desplazamiento: 10,
+                    child: ContenidoCentrado(child: actual.builder()),
+                  ),
+                ),
+              ),
+            ],
           ),
         );
 
@@ -220,115 +228,124 @@ class _HomePageState extends ConsumerState<HomePage> {
             estado.push(MaterialPageRoute<void>(builder: (_) => pagina));
           }
 
-          return Scaffold(
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                MenuLateral(
-                  extendido: MediaQuery.sizeOf(context).width >= 1100,
-                  seleccionada: areas.indexOf(actual),
-                  // Pulsar el área activa vuelve a su pantalla principal; otra área la sustituye.
-                  onSeleccion: (i) => areas[i].id == actual.id
-                      ? nav.currentState?.popUntil((r) => r.isFirst)
-                      : elegir(areas[i]),
-                  campana: _campana(),
-                  entradas: [
-                    for (final a in areas)
-                      EntradaMenu(
-                        icono: a.icono,
-                        titulo: a.titulo,
-                        subtitulo: a.subtitulo,
+          return PuertaConsentimiento(
+            child: Scaffold(
+              body: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  MenuLateral(
+                    extendido: MediaQuery.sizeOf(context).width >= 1100,
+                    seleccionada: areas.indexOf(actual),
+                    // Pulsar el área activa vuelve a su pantalla principal; otra área la sustituye.
+                    onSeleccion: (i) => areas[i].id == actual.id
+                        ? nav.currentState?.popUntil((r) => r.isFirst)
+                        : elegir(areas[i]),
+                    campana: _campana(),
+                    entradas: [
+                      for (final a in areas)
+                        EntradaMenu(
+                          icono: a.icono,
+                          titulo: a.titulo,
+                          subtitulo: a.subtitulo,
+                        ),
+                    ],
+                    acciones: [
+                      AccionMenu(
+                        clave: const Key('menu-tutorial'),
+                        icono: Icons.help_outline_rounded,
+                        etiqueta: context.l10n.tutorial,
+                        onTap: () => abrirEnContenido(const TutorialPage()),
                       ),
-                  ],
-                  acciones: [
-                    AccionMenu(
-                      clave: const Key('menu-tutorial'),
-                      icono: Icons.help_outline_rounded,
-                      etiqueta: context.l10n.tutorial,
-                      onTap: () => abrirEnContenido(const TutorialPage()),
-                    ),
-                    AccionMenu(
-                      clave: const Key('menu-cuenta'),
-                      icono: Icons.person_rounded,
-                      etiqueta: context.l10n.miCuenta,
-                      detalle: ref.read(authRepositoryProvider).email,
-                      onTap: () => abrirEnContenido(const CuentaPage()),
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: NavegadorContenido(
-                    claveNavegador: nav,
-                    idPagina: actual.id,
-                    inicio: Column(
-                      children: [
-                        ContenidoCentrado(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                titulo,
-                                style: tema.textTheme.headlineMedium,
+                      AccionMenu(
+                        clave: const Key('menu-cuenta'),
+                        icono: Icons.person_rounded,
+                        etiqueta: context.l10n.miCuenta,
+                        detalle: ref.read(authRepositoryProvider).email,
+                        onTap: () => abrirEnContenido(const CuentaPage()),
+                      ),
+                    ],
+                  ),
+                  Expanded(
+                    child: NavegadorContenido(
+                      claveNavegador: nav,
+                      idPagina: actual.id,
+                      inicio: Column(
+                        children: [
+                          ContenidoCentrado(
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                22,
+                                24,
+                                12,
+                              ),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  titulo,
+                                  style: tema.textTheme.headlineMedium,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(child: cuerpo),
-                      ],
+                          Expanded(child: cuerpo),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         }
 
-        return Scaffold(
-          appBar: _barra(context, titulo, mostrarLogo: true),
-          drawer: areas.length > 1
-              ? Drawer(
-                  child: SafeArea(
-                    child: ListView(
-                      padding: const EdgeInsets.all(14),
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(6, 10, 6, 22),
-                          child: Row(
-                            children: [
-                              LogoLigaria(tam: 44),
-                              SizedBox(width: 12),
-                              Text(
-                                'Ligaria',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -.6,
+        return PuertaConsentimiento(
+          child: Scaffold(
+            appBar: _barra(context, titulo, mostrarLogo: true),
+            drawer: areas.length > 1
+                ? Drawer(
+                    child: SafeArea(
+                      child: ListView(
+                        padding: const EdgeInsets.all(14),
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(6, 10, 6, 22),
+                            child: Row(
+                              children: [
+                                LogoLigaria(tam: 44),
+                                SizedBox(width: 12),
+                                Text(
+                                  'Ligaria',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -.6,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        for (final a in areas)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: ItemMenu(
-                              icono: a.icono,
-                              titulo: a.titulo,
-                              subtitulo: a.subtitulo,
-                              seleccionado: a.id == actual.id,
-                              onTap: () {
-                                elegir(a);
-                                Navigator.of(context).pop();
-                              },
+                              ],
                             ),
                           ),
-                      ],
+                          for (final a in areas)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: ItemMenu(
+                                icono: a.icono,
+                                titulo: a.titulo,
+                                subtitulo: a.subtitulo,
+                                seleccionado: a.id == actual.id,
+                                onTap: () {
+                                  elegir(a);
+                                  Navigator.of(context).pop();
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                )
-              : null,
-          body: cuerpo,
+                  )
+                : null,
+            body: cuerpo,
+          ),
         );
       },
     );

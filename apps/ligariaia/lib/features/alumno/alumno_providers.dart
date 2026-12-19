@@ -13,14 +13,32 @@ final misEquiposProvider = FutureProvider<List<MiEquipo>>(
 /// aquellos en que juego yo o mis hijos.
 /// Es una función y no un provider derivado para respetar los `ProviderScope` que sustituyen
 /// [misEquiposProvider] (la vista de las ligas en que participa una escuela).
-AsyncValue<List<MiEquipo>> equiposDeArea(WidgetRef ref, bool soloEntrenador) =>
-    ref
-        .watch(misEquiposProvider)
-        .whenData(
-          (l) => l
-              .where((e) => (e.rol == 'entrenador') == soloEntrenador)
-              .toList(),
-        );
+AsyncValue<List<MiEquipo>> equiposDeArea(WidgetRef ref, bool soloEntrenador) {
+  // Un entrenador puede llevar varios equipos: si ha elegido uno, calendario, resultados,
+  // clasificación y entrenos se limitan a él (null = todos).
+  final activo = soloEntrenador
+      ? ref.watch(equipoActivoEntrenadorProvider)
+      : null;
+  return ref.watch(misEquiposProvider).whenData((l) {
+    final area = l
+        .where((e) => (e.rol == 'entrenador') == soloEntrenador)
+        .toList();
+    if (activo == null || !area.any((e) => e.equipoId == activo)) return area;
+    return area.where((e) => e.equipoId == activo).toList();
+  });
+}
+
+/// Equipo que el entrenador tiene seleccionado en su área; null = todos sus equipos.
+class EquipoActivoEntrenador extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void elegir(String? equipoId) => state = equipoId;
+}
+
+final equipoActivoEntrenadorProvider =
+    NotifierProvider<EquipoActivoEntrenador, String?>(
+      EquipoActivoEntrenador.new,
+    );
 
 /// Nombres de mis hijos (y el mío) en cada equipo. Vacío si solo hay una persona, porque entonces
 /// no hace falta distinguir, o si no se puede leer.

@@ -153,6 +153,14 @@ public class FamiliaServiceTests
         await m.Svc.EditarHijoAsync(m.Madre, id, new("Pablito", "García", Nino, null), default);
         Assert.Equal("Pablito", (await m.Svc.MisFichasAsync(m.Madre, default)).Single().Nombre);
         await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EditarHijoAsync(m.Ajeno, id, new("X", null, Nino, null), default));
+        await m.Svc.EditarHijoAsync(m.Madre, id, new("Pablito", "García", Nino, null, "MASCULINO", " Avanzado ", "ZURDO"), default);
+        var ficha = (await m.Svc.MisFichasAsync(m.Madre, default)).Single(f => f.JugadorId == id);
+        Assert.Equal(("MASCULINO", "Avanzado", "ZURDO"), (ficha.Genero, ficha.Nivel, ficha.ManoDominante));
+        await m.Svc.EditarHijoAsync(m.Madre, id, new("Pablito", "García", Nino, null), default); // null: no se tocan
+        Assert.Equal("ZURDO", (await m.Svc.MisFichasAsync(m.Madre, default)).Single(f => f.JugadorId == id).ManoDominante);
+        await Assert.ThrowsAsync<NegocioException>(() => m.Svc.EditarHijoAsync(m.Madre, id, new("Pablito", "García", Nino, null, "XX"), default));
+        await m.Svc.EditarHijoAsync(m.Madre, id, new("Pablito", "García", Nino, null, "", "", ""), default); // vacío: se borran
+        Assert.Null((await m.Svc.MisFichasAsync(m.Madre, default)).Single(f => f.JugadorId == id).Nivel);
         await m.Svc.BorrarHijoAsync(m.Madre, id, default);
         Assert.Empty(await m.Svc.MisFichasAsync(m.Madre, default));
     }

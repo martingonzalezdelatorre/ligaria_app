@@ -4,6 +4,7 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
+import '../alumno/alumno_providers.dart';
 import '../alumno/liga_tab.dart';
 import '../calendario/calendario.dart';
 import '../partido/detalle_partido_page.dart';
@@ -17,7 +18,14 @@ class EntrenadorHome extends ConsumerWidget {
   const EntrenadorHome({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AreaTabs(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    children: [
+      const _SelectorEquipo(),
+      Expanded(child: _secciones(context)),
+    ],
+  );
+
+  Widget _secciones(BuildContext context) => AreaTabs(
     secciones: [
       SeccionArea(
         Icons.groups_outlined,
@@ -53,6 +61,57 @@ class EntrenadorHome extends ConsumerWidget {
   );
 }
 
+/// Un entrenador puede llevar varios equipos: este selector (solo si son más de uno) limita
+/// próxima jornada, calendario, liga, clasificación y entrenos a un equipo, o los muestra todos.
+class _SelectorEquipo extends ConsumerWidget {
+  const _SelectorEquipo();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final equipos = ref.watch(equiposEntrenadorProvider).value ?? const [];
+    if (equipos.length < 2) return const SizedBox.shrink();
+    final activo = ref.watch(equipoActivoEntrenadorProvider);
+    final tema = Theme.of(context);
+    Widget chip(String? id, String texto, IconData icono) {
+      final elegido = id == activo;
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          key: Key('equipo-activo-${id ?? 'todos'}'),
+          label: Text(texto),
+          selected: elegido,
+          showCheckmark: false,
+          avatar: Icon(
+            icono,
+            size: 18,
+            color: elegido ? tema.colorScheme.onPrimary : null,
+          ),
+          selectedColor: tema.colorScheme.primary,
+          labelStyle: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: elegido ? tema.colorScheme.onPrimary : null,
+          ),
+          onSelected: (_) =>
+              ref.read(equipoActivoEntrenadorProvider.notifier).elegir(id),
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 56,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        children: [
+          chip(null, context.l10n.filtroTodos, Icons.groups_outlined),
+          for (final e in equipos)
+            chip(e.equipoId, e.equipo, Icons.shield_outlined),
+        ],
+      ),
+    );
+  }
+}
+
 class _MisEquiposTab extends ConsumerWidget {
   const _MisEquiposTab();
 
@@ -86,40 +145,59 @@ class _TarjetaEquipo extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tema = Theme.of(context);
     final jugadores = ref.watch(jugadoresDeEquipoProvider(equipo.equipoId));
+    final varios =
+        (ref.watch(equiposEntrenadorProvider).value ?? const []).length > 1;
+    final activo = ref.watch(equipoActivoEntrenadorProvider) == equipo.equipoId;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(equipo.equipo, style: tema.textTheme.titleMedium),
-            Text(equipo.escuela, style: tema.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(
-              equipo.ligas.isEmpty
-                  ? context.l10n.sinLiga
-                  : equipo.ligas.map((l) => l.nombre).join(' · '),
-              style: tema.textTheme.bodyMedium?.copyWith(
-                color: tema.colorScheme.primary,
+      shape: activo
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: tema.colorScheme.primary, width: 2),
+            )
+          : null,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        // con varios equipos, tocar uno lo elige (otra vez, vuelve a «Todos»)
+        onTap: varios
+            ? () => ref
+                  .read(equipoActivoEntrenadorProvider.notifier)
+                  .elegir(activo ? null : equipo.equipoId)
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(equipo.equipo, style: tema.textTheme.titleMedium),
+              Text(equipo.escuela, style: tema.textTheme.bodySmall),
+              const SizedBox(height: 4),
+              Text(
+                equipo.ligas.isEmpty
+                    ? context.l10n.sinLiga
+                    : equipo.ligas.map((l) => l.nombre).join(' · '),
+                style: tema.textTheme.bodyMedium?.copyWith(
+                  color: tema.colorScheme.primary,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(context.l10n.plantilla, style: tema.textTheme.labelLarge),
-            const SizedBox(height: 4),
-            jugadores.when(
-              loading: () => const LinearProgressIndicator(),
-              error: (_, _) => Text(context.l10n.errPlantilla),
-              data: (js) => js.isEmpty
-                  ? Text(context.l10n.sinJugadoresTodavia)
-                  : Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        for (final j in js) Chip(label: Text(j.nombreCompleto)),
-                      ],
-                    ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Text(context.l10n.plantilla, style: tema.textTheme.labelLarge),
+              const SizedBox(height: 4),
+              jugadores.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (_, _) => Text(context.l10n.errPlantilla),
+                data: (js) => js.isEmpty
+                    ? Text(context.l10n.sinJugadoresTodavia)
+                    : Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final j in js)
+                            Chip(label: Text(j.nombreCompleto)),
+                        ],
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -135,20 +213,23 @@ class _ProximaJornadaTab extends ConsumerWidget {
     return AsyncView<List<EncuentroVista>>(
       value: datos,
       onRetry: () => ref.invalidate(proximaJornadaProvider),
-      builder: (lista) {
+      builder: (todos) {
+        // Con un equipo elegido, solo sus encuentros.
+        final mios = {
+          for (final e in equiposDeArea(ref, true).value ?? const <MiEquipo>[])
+            e.equipoId,
+        };
+        final lista = todos
+            .where(
+              (e) => mios.contains(e.localId) || mios.contains(e.visitanteId),
+            )
+            .toList();
         if (lista.isEmpty) {
           return EstadoVacio(
             icono: Icons.event_outlined,
             texto: context.l10n.sinEncuentros,
           );
         }
-        final mios =
-            ref
-                .watch(equiposEntrenadorProvider)
-                .value
-                ?.map((e) => e.equipoId)
-                .toSet() ??
-            const <String>{};
         final siguiente = siguienteEncuentro(lista);
         Widget tarjeta(EncuentroVista e) => TarjetaEncuentro(
           encuentro: e,

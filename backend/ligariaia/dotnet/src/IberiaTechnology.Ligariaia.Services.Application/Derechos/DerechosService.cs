@@ -34,11 +34,19 @@ public sealed class DerechosService(IAppDbContext db, Acceso acceso, TimeProvide
             .ToListAsync(ct);
         var ids = f.Select(x => x.Id).ToList();
         var cons = await db.Consentimientos.AsNoTracking().Where(c => ids.Contains(c.JugadorId)).ToDictionaryAsync(c => c.JugadorId, ct);
+        // Responsable del tratamiento (la escuela), para mostrarlo en el texto del consentimiento.
+        var orgIds = f.Where(x => x.OrganizacionId != null).Select(x => x.OrganizacionId!.Value).Distinct().ToList();
+        var mios = (await db.TutoresJugador.AsNoTracking().Where(t => t.TutorUsuarioId == uid && ids.Contains(t.JugadorId)).Select(t => t.JugadorId).ToListAsync(ct)).ToHashSet();
+        var escuelas = await db.Organizaciones.AsNoTracking().Where(o => orgIds.Contains(o.Id)).ToDictionaryAsync(o => o.Id, ct);
         return f.Select(x =>
         {
             cons.TryGetValue(x.Id, out var c);
             var estado = c is null ? "pendiente" : c.RetiradoEn is not null ? "retirado" : "otorgado";
-            return new ConsentimientoDto(x.Id, x.OrganizacionId, x.Nombre, x.Apellidos, x.Nac, MenorDe14(x.Nac), estado, c?.OtorgadoEn, c?.RetiradoEn);
+            Organizacion? esc = null;
+            if (x.OrganizacionId is { } oid) escuelas.TryGetValue(oid, out esc);
+            var direccion = esc is null ? null : string.Join(", ", new[] { esc.Direccion, esc.CodigoPostal, esc.Ciudad, esc.Provincia }.Where(t => !string.IsNullOrWhiteSpace(t)));
+            return new ConsentimientoDto(x.Id, x.OrganizacionId, x.Nombre, x.Apellidos, x.Nac, MenorDe14(x.Nac), estado, c?.OtorgadoEn, c?.RetiradoEn,
+                c?.VersionTexto, esc?.Nombre, esc?.Cif, string.IsNullOrEmpty(direccion) ? null : direccion, esc?.EmailContacto, mios.Contains(x.Id));
         }).ToList();
     }
 
@@ -49,7 +57,7 @@ public sealed class DerechosService(IAppDbContext db, Acceso acceso, TimeProvide
         if (Mayor(j.FechaNacimiento)) throw NegocioException.Invalido("El jugador es mayor de edad.");
         var c = await db.Consentimientos.FirstOrDefaultAsync(x => x.JugadorId == jugador, ct);
         if (c is null) db.Consentimientos.Add(c = new ConsentimientoTutor { JugadorId = jugador });
-        c.TutorUsuarioId = uid; c.OtorgadoEn = clock.GetUtcNow(); c.RetiradoEn = null;
+        c.TutorUsuarioId = uid; c.OtorgadoEn = clock.GetUtcNow(); c.RetiradoEn = null; c.VersionTexto = ConsentimientoTexto.Version;
         await db.SaveChangesAsync(ct);
     }
 

@@ -3149,4 +3149,62 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get firmaTituloPanel => 'Documents à signer';
+
+  @override
+  String get consentAvisoTitulo => 'Consentement en attente';
+
+  @override
+  String consentAvisoTexto(String nombres) {
+    return 'Pour que $nombres puisse participer à l\'école, nous avons besoin de votre consentement en tant que mère, père ou tuteur légal. Lisez-le et validez-le en une minute.';
+  }
+
+  @override
+  String get consentIr => 'Lire et donner mon consentement';
+
+  @override
+  String get consentMasTarde => 'Plus tard';
+
+  @override
+  String consentBanner(String nombres) {
+    return 'Votre consentement manque pour $nombres';
+  }
+
+  @override
+  String get consentPagTitulo => 'Consentement du tuteur';
+
+  @override
+  String consentLeido(String nombre) {
+    return 'J\'ai lu le document et je déclare être la mère, le père ou le tuteur légal de $nombre.';
+  }
+
+  @override
+  String get consentConfirmar => 'Je donne mon consentement';
+
+  @override
+  String get consentAhoraNo => 'Pas maintenant';
+
+  @override
+  String consentVersion(String version) {
+    return 'Version $version du texte';
+  }
+
+  @override
+  String get consentSoloEs =>
+      'Le texte officiel et contraignant est l\'espagnol ; cette traduction est indicative.';
+
+  @override
+  String get secConvocatorias => 'Convocations';
+
+  @override
+  String get convPendientes => 'À approuver';
+
+  @override
+  String get convRespondidas => 'Déjà traitées';
+
+  @override
+  String get sinConvocatorias =>
+      'Aucune convocation pour le moment. Elles apparaîtront ici quand l\'entraîneur convoquera vos enfants.';
+
+  @override
+  String get convVerPartido => 'Voir le match';
 }

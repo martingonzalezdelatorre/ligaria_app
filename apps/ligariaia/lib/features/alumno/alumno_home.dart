@@ -4,6 +4,7 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../calendario/calendario.dart';
 import 'aviso_firmas.dart';
+import 'convocatorias_tab.dart';
 import 'ficha_tab.dart';
 import 'liga_tab.dart';
 
@@ -26,6 +27,12 @@ class AlumnoHome extends ConsumerWidget {
           context.l10n.secCalendario,
           const CalendarioTab(),
           iconoActivo: Icons.calendar_month,
+        ),
+        SeccionArea(
+          Icons.how_to_reg_outlined,
+          context.l10n.secConvocatorias,
+          const ConvocatoriasTab(),
+          iconoActivo: Icons.how_to_reg,
         ),
         SeccionArea(
           Icons.badge_outlined,

@@ -232,6 +232,12 @@ public sealed class FamiliaService(IAppDbContext db, Acceso acceso, IInvitacionF
             throw NegocioException.Invalido("Ya está en un equipo: la fecha de nacimiento la cambia la escuela.");
         var otros = await db.Jugadores.Where(x => x.Id != jugador && x.OrganizacionId == j.OrganizacionId && x.FechaNacimiento == r.FechaNacimiento).Select(x => new { x.Nombre, x.Apellidos }).ToListAsync(ct);
         if (otros.Any(x => Igual(x.Nombre) == Igual(nombre) && Igual(x.Apellidos) == Igual(ape))) throw NegocioException.Conflicto("ALUMNO_EXISTE", "Ese alumno ya está dado de alta.");
+        // Perfil deportivo: null = sin cambios, vacío = borrar.
+        if (r.Genero is not null)
+            j.Genero = string.IsNullOrWhiteSpace(r.Genero) ? null : CodigosParse.DeCodigo<GeneroTipo>(r.Genero) ?? throw NegocioException.Invalido("Género no válido.");
+        if (r.ManoDominante is not null)
+            j.ManoDominante = string.IsNullOrWhiteSpace(r.ManoDominante) ? null : CodigosParse.DeCodigo<ManoTipo>(r.ManoDominante) ?? throw NegocioException.Invalido("Mano dominante no válida.");
+        if (r.Nivel is not null) j.Nivel = Recorta(r.Nivel, 60);
         j.Nombre = nombre; j.Apellidos = ape; j.FechaNacimiento = r.FechaNacimiento;
         await db.SaveChangesAsync(ct);
     }

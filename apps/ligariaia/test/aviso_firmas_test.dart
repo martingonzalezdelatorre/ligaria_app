@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ligariaia/core/idioma.dart';
 import 'package:ligariaia/data/derechos_repository.dart';
-import 'package:ligariaia/data/models.dart';
 import 'package:ligariaia/data/textos_legales_repository.dart';
-import 'package:ligariaia/features/alumno/alumno_providers.dart';
 import 'package:ligariaia/features/alumno/aviso_firmas.dart';
 
 import 'textos_legales_test.dart' show FakeTextos;
@@ -22,11 +20,13 @@ TextoPendiente pendiente(String id, {String jugador = 'j1'}) => TextoPendiente(
   esNuevaVersion: false,
 );
 
-Widget app(FakeTextos repo) => ProviderScope(
+Widget app(
+  FakeTextos repo, {
+  Map<String, ConsentimientoEstado> consentimientos = const {},
+}) => ProviderScope(
   overrides: [
     textosLegalesRepositoryProvider.overrideWithValue(repo),
-    misConsentimientosProvider.overrideWith((ref) async => const {}),
-    misFichasProvider.overrideWith((ref) async => const <Ficha>[]),
+    misConsentimientosProvider.overrideWith((ref) async => consentimientos),
   ],
   child: const MaterialApp(
     localizationsDelegates: AppL10n.localizationsDelegates,
@@ -127,6 +127,33 @@ void main() {
       await t.tap(find.byKey(const Key('revisar-firmas')));
       await t.pumpAndSettle();
       expect(find.byKey(const Key('panel-firmas-ancho')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'con un consentimiento de menor pendiente no se abre el panel ni se lista aquí',
+    (t) async {
+      tamano(t, 1400, 900);
+      await t.pumpWidget(
+        app(
+          FakeTextos(pendientes: [pendiente('a')]),
+          consentimientos: const {
+            'j1': ConsentimientoEstado(
+              estado: 'pendiente',
+              requerido: true,
+              jugadorId: 'j1',
+              nombre: 'Lucía',
+              soyTutor: true,
+            ),
+          },
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('panel-firmas-ancho')), findsNothing);
+      await t.tap(find.byKey(const Key('revisar-firmas')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('firma-j1/a')), findsOneWidget);
+      expect(find.byKey(const Key('firma-j1/consentimiento')), findsNothing);
     },
   );
 }

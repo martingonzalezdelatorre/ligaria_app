@@ -1,5 +1,6 @@
 // Modo demo: arranca la app con datos de ejemplo, sin API.
 //   flutter run -d chrome -t lib/main_demo.dart
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import 'core/theme_mode.dart';
@@ -8,6 +9,7 @@ import 'core/idioma.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/auth.dart';
 import 'core/router.dart';
+import 'data/derechos_repository.dart';
 import 'data/liga_repository.dart';
 import 'data/models.dart';
 
@@ -17,6 +19,7 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(_AuthDemo()),
         ligaRepositoryProvider.overrideWithValue(_LigaDemo()),
+        derechosRepositoryProvider.overrideWithValue(_DerechosDemo()),
       ],
       child: const _DemoApp(),
     ),
@@ -45,20 +48,31 @@ class _DemoApp extends ConsumerWidget {
 }
 
 class _AuthDemo implements AuthRepository {
+  bool _dentro = true;
+  final _sesion = StreamController<String?>.broadcast();
+
   @override
-  String? get userId => 'demo';
+  String? get userId => _dentro ? 'demo' : null;
   @override
-  String? get email => 'demo@ligaria.app';
+  String? get email => _dentro ? 'demo@ligaria.app' : null;
   @override
-  Stream<String?> get cambios => const Stream.empty();
+  Stream<String?> get cambios => _sesion.stream;
   @override
   Stream<void> get recuperacion => const Stream.empty();
   @override
-  Future<void> iniciarSesion(String email, String password) async {}
+  Future<void> iniciarSesion(String email, String password) async {
+    _dentro = true;
+    _sesion.add(userId);
+  }
+
   @override
   Future<void> enviarRecuperacion(String email) async {}
   @override
-  Future<void> cerrarSesion() async {}
+  Future<void> cerrarSesion() async {
+    _dentro = false;
+    _sesion.add(null); // el router lleva al login
+  }
+
   @override
   Future<void> cambiarPassword(String actual, String nueva) async {}
   @override
@@ -224,4 +238,39 @@ class _LigaDemo implements LigaRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future.value(const []);
+}
+
+/// Derechos de datos en la demo: un menor de 10 años cuyo consentimiento está pendiente.
+class _DerechosDemo implements DerechosRepository {
+  String _estado = 'pendiente';
+
+  @override
+  Future<Map<String, ConsentimientoEstado>> consentimientos({
+    String? orgId,
+  }) async => {
+    'p2': ConsentimientoEstado(
+      estado: _estado,
+      requerido: true,
+      jugadorId: 'p2',
+      nombre: 'Hugo',
+      apellidos: 'Martín Gil',
+      soyTutor: true,
+      escuela: 'Club Tenis Norte',
+      escuelaCif: 'G12345678',
+      escuelaDireccion: 'Calle del Deporte 12, 28001 Madrid',
+      escuelaEmail: 'info@clubtenisnorte.es',
+      otorgadoEn: _estado == 'otorgado' ? DateTime.now() : null,
+    ),
+  };
+
+  @override
+  Future<void> darConsentimiento(String jugadorId) async =>
+      _estado = 'otorgado';
+  @override
+  Future<void> retirarConsentimiento(String jugadorId) async =>
+      _estado = 'retirado';
+  @override
+  Future<String> exportar({String? jugadorId}) async => '{}';
+  @override
+  Future<void> eliminarMiCuenta() async {}
 }

@@ -6,6 +6,7 @@ import '../../core/idioma.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
 import '../../data/models.dart';
+import '../alumno/alumno_providers.dart';
 import '../calendario/calendario.dart';
 import 'entrenador_providers.dart';
 
@@ -17,7 +18,7 @@ class EntrenosTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final equipos = ref.watch(equiposEntrenadorProvider).value ?? const [];
+    final equipos = equiposDeArea(ref, true).value ?? const <MiEquipo>[];
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: equipos.isEmpty
@@ -270,8 +271,12 @@ class _EntrenoDialogState extends ConsumerState<_EntrenoDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final equipos = ref.watch(equiposEntrenadorProvider).value ?? const [];
+    final activo = ref.watch(equipoActivoEntrenadorProvider);
     final equipoId =
-        _equipoId ?? (equipos.isEmpty ? null : equipos.first.equipoId);
+        _equipoId ??
+        (equipos.any((e) => e.equipoId == activo)
+            ? activo
+            : (equipos.isEmpty ? null : equipos.first.equipoId));
     return HojaFormulario(
       icono: Icons.fitness_center,
       titulo: widget.entreno == null ? l.nuevoEntreno : l.editarEntreno,

@@ -70,12 +70,17 @@ abstract class TutoresRepository {
   );
 
   /// Un tutor corrige los datos de su hijo o hija.
+  ///
+  /// [genero], [nivel] y [mano] opcionales: null los deja como están y vacío los borra.
   Future<void> editarHijo(
     String jugadorId,
     String nombre,
     String apellidos,
-    DateTime nacimiento,
-  );
+    DateTime nacimiento, {
+    String? genero,
+    String? nivel,
+    String? mano,
+  });
 
   /// Elimina la ficha de un hijo que nunca se ha usado.
   Future<void> borrarHijo(String jugadorId);
@@ -194,11 +199,16 @@ class ApiTutoresRepository implements TutoresRepository {
     String jugadorId,
     String nombre,
     String apellidos,
-    DateTime nacimiento,
-  ) => _api.put(
-    '/api/hijos/$jugadorId',
-    _hijo(nombre, apellidos, nacimiento, null),
-  );
+    DateTime nacimiento, {
+    String? genero,
+    String? nivel,
+    String? mano,
+  }) => _api.put('/api/hijos/$jugadorId', {
+    ..._hijo(nombre, apellidos, nacimiento, null),
+    'genero': ?genero,
+    'nivel': ?nivel,
+    'manoDominante': ?mano,
+  });
 
   @override
   Future<void> borrarHijo(String jugadorId) =>

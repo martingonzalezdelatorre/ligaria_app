@@ -3128,4 +3128,62 @@ class AppL10nCa extends AppL10n {
 
   @override
   String get firmaTituloPanel => 'Documents per signar';
+
+  @override
+  String get consentAvisoTitulo => 'Consentiment pendent';
+
+  @override
+  String consentAvisoTexto(String nombres) {
+    return 'Perquè $nombres pugui participar a l\'escola, necessitem el teu consentiment com a mare, pare o tutor legal. Llegeix-lo i aprova\'l en un minut.';
+  }
+
+  @override
+  String get consentIr => 'Llegir i donar consentiment';
+
+  @override
+  String get consentMasTarde => 'Més tard';
+
+  @override
+  String consentBanner(String nombres) {
+    return 'Falta el teu consentiment per a $nombres';
+  }
+
+  @override
+  String get consentPagTitulo => 'Consentiment del tutor';
+
+  @override
+  String consentLeido(String nombre) {
+    return 'He llegit el document i declaro ser mare, pare o tutor legal de $nombre.';
+  }
+
+  @override
+  String get consentConfirmar => 'Done el meu consentiment';
+
+  @override
+  String get consentAhoraNo => 'Ara no';
+
+  @override
+  String consentVersion(String version) {
+    return 'Versió $version del text';
+  }
+
+  @override
+  String get consentSoloEs =>
+      'El text oficial i vinculant és l\'espanyol; aquesta traducció és orientativa.';
+
+  @override
+  String get secConvocatorias => 'Convocatòries';
+
+  @override
+  String get convPendientes => 'Pendents d\'aprovar';
+
+  @override
+  String get convRespondidas => 'Ja respostes';
+
+  @override
+  String get sinConvocatorias =>
+      'Ara no hi ha convocatòries. Apareixeran aquí quan l\'entrenador convoqui els teus fills.';
+
+  @override
+  String get convVerPartido => 'Veure partit';
 }

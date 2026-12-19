@@ -3126,4 +3126,62 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get firmaTituloPanel => 'Documents to sign';
+
+  @override
+  String get consentAvisoTitulo => 'Consent pending';
+
+  @override
+  String consentAvisoTexto(String nombres) {
+    return 'For $nombres to take part at the school we need your consent as parent or legal guardian. Read it and approve it in a minute.';
+  }
+
+  @override
+  String get consentIr => 'Read and give consent';
+
+  @override
+  String get consentMasTarde => 'Later';
+
+  @override
+  String consentBanner(String nombres) {
+    return 'Your consent is missing for $nombres';
+  }
+
+  @override
+  String get consentPagTitulo => 'Guardian consent';
+
+  @override
+  String consentLeido(String nombre) {
+    return 'I have read the document and declare that I am the parent or legal guardian of $nombre.';
+  }
+
+  @override
+  String get consentConfirmar => 'I give my consent';
+
+  @override
+  String get consentAhoraNo => 'Not now';
+
+  @override
+  String consentVersion(String version) {
+    return 'Text version $version';
+  }
+
+  @override
+  String get consentSoloEs =>
+      'The official, binding text is the Spanish one; this translation is for guidance.';
+
+  @override
+  String get secConvocatorias => 'Call-ups';
+
+  @override
+  String get convPendientes => 'Waiting for approval';
+
+  @override
+  String get convRespondidas => 'Already answered';
+
+  @override
+  String get sinConvocatorias =>
+      'No call-ups yet. They will appear here when the coach calls up your children.';
+
+  @override
+  String get convVerPartido => 'View match';
 }

@@ -175,6 +175,11 @@ void main() {
           estado: dado ? 'otorgado' : 'pendiente',
           requerido: true,
           otorgadoEn: dado ? DateTime(2026, 12, 14) : null,
+          jugadorId: '1',
+          nombre: 'Leo',
+          apellidos: 'Gómez',
+          soyTutor: true,
+          escuela: 'Escuela Norte',
         ),
       },
     );
@@ -196,7 +201,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Falta tu consentimiento como tutor'), findsOneWidget);
+    // «Dar» abre el documento completo: no se acepta con un solo toque.
     await tester.tap(find.byKey(const Key('dar-consentimiento')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('consentimiento-texto')), findsOneWidget);
+    verifyNever(() => derechos.darConsentimiento('1'));
+    await tester.tap(find.byKey(const Key('consentimiento-leido')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('consentimiento-confirmar')));
     await tester.pumpAndSettle();
     verify(() => derechos.darConsentimiento('1')).called(1);
     expect(find.textContaining('Consentimiento otorgado el'), findsOneWidget);

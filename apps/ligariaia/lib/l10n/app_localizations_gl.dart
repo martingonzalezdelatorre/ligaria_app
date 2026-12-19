@@ -3120,4 +3120,62 @@ class AppL10nGl extends AppL10n {
 
   @override
   String get firmaTituloPanel => 'Documentos por asinar';
+
+  @override
+  String get consentAvisoTitulo => 'Consentimento pendente';
+
+  @override
+  String consentAvisoTexto(String nombres) {
+    return 'Para que $nombres poida participar na escola, precisamos o teu consentimento como nai, pai ou titor legal. Léo e apróbao nun minuto.';
+  }
+
+  @override
+  String get consentIr => 'Ler e dar o consentimento';
+
+  @override
+  String get consentMasTarde => 'Máis tarde';
+
+  @override
+  String consentBanner(String nombres) {
+    return 'Falta o teu consentimento para $nombres';
+  }
+
+  @override
+  String get consentPagTitulo => 'Consentimento do titor';
+
+  @override
+  String consentLeido(String nombre) {
+    return 'Lin o documento e declaro ser nai, pai ou titor legal de $nombre.';
+  }
+
+  @override
+  String get consentConfirmar => 'Dou o meu consentimento';
+
+  @override
+  String get consentAhoraNo => 'Agora non';
+
+  @override
+  String consentVersion(String version) {
+    return 'Versión $version do texto';
+  }
+
+  @override
+  String get consentSoloEs =>
+      'O texto oficial e vinculante é o español; esta tradución é orientativa.';
+
+  @override
+  String get secConvocatorias => 'Convocatorias';
+
+  @override
+  String get convPendientes => 'Pendentes de aprobar';
+
+  @override
+  String get convRespondidas => 'Xa respondidas';
+
+  @override
+  String get sinConvocatorias =>
+      'Non hai convocatorias polo momento. Aparecerán aquí cando o adestrador convoque aos teus fillos.';
+
+  @override
+  String get convVerPartido => 'Ver partido';
 }

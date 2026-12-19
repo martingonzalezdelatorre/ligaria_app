@@ -3131,4 +3131,62 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get firmaTituloPanel => 'Sinatzeko dokumentuak';
+
+  @override
+  String get consentAvisoTitulo => 'Baimena zain';
+
+  @override
+  String consentAvisoTexto(String nombres) {
+    return '$nombres eskolan parte hartu ahal izateko, zure baimena behar dugu ama, aita edo tutore legal gisa. Irakurri eta onartu minutu batean.';
+  }
+
+  @override
+  String get consentIr => 'Irakurri eta baimena eman';
+
+  @override
+  String get consentMasTarde => 'Geroago';
+
+  @override
+  String consentBanner(String nombres) {
+    return '$nombres(r)en baimena falta da';
+  }
+
+  @override
+  String get consentPagTitulo => 'Tutorearen baimena';
+
+  @override
+  String consentLeido(String nombre) {
+    return 'Dokumentua irakurri dut eta $nombre(r)en ama, aita edo tutore legala naizela adierazten dut.';
+  }
+
+  @override
+  String get consentConfirmar => 'Baimena ematen dut';
+
+  @override
+  String get consentAhoraNo => 'Orain ez';
+
+  @override
+  String consentVersion(String version) {
+    return 'Testuaren $version bertsioa';
+  }
+
+  @override
+  String get consentSoloEs =>
+      'Testu ofiziala eta loteslea gaztelaniazkoa da; itzulpen hau orientagarria da.';
+
+  @override
+  String get secConvocatorias => 'Deialdiak';
+
+  @override
+  String get convPendientes => 'Onartzeko zain';
+
+  @override
+  String get convRespondidas => 'Dagoeneko erantzunak';
+
+  @override
+  String get sinConvocatorias =>
+      'Oraingoz ez dago deialdirik. Entrenatzaileak zure seme-alabak deitzen dituenean agertuko dira hemen.';
+
+  @override
+  String get convVerPartido => 'Partida ikusi';
 }

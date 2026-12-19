@@ -30,10 +30,30 @@ final partidosPorConfirmarProvider = FutureProvider<Set<String>>((ref) async {
   }
 });
 
+/// Todas las convocatorias a las que puedo responder (yo o mis hijos), de cualquier partido.
+final misConvocatoriasProvider = FutureProvider<List<Convocatoria>>(
+  (ref) => ref.watch(ligaRepositoryProvider).convocatorias(),
+);
+
 void _refrescar(WidgetRef ref, String encuentroId) {
   ref.invalidate(convocatoriasProvider(encuentroId));
   ref.invalidate(partidosPorConfirmarProvider);
+  ref.invalidate(misConvocatoriasProvider);
 }
+
+/// Responde a una convocatoria (aprobarla o decir que no puede ir) y avisa del resultado.
+Future<void> responderConvocatoria(
+  BuildContext context,
+  WidgetRef ref,
+  Convocatoria c,
+  bool asiste,
+) => _enviar(
+  context,
+  ref,
+  c.encuentroId,
+  (r) => r.responderConvocatoria(c.encuentroId, c.jugadorId, asiste),
+  context.l10n.respuestaGuardada,
+);
 
 Future<void> _enviar(
   BuildContext context,

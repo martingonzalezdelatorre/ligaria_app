@@ -81,7 +81,8 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,7 +90,9 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5615,6 +5618,102 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Documentos por firmar'**
   String get firmaTituloPanel;
+
+  /// No description provided for @consentAvisoTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento pendiente'**
+  String get consentAvisoTitulo;
+
+  /// No description provided for @consentAvisoTexto.
+  ///
+  /// In es, this message translates to:
+  /// **'Para que {nombres} pueda participar en la escuela, necesitamos tu consentimiento como madre, padre o tutor legal. Léelo y apruébalo en un minuto.'**
+  String consentAvisoTexto(String nombres);
+
+  /// No description provided for @consentIr.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer y dar consentimiento'**
+  String get consentIr;
+
+  /// No description provided for @consentMasTarde.
+  ///
+  /// In es, this message translates to:
+  /// **'Más tarde'**
+  String get consentMasTarde;
+
+  /// No description provided for @consentBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta tu consentimiento para {nombres}'**
+  String consentBanner(String nombres);
+
+  /// No description provided for @consentPagTitulo.
+  ///
+  /// In es, this message translates to:
+  /// **'Consentimiento del tutor'**
+  String get consentPagTitulo;
+
+  /// No description provided for @consentLeido.
+  ///
+  /// In es, this message translates to:
+  /// **'He leído el documento y declaro ser madre, padre o tutor legal de {nombre}.'**
+  String consentLeido(String nombre);
+
+  /// No description provided for @consentConfirmar.
+  ///
+  /// In es, this message translates to:
+  /// **'Doy mi consentimiento'**
+  String get consentConfirmar;
+
+  /// No description provided for @consentAhoraNo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get consentAhoraNo;
+
+  /// No description provided for @consentVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} del texto'**
+  String consentVersion(String version);
+
+  /// No description provided for @consentSoloEs.
+  ///
+  /// In es, this message translates to:
+  /// **'El texto oficial y vinculante es el español; esta traducción es orientativa.'**
+  String get consentSoloEs;
+
+  /// No description provided for @secConvocatorias.
+  ///
+  /// In es, this message translates to:
+  /// **'Convocatorias'**
+  String get secConvocatorias;
+
+  /// No description provided for @convPendientes.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendientes de aprobar'**
+  String get convPendientes;
+
+  /// No description provided for @convRespondidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya respondidas'**
+  String get convRespondidas;
+
+  /// No description provided for @sinConvocatorias.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay convocatorias por ahora. Aquí aparecerán cuando el entrenador convoque a tus hijos.'**
+  String get sinConvocatorias;
+
+  /// No description provided for @convVerPartido.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver partido'**
+  String get convVerPartido;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

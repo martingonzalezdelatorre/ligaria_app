@@ -130,7 +130,16 @@ class CalendarioTab extends ConsumerWidget {
     return AsyncView<List<ItemAgenda>>(
       value: ref.watch(agendaProvider(soloEntrenador)),
       onRetry: () => ref.invalidate(agendaProvider),
-      builder: (items) {
+      builder: (todos) {
+        // Con un equipo elegido (entrenador con varios), solo sus partidos y entrenos.
+        final items = soloEntrenador
+            ? todos.where((i) {
+                final e = i.encuentro;
+                return e == null
+                    ? mios.contains(i.entreno!.equipoId)
+                    : mios.contains(e.localId) || mios.contains(e.visitanteId);
+              }).toList()
+            : todos;
         final ahora = DateTime.now();
         final hoy = DateTime(ahora.year, ahora.month, ahora.day);
         final proximos = items

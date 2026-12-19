@@ -12,5 +12,7 @@ public sealed record CrearJugadorConTutoresRequest(string Nombre, string? Apelli
 public sealed record EditarTutorPendienteRequest(string EmailActual, TutorNuevoRequest Tutor);
 public sealed record ConsultaTutoresRequest(List<Guid>? Jugadores);
 public sealed record InvitacionesFamiliaRequest(List<string>? Emails);
-public sealed record HijoRequest(string Nombre, string? Apellidos, DateOnly FechaNacimiento, string? Parentesco);
+/// <summary>Alta o edición de un hijo. En la edición, Genero/Nivel/ManoDominante: null = no se tocan, "" = se borran.</summary>
+public sealed record HijoRequest(string Nombre, string? Apellidos, DateOnly FechaNacimiento, string? Parentesco,
+    string? Genero = null, string? Nivel = null, string? ManoDominante = null);
 public sealed record InvitacionesFamiliaResultado(bool Ok, List<string> Fallidos);

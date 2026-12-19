@@ -6,7 +6,6 @@ import '../../core/auth.dart';
 import '../../data/derechos_repository.dart';
 import '../../data/textos_legales_repository.dart';
 import '../administracion/textos_legales_page.dart' show etiquetaProceso;
-import 'alumno_providers.dart';
 
 /// Un documento que una madre, padre o tutor tiene que leer y firmar para un hijo.
 class FirmaPendiente {
@@ -16,27 +15,24 @@ class FirmaPendiente {
     required this.jugadorNombre,
     required this.titulo,
     required this.contenido,
-    this.etiqueta,
-    this.textoId,
-    this.version = 0,
+    required this.etiqueta,
+    required this.textoId,
+    required this.version,
   });
 
   /// Único por documento y jugador.
   final String clave;
   final String jugadorId, jugadorNombre, titulo, contenido;
 
-  /// Proceso del texto legal; null si es el consentimiento clásico del menor de 14 años.
-  final String? etiqueta;
-
-  /// Null en el consentimiento clásico.
-  final String? textoId;
+  /// Proceso del texto legal.
+  final String etiqueta;
+  final String textoId;
   final int version;
-  bool get esTextoLegal => textoId != null;
 }
 
 /// Lo que me falta por firmar: los textos legales activos de las escuelas de mis hijos (también las versiones
-/// nuevas de textos ya firmados) y el consentimiento de los menores de 14 años que aún está pendiente.
-/// Si el servidor falla no se molesta a nadie.
+/// nuevas de textos ya firmados). El consentimiento de los menores de 14 años no va aquí: lo pide
+/// `PuertaConsentimiento`. Si el servidor falla no se molesta a nadie.
 final firmasPendientesProvider =
     FutureProvider.autoDispose<List<FirmaPendiente>>((ref) async {
       final res = <FirmaPendiente>[];
@@ -53,26 +49,6 @@ final firmasPendientesProvider =
               etiqueta: t.proceso,
               textoId: t.textoId,
               version: t.version,
-            ),
-          );
-        }
-      } catch (_) {}
-      try {
-        final estados = await ref.watch(misConsentimientosProvider.future);
-        final fichas = await ref.watch(misFichasProvider.future);
-        for (final f in fichas.where((f) => f.relacion == 'tutor')) {
-          final e = estados[f.jugadorId];
-          if (e == null || !e.requerido || e.estado != 'pendiente') continue;
-          res.add(
-            FirmaPendiente(
-              clave: '${f.jugadorId}/consentimiento',
-              jugadorId: f.jugadorId,
-              jugadorNombre: f.nombreCompleto,
-              titulo: l10nActual.consentTitulo,
-              contenido: l10nActual.consentTexto(
-                f.escuela ?? l10nActual.sinOrganizacion,
-                f.nombreCompleto,
-              ),
             ),
           );
         }
@@ -99,10 +75,15 @@ class AvisoFirmas extends ConsumerStatefulWidget {
 }
 
 class _AvisoFirmasState extends ConsumerState<AvisoFirmas> {
-  void _abrirSiToca(List<FirmaPendiente> pendientes) {
+  void _abrirSiToca(
+    List<FirmaPendiente> pendientes, {
+    required bool hayConsentimiento,
+  }) {
     if (pendientes.isEmpty) return;
     final quien = ref.read(authRepositoryProvider).email ?? '';
     if (!_avisados.add(quien)) return;
+    // Si falta el consentimiento de un menor, ese aviso va primero: aquí solo queda el banner.
+    if (hayConsentimiento) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) mostrarPanelFirmas(context);
     });
@@ -111,7 +92,13 @@ class _AvisoFirmasState extends ConsumerState<AvisoFirmas> {
   @override
   Widget build(BuildContext context) {
     final pendientes = ref.watch(firmasPendientesProvider).value ?? const [];
-    _abrirSiToca(pendientes);
+    // Hasta saber si falta algún consentimiento no se abre nada, para no apilar dos ventanas.
+    final hayConsentimiento = ref
+        .watch(consentimientosPendientesProvider)
+        .isNotEmpty;
+    if (!ref.watch(misConsentimientosProvider).isLoading) {
+      _abrirSiToca(pendientes, hayConsentimiento: hayConsentimiento);
+    }
     if (pendientes.isEmpty) return widget.child;
     return Column(
       children: [
@@ -265,16 +252,9 @@ class _PanelFirmasState extends ConsumerState<_PanelFirmas> {
       _fallo = false;
     });
     try {
-      if (f.esTextoLegal) {
-        await ref
-            .read(textosLegalesRepositoryProvider)
-            .aceptar(f.jugadorId, f.textoId!, f.version);
-      } else {
-        await ref
-            .read(derechosRepositoryProvider)
-            .darConsentimiento(f.jugadorId);
-      }
-      ref.invalidate(misConsentimientosProvider);
+      await ref
+          .read(textosLegalesRepositoryProvider)
+          .aceptar(f.jugadorId, f.textoId, f.version);
       ref.invalidate(textosPendientesProvider(f.jugadorId));
       ref.invalidate(firmasPendientesProvider);
       if (mounted) setState(() => _seleccion = null);
@@ -399,7 +379,7 @@ String _subtitulo(BuildContext context, FirmaPendiente f) {
   final l = context.l10n;
   return [
     l.firmaPara(f.jugadorNombre),
-    if (f.etiqueta != null) etiquetaProceso(context, f.etiqueta!),
+    etiquetaProceso(context, f.etiqueta),
   ].join(' · ');
 }
 
