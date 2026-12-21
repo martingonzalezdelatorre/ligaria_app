@@ -165,6 +165,7 @@ class SportSelector extends StatelessWidget {
         if (permitirTodos) opcion('Todos', null),
         opcion(T.tenis, Disciplina.tenis),
         opcion(T.padel, Disciplina.padel),
+        opcion(T.pickleball, Disciplina.pickleball),
       ],
     );
   }
@@ -201,7 +202,7 @@ class SportChoiceTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        deporte == Disciplina.padel ? '2 vs 2' : '1 vs 1 · dobles',
+                        deporte == Disciplina.tenis ? '1 vs 1 · dobles' : '2 vs 2',
                         style: Tipo.sobretitulo.copyWith(color: seleccionado ? Paleta.linea : Paleta.grisTexto),
                       ),
                       const SizedBox(height: 10),

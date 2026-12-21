@@ -26,6 +26,7 @@ abstract final class T {
   // Filtros
   static const tenis = 'Tenis';
   static const padel = 'Pádel';
+  static const pickleball = 'Pickleball';
   static const ubicacion = 'Ubicación';
   static const nivel = 'Nivel';
   static const verTodos = 'Ver todos';

@@ -116,6 +116,7 @@ class BorradorPartido {
   RangeValues nivel = const RangeValues(2, 4.5);
   int plazas = 4;
   ModoPartido modo = ModoPartido.amistoso;
+  ReglasPickleball reglas = const ReglasPickleball();
   String titulo = '';
   String descripcion = '';
 }
@@ -353,10 +354,36 @@ class ComunidadStore extends ChangeNotifier {
   /// Simula la latencia de red de las acciones sobre partidos.
   Future<void> _espera() => Future<void>.delayed(const Duration(milliseconds: 350));
 
+  /// Mixto: cada equipo lleva un hombre y una mujer (Art. 12.1.b), así que quien participa
+  /// debe indicar género. Devuelve el motivo si el jugador no puede, o null.
+  String? motivoGeneroMixto() => yo.genero == Genero.otro
+      ? 'El mixto exige indicar tu género (hombre o mujer) en el perfil.'
+      : null;
+
+  /// Motivo por el que el jugador no puede apuntarse a [p], o null si puede. En mixto no caben
+  /// más de plazas/2 jugadores de cada género.
+  String? motivoNoPuedeUnirse(Partido p) {
+    if (p.reglas?.modalidad != ModalidadPickleball.mixto) return null;
+    final sinGenero = motivoGeneroMixto();
+    if (sinGenero != null) return sinGenero;
+    final mismos = p.inscritos
+        .where((id) => jugador(id)?.genero == yo.genero)
+        .length;
+    if (mismos >= p.plazas ~/ 2) {
+      return 'En este mixto ya están cubiertas las plazas de ${yo.genero == Genero.mujer ? 'mujer' : 'hombre'}.';
+    }
+    return null;
+  }
+
   Future<void> unirse(String id) async {
     await _espera();
     final p = partido(id);
-    if (p == null || p.cancelado || p.libres <= 0 || inscrito(p)) return;
+    if (p == null ||
+        p.cancelado ||
+        p.libres <= 0 ||
+        inscrito(p) ||
+        motivoNoPuedeUnirse(p) != null)
+      return;
     _reemplazar(p.copyWith(inscritos: [...p.inscritos, yo.id]));
   }
 
@@ -387,7 +414,11 @@ class ComunidadStore extends ChangeNotifier {
     final p = Partido(
       id: 'm${DateTime.now().microsecondsSinceEpoch}-${_seq++}',
       titulo: b.titulo.trim().isEmpty
-          ? (deporte == Disciplina.padel ? 'Pádel en ${club.localidad}' : 'Tenis en ${club.localidad}')
+          ? '${switch (deporte) {
+              Disciplina.padel => 'Pádel',
+              Disciplina.tenis => 'Tenis',
+              Disciplina.pickleball => 'Pickleball',
+            }} en ${club.localidad}'
           : b.titulo.trim(),
       deporte: deporte,
       inicio: DateTime(dia.year, dia.month, dia.day, h.hour, h.minute),
@@ -396,12 +427,15 @@ class ComunidadStore extends ChangeNotifier {
       pista: b.pista ?? '',
       nivelMin: b.nivel.start,
       nivelMax: b.nivel.end,
-      plazas: b.plazas,
+      plazas: deporte == Disciplina.pickleball
+          ? b.reglas.modalidad.plazas
+          : b.plazas,
       inscritos: [yo.id],
       organizadorId: yo.id,
       precio: club.precio,
       descripcion: b.descripcion.trim(),
       modalidad: b.modo,
+      reglas: deporte == Disciplina.pickleball ? b.reglas : null,
     );
     _partidos = [..._partidos, p];
     notifyListeners();

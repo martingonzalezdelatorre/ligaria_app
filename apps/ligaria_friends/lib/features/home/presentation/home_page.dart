@@ -136,6 +136,11 @@ class _Portada extends StatelessWidget {
                 onTap: () => s.alternarDeporte(Disciplina.padel),
               ),
               LgFilterChip(
+                texto: T.pickleball,
+                seleccionado: f.deporte == Disciplina.pickleball,
+                onTap: () => s.alternarDeporte(Disciplina.pickleball),
+              ),
+              LgFilterChip(
                 texto: f.distanciaActiva ? 'Hasta ${f.distanciaMaxKm.round()} km' : T.ubicacion,
                 icono: Icons.place_outlined,
                 desplegable: true,

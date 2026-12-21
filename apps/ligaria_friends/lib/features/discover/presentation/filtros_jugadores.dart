@@ -21,7 +21,7 @@ class FiltrosJugadoresForm extends StatelessWidget {
       children: [
         OptionGroup<Disciplina>(
           titulo: 'Deporte',
-          opciones: const {Disciplina.tenis: T.tenis, Disciplina.padel: T.padel},
+          opciones: const {Disciplina.tenis: T.tenis, Disciplina.padel: T.padel, Disciplina.pickleball: T.pickleball},
           seleccionadas: {?f.deporte},
           onToggle: (d) => onChanged(f.copyWith(deporte: f.deporte == d ? null : d)),
         ),

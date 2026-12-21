@@ -47,7 +47,11 @@ abstract final class Formato {
     return d.inDays == 1 ? 'Ayer' : 'Hace ${d.inDays} días';
   }
 
-  static String deporte(Disciplina d) => d == Disciplina.padel ? 'Pádel' : 'Tenis';
+  static String deporte(Disciplina d) => switch (d) {
+    Disciplina.padel => 'Pádel',
+    Disciplina.tenis => 'Tenis',
+    Disciplina.pickleball => 'Pickleball',
+  };
 
   static String plazas(int libres) => switch (libres) {
     <= 0 => 'Completo',

@@ -62,6 +62,11 @@ class MatchesPage extends StatelessWidget {
                       onTap: () => s.filtrarPartidos(f.copyWith(deporte: f.deporte == Disciplina.padel ? null : Disciplina.padel)),
                     ),
                     LgFilterChip(
+                      texto: T.pickleball,
+                      seleccionado: f.deporte == Disciplina.pickleball,
+                      onTap: () => s.filtrarPartidos(f.copyWith(deporte: f.deporte == Disciplina.pickleball ? null : Disciplina.pickleball)),
+                    ),
+                    LgFilterChip(
                       texto: f.fecha == Fecha.cualquiera ? T.fecha : _fechas[f.fecha]!,
                       icono: Icons.calendar_today_outlined,
                       desplegable: true,

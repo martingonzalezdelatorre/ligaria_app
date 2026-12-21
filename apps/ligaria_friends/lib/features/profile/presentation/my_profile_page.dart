@@ -149,7 +149,7 @@ class MyProfilePage extends StatelessWidget {
           },
           child: OptionGroup<Disciplina>(
             titulo: 'Deportes que practicas',
-            opciones: const {Disciplina.tenis: T.tenis, Disciplina.padel: T.padel},
+            opciones: const {Disciplina.tenis: T.tenis, Disciplina.padel: T.padel, Disciplina.pickleball: T.pickleball},
             seleccionadas: sel,
             onToggle: (d) => setState(() => sel = sel.contains(d) ? ({...sel}..remove(d)) : {...sel, d}),
           ),

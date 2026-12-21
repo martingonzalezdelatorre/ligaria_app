@@ -42,8 +42,17 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
     0 => _b.deporte != null,
     1 => _b.dia != null && _b.hora != null,
     2 => _b.club != null && _b.pista != null,
+    3 => _motivoDetalles == null,
     _ => true,
   };
+
+  bool get _esPickle => _b.deporte == Disciplina.pickleball;
+
+  /// Mixto exige que el organizador (que ocupa una plaza) tenga género hombre o mujer.
+  String? get _motivoDetalles =>
+      _esPickle && _b.reglas.modalidad == ModalidadPickleball.mixto
+      ? context.comunidad.motivoGeneroMixto()
+      : null;
 
   void _siguiente() {
     if (!_valido) return;
@@ -163,7 +172,8 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
                 ..deporte = d
                 ..club = null
                 ..pista = null;
-              _b.plazas = d == Disciplina.padel ? 4 : 2;
+              _b.plazas = d == Disciplina.tenis ? 2 : 4;
+              _b.reglas = const ReglasPickleball();
             }
           }),
         ),
@@ -305,6 +315,7 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
           onChanged: (v) => setState(() => _b.nivel = v),
         ),
       ),
+      if (_esPickle) ..._reglasPickleball() else
       OptionGroup<int>(
         titulo: 'Plazas totales',
         opciones: const {2: '2 jugadores', 3: '3 jugadores', 4: '4 jugadores'},
@@ -312,13 +323,64 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
         onToggle: (v) => setState(() => _b.plazas = v),
       ),
       OptionGroup<ModoPartido>(
-        titulo: 'Modalidad',
+        titulo: _esPickle ? 'Tipo' : 'Modalidad',
         opciones: const {ModoPartido.amistoso: 'Amistoso', ModoPartido.competitivo: 'Competitivo'},
         seleccionadas: {_b.modo},
         onToggle: (v) => setState(() => _b.modo = v),
       ),
     ],
   );
+
+  /// Reglas mínimas del pickleball (reglamento RFET 2026): modalidad, puntos, juegos y sistema.
+  List<Widget> _reglasPickleball() {
+    final r = _b.reglas;
+    final motivo = _motivoDetalles;
+    return [
+      OptionGroup<ModalidadPickleball>(
+        titulo: 'Modalidad',
+        opciones: const {
+          ModalidadPickleball.individual: 'Individual (2)',
+          ModalidadPickleball.dobles: 'Dobles (4)',
+          ModalidadPickleball.mixto: 'Mixto (4)',
+        },
+        seleccionadas: {r.modalidad},
+        onToggle: (v) => setState(() => _b.reglas = r.copyWith(modalidad: v)),
+      ),
+      if (r.modalidad == ModalidadPickleball.mixto)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Text(
+            motivo ??
+                'Cada equipo lleva un hombre y una mujer: 2 plazas para cada género.',
+            style: Tipo.secundario.copyWith(
+              fontSize: 13,
+              color: motivo == null ? null : Colors.red.shade700,
+            ),
+          ),
+        ),
+      OptionGroup<int>(
+        titulo: 'Puntos por juego',
+        opciones: {for (final p in ReglasPickleball.puntosPermitidos) p: '$p'},
+        seleccionadas: {r.puntosJuego},
+        onToggle: (v) => setState(() => _b.reglas = r.copyWith(puntosJuego: v)),
+      ),
+      OptionGroup<int>(
+        titulo: 'Juegos',
+        opciones: const {1: 'Uno', 3: 'Mejor de 3', 5: 'Mejor de 5'},
+        seleccionadas: {r.juegos},
+        onToggle: (v) => setState(() => _b.reglas = r.copyWith(juegos: v)),
+      ),
+      OptionGroup<SistemaPuntuacion>(
+        titulo: 'Puntuación',
+        opciones: const {
+          SistemaPuntuacion.clasico: 'Clásica',
+          SistemaPuntuacion.porJugada: 'Por jugada',
+        },
+        seleccionadas: {r.sistema},
+        onToggle: (v) => setState(() => _b.reglas = r.copyWith(sistema: v)),
+      ),
+    ];
+  }
 
   // ---- Paso 5 -----------------------------------------------------------------------------
   Widget _pasoRevision() {
@@ -355,8 +417,14 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
         fila('Cuándo', '${Formato.fechaLarga(inicio)}, ${Formato.hora(inicio)}'),
         fila('Dónde', '${_b.club!.nombre} · ${_b.pista}'),
         fila('Nivel', '${Formato.nivel(_b.nivel.start)} – ${Formato.nivel(_b.nivel.end)}'),
-        fila('Plazas', '${_b.plazas} (tú incluido)'),
-        fila('Modalidad', _b.modo == ModoPartido.amistoso ? 'Amistoso' : 'Competitivo'),
+        if (_esPickle) ...[
+          fila('Modalidad', _b.reglas.nombreModalidad),
+          fila('Juego', _b.reglas.nombreFormato),
+          fila('Puntuación', _b.reglas.nombreSistema),
+          fila('Plazas', '${_b.reglas.modalidad.plazas} (tú incluido)'),
+        ] else
+          fila('Plazas', '${_b.plazas} (tú incluido)'),
+        fila('Tipo', _b.modo == ModoPartido.amistoso ? 'Amistoso' : 'Competitivo'),
         fila('Precio', '${Formato.precio(_b.club!.precio)} por jugador'),
         Container(
           margin: const EdgeInsets.only(top: 20),

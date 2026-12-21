@@ -80,6 +80,7 @@ class _MatchDetailPageState extends State<MatchDetailPage> {
         dentro: dentro,
         avisarme: s.avisarme(p.id),
         trabajando: _trabajando,
+        bloqueo: dentro ? null : s.motivoNoPuedeUnirse(p),
         onUnirse: () => _unirse(p),
         onSalir: () => _salir(p),
         onAvisarme: () {
@@ -122,6 +123,11 @@ class _MatchDetailPageState extends State<MatchDetailPage> {
                     _Dato('Club', p.club),
                     _Dato('Ubicación', '${p.localidad}${p.pista.isEmpty ? '' : ' · ${p.pista}'}'),
                     _Dato('Nivel requerido', '${Formato.nivel(p.nivelMin)} – ${Formato.nivel(p.nivelMax)}'),
+                    if (p.reglas != null) ...[
+                      _Dato('Modalidad', p.reglas!.nombreModalidad),
+                      _Dato('Juego', p.reglas!.nombreFormato),
+                      _Dato('Puntuación', p.reglas!.nombreSistema),
+                    ],
                     _Dato('Plazas', '${p.inscritos.length} de ${p.plazas} · ${Formato.plazas(p.libres)}'),
                     _Dato('Precio', p.precio == null ? 'Gratis' : '${Formato.precio(p.precio!)} por jugador'),
                   ],
@@ -304,9 +310,13 @@ class _BarraAccion extends StatelessWidget {
     required this.onUnirse,
     required this.onSalir,
     required this.onAvisarme,
+    this.bloqueo,
   });
   final Partido partido;
   final bool dentro, avisarme, trabajando;
+
+  /// Motivo por el que el jugador no puede apuntarse (p. ej. cupo de género en mixto).
+  final String? bloqueo;
   final VoidCallback onUnirse, onSalir, onAvisarme;
 
   @override
@@ -322,6 +332,23 @@ class _BarraAccion extends StatelessWidget {
         icono: avisarme ? Icons.notifications_active_outlined : Icons.notifications_none,
         onPressed: onAvisarme,
         expandido: true,
+      );
+    } else if (bloqueo != null) {
+      accion = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            bloqueo!,
+            style: Tipo.secundario.copyWith(fontSize: 12),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          const PrimaryButton(
+            texto: 'No puedes apuntarte',
+            onPressed: null,
+            expandido: true,
+          ),
+        ],
       );
     } else {
       accion = PrimaryButton(
