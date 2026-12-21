@@ -56,6 +56,21 @@ hay que configurar los encabezados reenviados, o todas las peticiones compartir�
 admite además 3 por correo y día y 100 por hora en total (429 `DEMASIADAS_SOLICITUDES`).
 Las webs estáticas llaman a estos endpoints desde otro dominio: ponlo en `Cors:Origins` (separados por comas).
 
+## Suscripciones (Ligaria IA)
+
+Cada organización tiene un plan (`organizacion.plan`): `PRUEBA` (30 días desde el alta, sin tarjeta), `MENSUAL` (29,90 €), `ANUAL` (299 €), `FUNDADOR` (19,90 €, cupo de 10) o `EXENTO` (sin límite). El estado sale de las fechas: `EXENTA`, `PRUEBA`, `ACTIVA` o `CADUCADA`.
+
+- **Solo lectura al caducar**: un middleware (`SuscripcionMiddleware`) responde `402` con `type: SUSCRIPCION_CADUCADA` a las escrituras (POST/PUT/PATCH/DELETE) de los usuarios de una organización caducada. Si la ruta lleva `/api/organizaciones/{id}/…` cuenta esa organización; si no, se bloquea solo cuando **todas** las del usuario están caducadas. El administrador de la plataforma nunca se bloquea. No se bloquean nunca: `/api/auth`, notificaciones, `/api/publico`, `mi-cuenta`, `mi-perfil`, consentimientos, borrado de datos y firma de textos legales (ver `ReglasSuscripcion`).
+- **Migración `Suscripciones`**: las organizaciones que ya existen pasan a `EXENTO` para no bloquear a nadie; hay que ponerles su plan desde la gestión de suscripciones. Las altas nuevas (web o administrador) empiezan en `PRUEBA`.
+- **Sin pasarela de pago**: los cobros se registran a mano (`POST api/admin/organizaciones/{id}/pagos`), lo que amplía el periodo pagado; el cupo de fundadores lo controla el servidor.
+
+| Endpoint | Quién | Para qué |
+|---|---|---|
+| `GET api/suscripcion/mia` | cualquier usuario | estado de sus organizaciones (aviso de prueba / solo lectura) |
+| `GET api/admin/suscripciones` | ADMINISTRADOR | todas las organizaciones con plan, estado y fundadores usados |
+| `PUT api/admin/organizaciones/{id}/suscripcion` | ADMINISTRADOR | cambiar plan y fechas |
+| `POST / GET api/admin/organizaciones/{id}/pagos` | ADMINISTRADOR | registrar y listar pagos |
+
 ## Invitaciones y verificación del correo
 
 El token de invitación (HMAC del correo con `Jwt:Key`) no se guarda en base de datos: se recalcula al reenviar el correo y al

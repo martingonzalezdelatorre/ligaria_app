@@ -40,7 +40,13 @@ public sealed class AdminOrganizacionesService(IAppDbContext db, Acceso acceso, 
         var clave = nombre.ToLowerInvariant();
         if (await db.Organizaciones.AnyAsync(x => x.Tipo == tipo && x.Nombre.ToLower() == clave, ct))
             throw NegocioException.Conflicto("ORGANIZACION_EXISTE", "Ya existe otra entidad con ese nombre.");
-        var o = new Organizacion { Id = Guid.NewGuid(), Nombre = nombre, Tipo = tipo, Ciudad = ciudad, Activa = true, CreatedAt = clock.GetUtcNow() };
+        var ahora = clock.GetUtcNow();
+        // Creada por el administrador: también empieza en prueba; el plan se cambia desde la gestión de suscripciones.
+        var o = new Organizacion
+        {
+            Id = Guid.NewGuid(), Nombre = nombre, Tipo = tipo, Ciudad = ciudad, Activa = true, CreatedAt = ahora,
+            Plan = PlanTipo.Prueba, PruebaHasta = ahora.AddDays(Suscripciones.Planes.DiasPrueba),
+        };
         db.Organizaciones.Add(o);
         await db.SaveChangesAsync(ct);
         return o.Id;

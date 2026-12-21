@@ -148,6 +148,17 @@ export const admin = {
   crearOrganizacion: (nombre: string, tipo: string, ciudad?: string | null) => http.post('/api/admin/organizaciones', { nombre, tipo, ciudad: ciudad || null }),
 }
 
+/** Suscripción: estado de mis organizaciones y, para el administrador de la plataforma, planes y pagos. */
+export const suscripciones = {
+  mias: () => http.get<T.SuscripcionOrg[]>('/api/suscripcion/mia'),
+  resumen: () => http.get<T.ResumenSuscripciones>('/api/admin/suscripciones'),
+  pagos: (org: string) => http.get<T.PagoSuscripcion[]>(`/api/admin/organizaciones/${org}/pagos`),
+  cambiar: (org: string, b: { plan: string; pruebaHasta?: string | null; suscripcionHasta?: string | null; nota?: string | null }) =>
+    http.put(`/api/admin/organizaciones/${org}/suscripcion`, b),
+  registrarPago: (org: string, b: { plan: string; importe?: number | null; referencia?: string | null; meses?: number | null }) =>
+    http.post(`/api/admin/organizaciones/${org}/pagos`, b),
+}
+
 export const textos = {
   listar: (o: string) => http.get<T.TextoLegal[]>(`/api/organizaciones/${o}/textos-legales`),
   guardar: (o: string, id: string | null, b: Omit<T.TextoLegal, 'id' | 'version' | 'aceptaciones'>) =>

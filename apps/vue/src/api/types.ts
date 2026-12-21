@@ -176,3 +176,11 @@ export interface DatosOrganizacion {
   provincia?: string; telefono?: string; emailContacto?: string; web?: string
 }
 export interface Perfil { nombre?: string; telefono?: string }
+
+export interface SuscripcionOrg { organizacionId: string; organizacion: string; plan: string; estado: string; hasta?: string | null; diasRestantes?: number | null; gestiona: boolean }
+export interface SuscripcionAdmin {
+  organizacionId: string; nombre: string; tipo: string; ciudad?: string | null; activa: boolean; plan: string; estado: string
+  pruebaHasta?: string | null; suscripcionHasta?: string | null; diasRestantes?: number | null; nota?: string | null; ultimoPago?: string | null
+}
+export interface ResumenSuscripciones { organizaciones: SuscripcionAdmin[]; fundadoresUsados: number; cupoFundador: number }
+export interface PagoSuscripcion { id: string; fecha: string; plan: string; importe: number; periodoDesde: string; periodoHasta: string; referencia?: string | null }

@@ -92,7 +92,7 @@ LIGARIA (marca paraguas · ligaria.es)
 | # | Bloqueante | Detalle | Esfuerzo |
 |---|---|---|---|
 | **B1** ✅ resuelto en Fase 0 | **API de Friends no arranca con su configuración** | `backend/friends/.../appsettings.json` es JSON inválido: falta una coma tras el bloque `Reset` (línea 13). Además trae `CAMBIAR-por-url…` sin sustituir | Minutos |
-| **B2** | **No existe cobro ni gestión de suscripción** | La landing anuncia 29,90 €/mes, 299 €/año y «Club fundador» a 19,90 €, con prueba de 30 días. En el backend **no hay** pasarela de pago, plan, fecha de fin de prueba ni límite de uso. Hoy cualquiera usa el producto gratis y para siempre | Alto |
+| **B2** 🟡 parcial (Fase 2) | **No existe cobro ni gestión de suscripción** | La landing anuncia 29,90 €/mes, 299 €/año y «Club fundador» a 19,90 €, con prueba de 30 días. En el backend **no hay** pasarela de pago, plan, fecha de fin de prueba ni límite de uso. Hoy cualquiera usa el producto gratis y para siempre | Alto |
 | **B3** | **Las webs no están conectadas a la API en producción** | `landing/config.js` solo apunta a la API en `localhost`; en producción `apiUrl` está vacía y los formularios dicen «no configurado todavía». Igual en `landing_friends` | Bajo |
 | **B4** | **Sin despliegue repetible** | No hay CI/CD, ni Dockerfile, ni scripts de publicación, ni backups documentados. Las URLs `api…`, `app-escuelas…`, `app-friends…` aparecen en la config pero no hay prueba de que estén desplegadas | Medio |
 | **B5** | **Apps móviles sin firma de release** | Ambos Android usan `signingConfig = debug`; versión `0.1.0+1`; iOS sin evidencia de firma. Hoy solo se pueden publicar como web/PWA | Medio |
@@ -138,7 +138,10 @@ LIGARIA (marca paraguas · ligaria.es)
 4. Verificación de correo en el alta (igual que Friends).
 5. Revisión legal final de privacidad, términos, contrato de encargado y consentimiento de menores.
 
-### Fase 2 · Cobro (2–4 semanas)
+### Fase 2 · Cobro 🟡 hecha sin pasarela (2026-12-21, sin commit)
+> Hecho: plan, prueba de 30 días sin tarjeta y estado por organización; solo lectura (HTTP 402) al caducar, respetando derechos RGPD; cupo de 10 fundadores en el servidor; registro manual de pagos; panel del superadmin y aviso en Flutter y Vue; migración EF `Suscripciones` (sin aplicar a ninguna base de datos); 60 tests nuevos (.NET 187, Flutter 275). **Pendiente**: pasarela de pago (decidido no usar por ahora), avisos por correo del fin de prueba, periodo de gracia por impago, fin automático del precio de fundador a los 12 meses, y las traducciones del panel del superadmin (solo español).
+
+**Plan original:**
 - Modelo de organización con **plan, fin de prueba y estado** en la base de datos; bloqueo suave al caducar la prueba.
 - Pasarela de pago de suscripciones (Stripe u otra), facturación y gestión de baja; «Club fundador» con cupo de 10 controlado en servidor.
 - Panel del superadmin: altas, pruebas en curso, impagos, solicitudes de presentación (ya existe el endpoint).

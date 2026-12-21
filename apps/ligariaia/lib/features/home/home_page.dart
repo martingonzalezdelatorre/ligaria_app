@@ -11,6 +11,7 @@ import '../administracion/administracion_home.dart';
 import '../alumno/alumno_home.dart';
 import '../entrenador/entrenador_home.dart';
 import '../consentimiento/aviso_consentimiento.dart';
+import 'aviso_suscripcion.dart';
 import '../cuenta/cuenta_page.dart';
 import '../escuela/escuela_home.dart';
 import '../organizador/organizador_home.dart';
@@ -199,6 +200,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         final cuerpo = FondoBlobs(
           child: Column(
             children: [
+              const AvisoSuscripcion(),
               const BannerConsentimiento(),
               Expanded(
                 child: KeyedSubtree(

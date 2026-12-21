@@ -14,5 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\IberiaTechnology.Ligariaia.Services.Application\IberiaTechnology.Ligariaia.Services.Application.csproj" />
     <ProjectReference Include="..\..\src\IberiaTechnology.Ligariaia.Services.Infraestructure\IberiaTechnology.Ligariaia.Services.Infraestructure.csproj" />
+    <ProjectReference Include="..\..\src\IberiaTechnology.Ligariaia.Services.API\IberiaTechnology.Ligariaia.Services.API.csproj" />
   </ItemGroup>
 </Project>

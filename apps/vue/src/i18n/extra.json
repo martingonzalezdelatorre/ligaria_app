@@ -2035,5 +2035,61 @@
   "eu": "Esportatu",
   "fr": "Exporter",
   "gl": "Exportar"
+ },
+ "La suscripción de {org} ha caducado: solo puedes consultar. Escribe a hola@ligaria.es para renovarla.": {
+  "en": "The subscription of {org} has expired: you can only view data. Write to hola@ligaria.es to renew it.",
+  "ca": "La subscripció de {org} ha caducat: només pots consultar. Escriu a hola@ligaria.es per renovar-la.",
+  "eu": "{org} erakundearen harpidetza iraungi da: kontsultatu bakarrik egin dezakezu. Idatzi hola@ligaria.es helbidera berritzeko.",
+  "fr": "L'abonnement de {org} a expiré : vous ne pouvez que consulter. Écrivez à hola@ligaria.es pour le renouveler.",
+  "gl": "A subscrición de {org} caducou: só podes consultar. Escribe a hola@ligaria.es para renovala."
+ },
+ "{org} no tiene la suscripción activa: de momento solo puedes consultar.": {
+  "en": "{org} has no active subscription: for now you can only view data.",
+  "ca": "{org} no té la subscripció activa: de moment només pots consultar.",
+  "eu": "{org} erakundeak ez du harpidetza aktiborik: oraingoz kontsultatu bakarrik egin dezakezu.",
+  "fr": "{org} n'a pas d'abonnement actif : pour le moment, vous ne pouvez que consulter.",
+  "gl": "{org} non ten a subscrición activa: polo momento só podes consultar."
+ },
+ "Prueba gratuita de {org}: termina hoy. Escribe a hola@ligaria.es para contratar.": {
+  "en": "Free trial of {org}: ends today. Write to hola@ligaria.es to subscribe.",
+  "ca": "Prova gratuïta de {org}: acaba avui. Escriu a hola@ligaria.es per contractar.",
+  "eu": "{org} erakundearen doako proba: gaur amaitzen da. Idatzi hola@ligaria.es helbidera kontratatzeko.",
+  "fr": "Essai gratuit de {org} : se termine aujourd'hui. Écrivez à hola@ligaria.es pour souscrire.",
+  "gl": "Proba gratuíta de {org}: remata hoxe. Escribe a hola@ligaria.es para contratar."
+ },
+ "Prueba gratuita de {org}: queda 1 día. Escribe a hola@ligaria.es para contratar.": {
+  "en": "Free trial of {org}: 1 day left. Write to hola@ligaria.es to subscribe.",
+  "ca": "Prova gratuïta de {org}: queda 1 dia. Escriu a hola@ligaria.es per contractar.",
+  "eu": "{org} erakundearen doako proba: egun 1 geratzen da. Idatzi hola@ligaria.es helbidera kontratatzeko.",
+  "fr": "Essai gratuit de {org} : il reste 1 jour. Écrivez à hola@ligaria.es pour souscrire.",
+  "gl": "Proba gratuíta de {org}: queda 1 día. Escribe a hola@ligaria.es para contratar."
+ },
+ "Prueba gratuita de {org}: quedan {dias} días. Escribe a hola@ligaria.es para contratar.": {
+  "en": "Free trial of {org}: {dias} days left. Write to hola@ligaria.es to subscribe.",
+  "ca": "Prova gratuïta de {org}: queden {dias} dies. Escriu a hola@ligaria.es per contractar.",
+  "eu": "{org} erakundearen doako proba: {dias} egun geratzen dira. Idatzi hola@ligaria.es helbidera kontratatzeko.",
+  "fr": "Essai gratuit de {org} : il reste {dias} jours. Écrivez à hola@ligaria.es pour souscrire.",
+  "gl": "Proba gratuíta de {org}: quedan {dias} días. Escribe a hola@ligaria.es para contratar."
+ },
+ "La suscripción de {org} vence hoy.": {
+  "en": "The subscription of {org} expires today.",
+  "ca": "La subscripció de {org} venç avui.",
+  "eu": "{org} erakundearen harpidetza gaur iraungiko da.",
+  "fr": "L'abonnement de {org} expire aujourd'hui.",
+  "gl": "A subscrición de {org} vence hoxe."
+ },
+ "La suscripción de {org} vence en 1 día.": {
+  "en": "The subscription of {org} expires in 1 day.",
+  "ca": "La subscripció de {org} venç d'aquí a 1 dia.",
+  "eu": "{org} erakundearen harpidetza egun 1 barru iraungiko da.",
+  "fr": "L'abonnement de {org} expire dans 1 jour.",
+  "gl": "A subscrición de {org} vence nun día."
+ },
+ "La suscripción de {org} vence en {dias} días.": {
+  "en": "The subscription of {org} expires in {dias} days.",
+  "ca": "La subscripció de {org} venç d'aquí a {dias} dies.",
+  "eu": "{org} erakundearen harpidetza {dias} egun barru iraungiko da.",
+  "fr": "L'abonnement de {org} expire dans {dias} jours.",
+  "gl": "A subscrición de {org} vence en {dias} días."
  }
 }

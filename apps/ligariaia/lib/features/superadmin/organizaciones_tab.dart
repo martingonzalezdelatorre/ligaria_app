@@ -6,7 +6,9 @@ import '../../core/auth.dart';
 import '../../core/widgets.dart';
 import '../../data/liga_repository.dart';
 import '../../data/models.dart';
+import '../../data/suscripcion_repository.dart';
 import '../escuela/invitar_dialog.dart';
+import 'suscripcion_sa.dart';
 import 'superadmin_providers.dart';
 
 /// Organizaciones de la plataforma: se crean y se les asigna su administrador por correo.
@@ -24,6 +26,7 @@ class OrganizacionesTab extends ConsumerWidget {
           .read(ligaRepositoryProvider)
           .crearOrganizacion(r.nombre, r.tipo, ciudad: r.ciudad);
       ref.invalidate(saOrganizacionesProvider);
+      ref.invalidate(saSuscripcionesProvider);
       if (context.mounted) avisar(context, context.l10n.orgCreada);
     } catch (_) {
       if (context.mounted) avisar(context, context.l10n.errCrearOrg);
@@ -37,6 +40,13 @@ class OrganizacionesTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    // Plan y estado de cada organización; si no cargan, la lista se muestra igual, sin ellos.
+    final suscripciones = {
+      for (final s
+          in ref.watch(saSuscripcionesProvider).value?.organizaciones ??
+              const <SuscripcionAdmin>[])
+        s.organizacionId: s,
+    };
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
@@ -72,24 +82,49 @@ class OrganizacionesTab extends ConsumerWidget {
                           title: Text(o.nombre),
                           subtitle: Text(
                             '${etiquetaTipoOrg(o.tipo)}${o.ciudad == null ? '' : ' · ${o.ciudad}'}'
-                            ' · ${o.administradores == 0 ? context.l10n.sinAdministrador : context.l10n.nAdmin(o.administradores)}',
+                            ' · ${o.administradores == 0 ? context.l10n.sinAdministrador : context.l10n.nAdmin(o.administradores)}'
+                            '${suscripciones[o.id] == null ? '' : '\n${resumenSuscripcion(suscripciones[o.id]!)}'}',
                           ),
-                          trailing: IconButton(
-                            key: Key('admin-${o.id}'),
-                            tooltip: context.l10n.asignarAdministrador,
-                            icon: Icon(
-                              Icons.person_add_alt,
-                              color: o.administradores == 0 ? cs.primary : null,
-                            ),
-                            onPressed: () async {
-                              await mostrarInvitar(
-                                context,
-                                ref,
-                                o.id,
-                                rolFijo: _rolAdmin(o),
-                              );
-                              ref.invalidate(saOrganizacionesProvider);
-                            },
+                          isThreeLine: suscripciones[o.id] != null,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (suscripciones[o.id] case final s?)
+                                IconButton(
+                                  key: Key('susc-${o.id}'),
+                                  tooltip: 'Suscripción',
+                                  icon: Icon(
+                                    Icons.workspace_premium_outlined,
+                                    color: s.estado == 'CADUCADA'
+                                        ? cs.error
+                                        : null,
+                                  ),
+                                  onPressed: () => mostrarSuscripcion(
+                                    context,
+                                    s,
+                                    () => ref.invalidate(saSuscripcionesProvider),
+                                  ),
+                                ),
+                              IconButton(
+                                key: Key('admin-${o.id}'),
+                                tooltip: context.l10n.asignarAdministrador,
+                                icon: Icon(
+                                  Icons.person_add_alt,
+                                  color: o.administradores == 0
+                                      ? cs.primary
+                                      : null,
+                                ),
+                                onPressed: () async {
+                                  await mostrarInvitar(
+                                    context,
+                                    ref,
+                                    o.id,
+                                    rolFijo: _rolAdmin(o),
+                                  );
+                                  ref.invalidate(saOrganizacionesProvider);
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ),

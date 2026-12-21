@@ -69,5 +69,6 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<IberiaTechnology.Ligariaia.Services.API.Infrastructure.SuscripcionMiddleware>();
 app.MapControllers();
 app.Run();

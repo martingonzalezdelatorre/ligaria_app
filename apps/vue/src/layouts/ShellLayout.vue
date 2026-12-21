@@ -6,6 +6,7 @@ import { useAuth, type Area } from '@/stores/auth'
 import { iniciales } from '@/lib/dominio'
 import LogoLigaria from '@/components/LogoLigaria.vue'
 import NotificationBell from '@/components/NotificationBell.vue'
+import AvisoSuscripcion from '@/components/AvisoSuscripcion.vue'
 import LanguageSelect from '@/components/LanguageSelect.vue'
 import AsyncBlock from '@/components/AsyncBlock.vue'
 import { useAsync } from '@/composables/useAsync'
@@ -73,6 +74,7 @@ const tiene = computed(() => auth.cargadas)
         <strong class="grow">Ligaria <span style="color: var(--lima)">IA</span></strong>
         <NotificationBell />
       </header>
+      <AvisoSuscripcion v-if="auth.autenticado" />
       <AsyncBlock :cargando="cargando" :error="error" :tiene="tiene" @reintentar="recargar">
         <RouterView v-slot="{ Component }">
           <component :is="Component" class="aparece" />

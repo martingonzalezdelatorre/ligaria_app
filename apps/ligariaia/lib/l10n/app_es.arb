@@ -1630,5 +1630,13 @@
   "convPendientes": "Pendientes de aprobar",
   "convRespondidas": "Ya respondidas",
   "sinConvocatorias": "No hay convocatorias por ahora. Aquí aparecerán cuando el entrenador convoque a tus hijos.",
-  "convVerPartido": "Ver partido"
+  "convVerPartido": "Ver partido",
+  "suscCaducadaGestor": "La suscripción de {org} ha caducado: solo puedes consultar. Escribe a hola@ligaria.es para renovarla.",
+  "@suscCaducadaGestor": {"placeholders": {"org": {"type": "String"}}},
+  "suscCaducadaMiembro": "{org} no tiene la suscripción activa: de momento solo puedes consultar.",
+  "@suscCaducadaMiembro": {"placeholders": {"org": {"type": "String"}}},
+  "suscPrueba": "Prueba gratuita de {org}: {dias, plural, =0{termina hoy} =1{queda 1 día} other{quedan {dias} días}}. Escribe a hola@ligaria.es para contratar.",
+  "@suscPrueba": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}},
+  "suscVence": "La suscripción de {org} vence {dias, plural, =0{hoy} =1{en 1 día} other{en {dias} días}}.",
+  "@suscVence": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}}
 }

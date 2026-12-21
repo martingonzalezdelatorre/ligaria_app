@@ -103,7 +103,12 @@ public sealed class AuthService(IAppDbContext db, IPasswordHasher hasher, IToken
             if (ent is null) throw new AuthException("ESCUELA_REQUERIDA", "Falta el nombre de la entidad.", 400);
             if (await db.Organizaciones.AnyAsync(o => o.Tipo == tipo && o.Nombre == ent, ct))
                 throw new AuthException("ESCUELA_EXISTE", "La entidad ya existe.", 409);
-            var org = new Organizacion { Id = Guid.NewGuid(), Tipo = tipo, Nombre = ent, CreatedAt = ahora };
+            // Toda organización nueva empieza con la prueba gratuita (sin tarjeta); al acabar pasa a solo lectura hasta que contrate.
+            var org = new Organizacion
+            {
+                Id = Guid.NewGuid(), Tipo = tipo, Nombre = ent, CreatedAt = ahora,
+                Plan = PlanTipo.Prueba, PruebaHasta = ahora.AddDays(Suscripciones.Planes.DiasPrueba),
+            };
             db.Organizaciones.Add(org);
             entidadCreada = ent;
             var cod = perfil == "escuela" ? "ADMIN_ESCUELAS" : "ORGANIZADOR_LIGAS";

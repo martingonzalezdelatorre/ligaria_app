@@ -13,6 +13,7 @@ public interface IAppDbContext
     DbSet<AsignacionRol> AsignacionesRol { get; }
     DbSet<Invitacion> Invitaciones { get; }
     DbSet<Organizacion> Organizaciones { get; }
+    DbSet<PagoSuscripcion> PagosSuscripcion { get; }
     DbSet<Sede> Sedes { get; }
     DbSet<Pista> Pistas { get; }
     DbSet<Jugador> Jugadores { get; }

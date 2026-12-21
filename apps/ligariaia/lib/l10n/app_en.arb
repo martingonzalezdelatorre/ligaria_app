@@ -959,5 +959,13 @@
   "convPendientes": "Waiting for approval",
   "convRespondidas": "Already answered",
   "sinConvocatorias": "No call-ups yet. They will appear here when the coach calls up your children.",
-  "convVerPartido": "View match"
+  "convVerPartido": "View match",
+  "suscCaducadaGestor": "The subscription of {org} has expired: you can only view data. Write to hola@ligaria.es to renew it.",
+  "@suscCaducadaGestor": {"placeholders": {"org": {"type": "String"}}},
+  "suscCaducadaMiembro": "{org} has no active subscription: for now you can only view data.",
+  "@suscCaducadaMiembro": {"placeholders": {"org": {"type": "String"}}},
+  "suscPrueba": "Free trial of {org}: {dias, plural, =0{ends today} =1{1 day left} other{{dias} days left}}. Write to hola@ligaria.es to subscribe.",
+  "@suscPrueba": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}},
+  "suscVence": "The subscription of {org} expires {dias, plural, =0{today} =1{in 1 day} other{in {dias} days}}.",
+  "@suscVence": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}}
 }

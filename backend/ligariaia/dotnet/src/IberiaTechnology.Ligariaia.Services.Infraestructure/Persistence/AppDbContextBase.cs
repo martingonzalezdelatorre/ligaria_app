@@ -37,6 +37,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     public DbSet<TextoLegalVersion> TextosLegalesVersiones => Set<TextoLegalVersion>();
     public DbSet<AceptacionTextoLegal> AceptacionesTextoLegal => Set<AceptacionTextoLegal>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+    public DbSet<PagoSuscripcion> PagosSuscripcion => Set<PagoSuscripcion>();
     public DbSet<SolicitudPresentacion> SolicitudesPresentacion => Set<SolicitudPresentacion>();
     public DbSet<NotificacionPreferencia> NotificacionesPreferencias => Set<NotificacionPreferencia>();
     public DbSet<Competicion> Competiciones => Set<Competicion>();
@@ -53,6 +54,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     protected override void ConfigureConventions(ModelConfigurationBuilder cb)
     {
         // Los enums se guardan como texto en MAYÚSCULAS_CON_GUION_BAJO (mismos valores que en Supabase).
+        cb.Properties<PlanTipo>().HaveConversion<UpperSnakeEnumConverter<PlanTipo>>().HaveMaxLength(20);
         cb.Properties<OrganizacionTipo>().HaveConversion<UpperSnakeEnumConverter<OrganizacionTipo>>().HaveMaxLength(30);
         cb.Properties<DeporteTipo>().HaveConversion<UpperSnakeEnumConverter<DeporteTipo>>().HaveMaxLength(30);
         cb.Properties<EquipoTipo>().HaveConversion<UpperSnakeEnumConverter<EquipoTipo>>().HaveMaxLength(30);
@@ -132,6 +134,18 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.Telefono).HasMaxLength(40);
             e.Property(x => x.EmailContacto).HasMaxLength(254);
             e.Property(x => x.Web).HasMaxLength(200);
+            e.Property(x => x.Plan).HasDefaultValue(PlanTipo.Exento);
+            e.Property(x => x.NotaFacturacion).HasMaxLength(500);
+        });
+
+        mb.Entity<PagoSuscripcion>(e =>
+        {
+            e.ToTable("pago_suscripcion");
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.Importe).HasPrecision(10, 2);
+            e.Property(x => x.Referencia).HasMaxLength(120);
+            e.HasOne(x => x.Organizacion).WithMany().HasForeignKey(x => x.OrganizacionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.OrganizacionId, x.Fecha });
         });
 
         mb.Entity<Sede>(e =>

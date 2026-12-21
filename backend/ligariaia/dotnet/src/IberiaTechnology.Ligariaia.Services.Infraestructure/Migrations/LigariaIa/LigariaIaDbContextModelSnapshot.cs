@@ -1056,10 +1056,31 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         .HasColumnType("nvarchar(300)")
                         .HasColumnName("nombre");
 
+                    b.Property<string>("NotaFacturacion")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("nota_facturacion");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("EXENTO")
+                        .HasColumnName("plan");
+
                     b.Property<string>("Provincia")
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)")
                         .HasColumnName("provincia");
+
+                    b.Property<DateTimeOffset?>("PruebaHasta")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("prueba_hasta");
+
+                    b.Property<DateTimeOffset?>("SuscripcionHasta")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("suscripcion_hasta");
 
                     b.Property<string>("Telefono")
                         .HasMaxLength(40)
@@ -1081,6 +1102,58 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         .HasName("pk_organizacion");
 
                     b.ToTable("organizacion", (string)null);
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.PagoSuscripcion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("fecha");
+
+                    b.Property<decimal>("Importe")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("importe");
+
+                    b.Property<Guid>("OrganizacionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("organizacion_id");
+
+                    b.Property<DateTimeOffset>("PeriodoDesde")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("periodo_desde");
+
+                    b.Property<DateTimeOffset>("PeriodoHasta")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("periodo_hasta");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("plan");
+
+                    b.Property<string>("Referencia")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("referencia");
+
+                    b.Property<Guid?>("RegistradoPor")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("registrado_por");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pago_suscripcion");
+
+                    b.HasIndex("OrganizacionId", "Fecha");
+
+                    b.ToTable("pago_suscripcion", (string)null);
                 });
 
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.Partido", b =>
@@ -1981,6 +2054,17 @@ namespace IberiaTechnology.Ligariaia.Services.Infraestructure.Migrations.Ligaria
                         .IsRequired();
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.PagoSuscripcion", b =>
+                {
+                    b.HasOne("IberiaTechnology.Ligariaia.Services.Domain.Entities.Organizacion", "Organizacion")
+                        .WithMany()
+                        .HasForeignKey("OrganizacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Organizacion");
                 });
 
             modelBuilder.Entity("IberiaTechnology.Ligariaia.Services.Domain.Entities.Partido", b =>

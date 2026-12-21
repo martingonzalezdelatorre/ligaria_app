@@ -959,5 +959,13 @@
   "convPendientes": "À approuver",
   "convRespondidas": "Déjà traitées",
   "sinConvocatorias": "Aucune convocation pour le moment. Elles apparaîtront ici quand l'entraîneur convoquera vos enfants.",
-  "convVerPartido": "Voir le match"
+  "convVerPartido": "Voir le match",
+  "suscCaducadaGestor": "L'abonnement de {org} a expiré : vous ne pouvez que consulter. Écrivez à hola@ligaria.es pour le renouveler.",
+  "@suscCaducadaGestor": {"placeholders": {"org": {"type": "String"}}},
+  "suscCaducadaMiembro": "{org} n'a pas d'abonnement actif : pour le moment, vous ne pouvez que consulter.",
+  "@suscCaducadaMiembro": {"placeholders": {"org": {"type": "String"}}},
+  "suscPrueba": "Essai gratuit de {org} : {dias, plural, =0{se termine aujourd'hui} =1{il reste 1 jour} other{il reste {dias} jours}}. Écrivez à hola@ligaria.es pour souscrire.",
+  "@suscPrueba": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}},
+  "suscVence": "L'abonnement de {org} expire {dias, plural, =0{aujourd'hui} =1{dans 1 jour} other{dans {dias} jours}}.",
+  "@suscVence": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}}
 }

@@ -3178,4 +3178,38 @@ class AppL10nGl extends AppL10n {
 
   @override
   String get convVerPartido => 'Ver partido';
+
+  @override
+  String suscCaducadaGestor(String org) {
+    return 'A subscrición de $org caducou: só podes consultar. Escribe a hola@ligaria.es para renovala.';
+  }
+
+  @override
+  String suscCaducadaMiembro(String org) {
+    return '$org non ten a subscrición activa: polo momento só podes consultar.';
+  }
+
+  @override
+  String suscPrueba(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'quedan $dias días',
+      one: 'queda 1 día',
+      zero: 'remata hoxe',
+    );
+    return 'Proba gratuíta de $org: $_temp0. Escribe a hola@ligaria.es para contratar.';
+  }
+
+  @override
+  String suscVence(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'en $dias días',
+      one: 'nun día',
+      zero: 'hoxe',
+    );
+    return 'A subscrición de $org vence $_temp0.';
+  }
 }

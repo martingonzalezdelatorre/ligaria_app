@@ -3186,4 +3186,38 @@ class AppL10nCa extends AppL10n {
 
   @override
   String get convVerPartido => 'Veure partit';
+
+  @override
+  String suscCaducadaGestor(String org) {
+    return 'La subscripció de $org ha caducat: només pots consultar. Escriu a hola@ligaria.es per renovar-la.';
+  }
+
+  @override
+  String suscCaducadaMiembro(String org) {
+    return '$org no té la subscripció activa: de moment només pots consultar.';
+  }
+
+  @override
+  String suscPrueba(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'queden $dias dies',
+      one: 'queda 1 dia',
+      zero: 'acaba avui',
+    );
+    return 'Prova gratuïta de $org: $_temp0. Escriu a hola@ligaria.es per contractar.';
+  }
+
+  @override
+  String suscVence(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'd\'aquí a $dias dies',
+      one: 'd\'aquí a 1 dia',
+      zero: 'avui',
+    );
+    return 'La subscripció de $org venç $_temp0.';
+  }
 }

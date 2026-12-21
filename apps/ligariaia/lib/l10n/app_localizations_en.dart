@@ -3184,4 +3184,38 @@ class AppL10nEn extends AppL10n {
 
   @override
   String get convVerPartido => 'View match';
+
+  @override
+  String suscCaducadaGestor(String org) {
+    return 'The subscription of $org has expired: you can only view data. Write to hola@ligaria.es to renew it.';
+  }
+
+  @override
+  String suscCaducadaMiembro(String org) {
+    return '$org has no active subscription: for now you can only view data.';
+  }
+
+  @override
+  String suscPrueba(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: '$dias days left',
+      one: '1 day left',
+      zero: 'ends today',
+    );
+    return 'Free trial of $org: $_temp0. Write to hola@ligaria.es to subscribe.';
+  }
+
+  @override
+  String suscVence(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: 'in $dias days',
+      one: 'in 1 day',
+      zero: 'today',
+    );
+    return 'The subscription of $org expires $_temp0.';
+  }
 }

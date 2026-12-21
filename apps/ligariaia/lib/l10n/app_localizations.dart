@@ -81,8 +81,7 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -5714,6 +5711,30 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Ver partido'**
   String get convVerPartido;
+
+  /// No description provided for @suscCaducadaGestor.
+  ///
+  /// In es, this message translates to:
+  /// **'La suscripción de {org} ha caducado: solo puedes consultar. Escribe a hola@ligaria.es para renovarla.'**
+  String suscCaducadaGestor(String org);
+
+  /// No description provided for @suscCaducadaMiembro.
+  ///
+  /// In es, this message translates to:
+  /// **'{org} no tiene la suscripción activa: de momento solo puedes consultar.'**
+  String suscCaducadaMiembro(String org);
+
+  /// No description provided for @suscPrueba.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba gratuita de {org}: {dias, plural, =0{termina hoy} =1{queda 1 día} other{quedan {dias} días}}. Escribe a hola@ligaria.es para contratar.'**
+  String suscPrueba(String org, int dias);
+
+  /// No description provided for @suscVence.
+  ///
+  /// In es, this message translates to:
+  /// **'La suscripción de {org} vence {dias, plural, =0{hoy} =1{en 1 día} other{en {dias} días}}.'**
+  String suscVence(String org, int dias);
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

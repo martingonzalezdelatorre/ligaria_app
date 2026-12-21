@@ -959,5 +959,13 @@
   "convPendientes": "Pendents d'aprovar",
   "convRespondidas": "Ja respostes",
   "sinConvocatorias": "Ara no hi ha convocatòries. Apareixeran aquí quan l'entrenador convoqui els teus fills.",
-  "convVerPartido": "Veure partit"
+  "convVerPartido": "Veure partit",
+  "suscCaducadaGestor": "La subscripció de {org} ha caducat: només pots consultar. Escriu a hola@ligaria.es per renovar-la.",
+  "@suscCaducadaGestor": {"placeholders": {"org": {"type": "String"}}},
+  "suscCaducadaMiembro": "{org} no té la subscripció activa: de moment només pots consultar.",
+  "@suscCaducadaMiembro": {"placeholders": {"org": {"type": "String"}}},
+  "suscPrueba": "Prova gratuïta de {org}: {dias, plural, =0{acaba avui} =1{queda 1 dia} other{queden {dias} dies}}. Escriu a hola@ligaria.es per contractar.",
+  "@suscPrueba": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}},
+  "suscVence": "La subscripció de {org} venç {dias, plural, =0{avui} =1{d'aquí a 1 dia} other{d'aquí a {dias} dies}}.",
+  "@suscVence": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}}
 }

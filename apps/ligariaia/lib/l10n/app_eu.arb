@@ -959,5 +959,13 @@
   "convPendientes": "Onartzeko zain",
   "convRespondidas": "Dagoeneko erantzunak",
   "sinConvocatorias": "Oraingoz ez dago deialdirik. Entrenatzaileak zure seme-alabak deitzen dituenean agertuko dira hemen.",
-  "convVerPartido": "Partida ikusi"
+  "convVerPartido": "Partida ikusi",
+  "suscCaducadaGestor": "{org} erakundearen harpidetza iraungi da: kontsultatu bakarrik egin dezakezu. Idatzi hola@ligaria.es helbidera berritzeko.",
+  "@suscCaducadaGestor": {"placeholders": {"org": {"type": "String"}}},
+  "suscCaducadaMiembro": "{org} erakundeak ez du harpidetza aktiborik: oraingoz kontsultatu bakarrik egin dezakezu.",
+  "@suscCaducadaMiembro": {"placeholders": {"org": {"type": "String"}}},
+  "suscPrueba": "{org} erakundearen doako proba: {dias, plural, =0{gaur amaitzen da} =1{egun 1 geratzen da} other{{dias} egun geratzen dira}}. Idatzi hola@ligaria.es helbidera kontratatzeko.",
+  "@suscPrueba": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}},
+  "suscVence": "{org} erakundearen harpidetza {dias, plural, =0{gaur} =1{egun 1 barru} other{{dias} egun barru}} iraungiko da.",
+  "@suscVence": {"placeholders": {"org": {"type": "String"}, "dias": {"type": "int"}}}
 }

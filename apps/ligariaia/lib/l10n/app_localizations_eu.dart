@@ -3189,4 +3189,38 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get convVerPartido => 'Partida ikusi';
+
+  @override
+  String suscCaducadaGestor(String org) {
+    return '$org erakundearen harpidetza iraungi da: kontsultatu bakarrik egin dezakezu. Idatzi hola@ligaria.es helbidera berritzeko.';
+  }
+
+  @override
+  String suscCaducadaMiembro(String org) {
+    return '$org erakundeak ez du harpidetza aktiborik: oraingoz kontsultatu bakarrik egin dezakezu.';
+  }
+
+  @override
+  String suscPrueba(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: '$dias egun geratzen dira',
+      one: 'egun 1 geratzen da',
+      zero: 'gaur amaitzen da',
+    );
+    return '$org erakundearen doako proba: $_temp0. Idatzi hola@ligaria.es helbidera kontratatzeko.';
+  }
+
+  @override
+  String suscVence(String org, int dias) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dias,
+      locale: localeName,
+      other: '$dias egun barru',
+      one: 'egun 1 barru',
+      zero: 'gaur',
+    );
+    return '$org erakundearen harpidetza $_temp0 iraungiko da.';
+  }
 }
