@@ -34,12 +34,9 @@ function cambiarAparte() {
           <option :value="90">90 minutos</option>
         </select>
       </div>
-      <div class="field">
-        <label for="p-precio">Precio base por hora (€)</label>
-        <input id="p-precio" v-model.number="pista.precioHora" class="input" type="number" min="0" max="99999" step="0.5" required />
-      </div>
     </div>
     <label class="check"><input v-model="pista.cubierta" type="checkbox" /> Pista cubierta</label>
+    <p class="hint">El precio no se pone aquí: lo marcan las <RouterLink to="/tarifas">tarifas del club</RouterLink>.</p>
     <label class="check"><input v-model="aparte" type="checkbox" @change="cambiarAparte" /> Está en un sitio distinto al club</label>
     <MapaUbicacion v-if="aparte" v-model="punto" titulo="Ubicación de la pista" ayuda="Pulsa en el mapa para marcar la pista." />
   </div>

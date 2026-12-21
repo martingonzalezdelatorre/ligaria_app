@@ -1,164 +1,166 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ArrowUpRight, Clock, Euro, LayoutGrid, Plus, Sun } from 'lucide-vue-next'
-import { api, type DatosPista, type Pista } from '../api'
-import Cabecera from '../components/Cabecera.vue'
+import { Plus } from 'lucide-vue-next'
+import { api, deportes, type Deporte, type Pista, type Tarifa } from '../api'
+import { avisar, cargarPistas, filtroDeporte } from '../lib/estado'
+import { precioDesde, publicarPista } from '../lib/pistas'
 import Cancha from '../components/Cancha.vue'
-import FormPista from '../components/FormPista.vue'
 
-const router = useRouter()
 const pistas = ref<Pista[] | null>(null)
-const nueva = ref<DatosPista | null>(null)
+const tarifas = ref<Tarifa[] | null>(null)
 const error = ref('')
-const guardando = ref(false)
+/** Ids que se están publicando ahora mismo. */
+const publicando = ref<string[]>([])
 const filtro = ref<'todas' | 'publicadas' | 'borrador'>('todas')
 
-const visibles = computed(() => (pistas.value ?? []).filter((p) => filtro.value === 'todas' || (filtro.value === 'publicadas') === p.activa))
-const publicadas = computed(() => (pistas.value ?? []).filter((p) => p.activa).length)
-const precioMedio = computed(() => {
-  const l = pistas.value ?? []
-  return l.length ? Math.round((l.reduce((s, p) => s + p.precioHora, 0) / l.length) * 10) / 10 : 0
-})
-const tono = (d: string) => (d === 'Tenis' ? 'arcilla' : d === 'Pickleball' ? 'turquesa' : 'esmeralda')
+const todas = computed(() => pistas.value ?? [])
+const sinPublicar = computed(() => todas.value.filter((p) => !p.activa))
+const publicadas = computed(() => todas.value.length - sinPublicar.value.length)
+const mixto = computed(() => publicadas.value > 0 && sinPublicar.value.length > 0)
+const deportesClub = computed(() => deportes.filter((d) => todas.value.some((p) => p.deporte === d)))
+const cuenta = (d: Deporte) => todas.value.filter((p) => p.deporte === d).length
+// Los filtros solo cuentan mientras se ven sus botones: si no, una pista podría quedar oculta sin forma de recuperarla.
+const deporteActivo = computed(() => (deportesClub.value.length > 1 && filtroDeporte.value && deportesClub.value.includes(filtroDeporte.value) ? filtroDeporte.value : null))
+const estadoActivo = computed(() => (mixto.value ? filtro.value : 'todas'))
+const visibles = computed(() => todas.value.filter((p) => (!deporteActivo.value || p.deporte === deporteActivo.value) && (estadoActivo.value === 'todas' || (estadoActivo.value === 'publicadas') === p.activa)))
+// «Pista 10» va detrás de «Pista 9».
+const grupos = computed(() => deportes.map((d) => ({ deporte: d, pistas: visibles.value.filter((p) => p.deporte === d).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true })) })).filter((g) => g.pistas.length))
 
-const vacia = (): DatosPista => ({ nombre: '', deporte: 'Pádel', cubierta: false, duracionMin: 90, precioHora: 20, latitud: null, longitud: null, activa: false })
+const resumen = computed(() => {
+  const n = todas.value.length
+  if (!sinPublicar.value.length) return n === 1 ? 'Tu pista está abierta a reservas.' : `Tus ${n} pistas están abiertas a reservas.`
+  if (!publicadas.value) return n === 1 ? 'Tu pista aún no está abierta a reservas.' : `Ninguna de tus ${n} pistas está abierta a reservas todavía.`
+  return `${publicadas.value} de ${n} pistas abiertas a reservas.`
+})
 
 async function cargar() {
   error.value = ''
   try {
-    pistas.value = await api.pistas()
+    ;[pistas.value, tarifas.value] = await Promise.all([cargarPistas(), api.tarifas().catch(() => null)])
   } catch (e) {
     error.value = (e as Error).message
   }
 }
 
-async function crear() {
-  if (!nueva.value) return
-  error.value = ''
-  guardando.value = true
+async function publicar(lista: Pista[]) {
+  publicando.value = lista.map((p) => p.id)
+  let hechas = 0
   try {
-    const { id } = await api.crearPista(nueva.value)
-    await router.push({ path: `/pistas/${id}`, query: { ver: 'horarios' } })
+    for (const p of lista) {
+      await publicarPista(p)
+      hechas++
+    }
+    avisar(lista.length === 1 ? `${lista[0].nombre} publicada.` : `${hechas} pistas publicadas.`)
   } catch (e) {
-    error.value = (e as Error).message
+    avisar(`${lista[hechas].nombre} no se ha publicado. ${(e as Error).message}`, 'error')
   } finally {
-    guardando.value = false
+    await cargar()
+    publicando.value = []
   }
 }
 
 onMounted(cargar)
 </script>
 <template>
-  <Cabecera />
-  <main class="pagina col gap-l">
+  <main class="pagina col">
     <div class="encabezado">
       <div>
-        <p class="sobre">Tu club</p>
         <h1>Pistas</h1>
-        <p class="sub">Publica una pista y pon sus horarios para que los jugadores puedan reservarla.</p>
+        <p v-if="todas.length" class="sub">{{ resumen }}</p>
       </div>
-      <button v-if="!nueva" class="btn" @click="nueva = vacia()"><Plus :size="18" /> Nueva pista</button>
-    </div>
-    <form v-if="nueva" class="card seccion" @submit.prevent="crear">
-      <h2>Nueva pista</h2>
-      <FormPista v-model="nueva" />
-      <div class="row wrap">
-        <button class="btn" :disabled="guardando">{{ guardando ? 'Creando…' : 'Crear y poner horarios' }}</button>
-        <button type="button" class="btn text" @click="nueva = null">Cancelar</button>
-      </div>
-    </form>
-    <p v-if="error" class="error-text" role="alert">{{ error }}</p>
-    <p v-if="!pistas && !error" class="muted">Cargando…</p>
-
-    <div v-if="pistas?.length" class="resumen">
-      <div class="metrica">
-        <span class="icono"><LayoutGrid :size="19" /></span>
-        <div><b>{{ pistas.length }}</b><span>{{ pistas.length === 1 ? 'pista' : 'pistas' }} en total</span></div>
-      </div>
-      <div class="metrica">
-        <span class="icono ok"><Sun :size="19" /></span>
-        <div><b>{{ publicadas }}</b><span>visibles para jugadores</span></div>
-      </div>
-      <div class="metrica">
-        <span class="icono"><Euro :size="19" /></span>
-        <div><b>{{ precioMedio.toLocaleString("es-ES") }} €</b><span>precio medio / hora</span></div>
-      </div>
-      <div class="seg filtro" role="group" aria-label="Filtrar pistas">
-        <button :class="{ on: filtro === 'todas' }" @click="filtro = 'todas'">Todas</button>
-        <button :class="{ on: filtro === 'publicadas' }" @click="filtro = 'publicadas'">Publicadas</button>
-        <button :class="{ on: filtro === 'borrador' }" @click="filtro = 'borrador'">Sin publicar</button>
-      </div>
+      <RouterLink v-if="todas.length" to="/pistas/nueva" class="btn"><Plus :size="18" /> Añadir pistas</RouterLink>
     </div>
 
-    <div v-else-if="pistas && !pistas.length && !nueva" class="vacio">
-      <span class="icono"><LayoutGrid :size="26" /></span>
-      <h3>Todavía no hay pistas</h3>
-      <p>Los jugadores verán tu club cuando publiques la primera.</p>
-      <button class="btn mt-s" @click="nueva = vacia()"><Plus :size="18" /> Crear la primera pista</button>
+    <div v-if="error" class="card col">
+      <p class="error-text" role="alert">{{ error }}</p>
+      <button class="btn outline reintentar" @click="cargar">Reintentar</button>
+    </div>
+    <div v-if="!pistas && !error" class="plano" aria-busy="true" aria-label="Cargando pistas"><i v-for="n in 6" :key="n" class="skeleton hueco" /></div>
+
+    <section v-if="pistas && !pistas.length" class="primera">
+      <div class="muestra"><Cancha v-for="d in deportes" :key="d" :deporte="d" :pintada="false" /></div>
+      <h2>Dibuja el plano de tu club</h2>
+      <p class="sub">Di qué pistas tienes y los jugadores podrán reservarlas en cuanto las publiques.</p>
+      <RouterLink to="/pistas/nueva" class="btn mt-s"><Plus :size="18" /> Añadir pistas</RouterLink>
+    </section>
+
+    <div v-if="sinPublicar.length" class="pendientes">
+      <p class="grow"><b>{{ sinPublicar.length === 1 ? `${sinPublicar[0].nombre} está sin publicar.` : `${sinPublicar.length} pistas están sin publicar.` }}</b> Los jugadores no {{ sinPublicar.length === 1 ? 'la' : 'las' }} ven.</p>
+      <button v-if="sinPublicar.length > 1" class="btn s" :disabled="!!publicando.length" @click="publicar(sinPublicar)">{{ publicando.length > 1 ? 'Publicando…' : `Publicar las ${sinPublicar.length}` }}</button>
     </div>
 
-    <div v-if="pistas?.length" class="galeria">
-      <RouterLink v-for="(p, i) in visibles" :key="p.id" :to="`/pistas/${p.id}`" class="pista aparece" :class="[tono(p.deporte), { off: !p.activa }]" :style="{ animationDelay: i * 60 + 'ms' }">
-        <div class="portada">
-          <span class="insignia">{{ p.deporte }}</span>
-          <span class="sello" :class="p.activa ? 'on' : 'off'"><i />{{ p.activa ? 'Publicada' : 'Sin publicar' }}</span>
-          <Cancha :deporte="p.deporte" class="dibujo" />
-        </div>
-        <div class="cuerpo">
-          <div class="fila">
-            <h3 class="ellipsis">{{ p.nombre }}</h3>
-            <span class="precio"><b>{{ p.precioHora }}</b> €<small>/h</small></span>
+    <div v-if="deportesClub.length > 1 || mixto" class="filtros">
+      <div v-if="deportesClub.length > 1" class="seg" role="group" aria-label="Deporte">
+        <button :class="{ on: !deporteActivo }" :aria-pressed="!deporteActivo" @click="filtroDeporte = null">Todos <small class="num">{{ todas.length }}</small></button>
+        <button v-for="d in deportesClub" :key="d" :class="{ on: deporteActivo === d }" :aria-pressed="deporteActivo === d" @click="filtroDeporte = d">{{ d }} <small class="num">{{ cuenta(d) }}</small></button>
+      </div>
+      <div v-if="mixto" class="seg" role="group" aria-label="Estado">
+        <button :class="{ on: filtro === 'todas' }" :aria-pressed="filtro === 'todas'" @click="filtro = 'todas'">Todas</button>
+        <button :class="{ on: filtro === 'publicadas' }" :aria-pressed="filtro === 'publicadas'" @click="filtro = 'publicadas'">Publicadas</button>
+        <button :class="{ on: filtro === 'borrador' }" :aria-pressed="filtro === 'borrador'" @click="filtro = 'borrador'">Sin publicar</button>
+      </div>
+    </div>
+
+    <section v-for="g in grupos" :key="g.deporte" class="grupo">
+      <div class="grupo-cab">
+        <h2>{{ g.deporte }}</h2>
+        <span v-if="tarifas && precioDesde(tarifas, g.deporte) !== null" class="sub num">Tarifa desde {{ precioDesde(tarifas, g.deporte)!.toLocaleString('es-ES') }} €/h</span>
+        <RouterLink v-else-if="tarifas" :to="{ path: '/tarifas/nueva', query: { deporte: g.deporte } }" class="sin-tarifa">Sin tarifa: crear una</RouterLink>
+      </div>
+      <ul class="plano">
+        <li v-for="p in g.pistas" :key="p.id" class="pista" :class="{ off: !p.activa }">
+          <div class="terreno"><Cancha :deporte="p.deporte" :cubierta="p.cubierta" :pintada="p.activa" /></div>
+          <div class="pie">
+            <div class="grow">
+              <RouterLink :to="`/pistas/${p.id}`" class="nombre">{{ p.nombre }}</RouterLink>
+              <p class="detalle">{{ p.cubierta ? 'Cubierta' : 'Al aire libre' }}, {{ p.duracionMin }} min<span v-if="!p.activa" class="solo-lector">. Sin publicar</span></p>
+            </div>
+            <button v-if="!p.activa" class="btn outline s publicar" :disabled="!!publicando.length" :aria-label="`Publicar ${p.nombre}`" @click="publicar([p])">{{ publicando.includes(p.id) ? 'Publicando…' : 'Publicar' }}</button>
           </div>
-          <div class="datos">
-            <span><Clock :size="15" /> {{ p.duracionMin }} min</span>
-            <span v-if="p.cubierta"><Sun :size="15" /> Cubierta</span>
-            <span v-else>Al aire libre</span>
-          </div>
-          <span class="gestionar">Gestionar horarios <ArrowUpRight :size="16" /></span>
-        </div>
-      </RouterLink>
-      <p v-if="!visibles.length" class="muted sin-resultados">No hay pistas en este filtro.</p>
-    </div>
+        </li>
+      </ul>
+    </section>
+
+    <p v-if="todas.length && !visibles.length" class="muted">No hay pistas con estos filtros. <button class="btn text s" @click="filtro = 'todas'; filtroDeporte = null">Quitar filtros</button></p>
   </main>
 </template>
 <style scoped>
-.resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.metrica { display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 18px; background: var(--superficie); box-shadow: var(--sombra-tarjeta); }
-.metrica b { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.03em; line-height: 1.1; }
-.metrica span:not(.icono) { font-size: 12.5px; color: var(--texto-3); font-weight: 600; }
-.icono.ok { background: rgba(46, 139, 103, .16); color: var(--menta); }
-.filtro { margin-left: auto; }
+.reintentar { align-self: flex-start; }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.seg small { margin-left: 4px; opacity: .7; font-weight: 700; }
 
-.galeria { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.pista { --a: #0b4a35; --b: #2e8b67; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: var(--superficie); color: var(--texto); box-shadow: var(--sombra-tarjeta); transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s; }
-.pista:hover { text-decoration: none; transform: translateY(-5px); box-shadow: 0 22px 44px rgba(16, 42, 32, .2); }
-.pista.esmeralda { --a: #0b4a35; --b: #2e8b67; }
-.pista.arcilla { --a: #a8431f; --b: #f0683a; }
-.pista.turquesa { --a: #0b5963; --b: #2ba5a0; }
+.pendientes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-height: 52px; padding: 10px 16px; border-radius: var(--radio-m); background: var(--lima-suave); }
 
-.portada { position: relative; height: 150px; padding: 14px; color: rgba(255, 255, 255, .5); overflow: hidden; background: radial-gradient(90% 120% at 100% 0, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--a), var(--b)); }
-.pista.off .portada { filter: saturate(.35) brightness(1.04); }
-.dibujo { position: absolute; inset: 22px 18px 6px; width: calc(100% - 36px); height: calc(100% - 28px); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
-.pista:hover .dibujo { transform: scale(1.06) rotate(-1.5deg); }
-.insignia, .sello { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; backdrop-filter: blur(8px); }
-.insignia { background: rgba(255, 255, 255, .2); color: #fff; border: 1px solid rgba(255, 255, 255, .3); }
-.sello { position: absolute; top: 14px; right: 14px; background: rgba(255, 255, 255, .92); color: var(--texto-2); }
-.sello i { width: 8px; height: 8px; border-radius: 50%; background: var(--texto-3); }
-.sello.on { color: var(--menta); }
-.sello.on i { background: #2fcf8b; box-shadow: 0 0 0 4px rgba(47, 207, 139, .25); }
+.grupo { display: flex; flex-direction: column; gap: 12px; }
+.grupo + .grupo { margin-top: 10px; }
+.grupo-cab { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.sin-tarifa { font-weight: 650; font-size: 14px; color: #a83c17; }
 
-.cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
-.fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.fila h3 { font-size: 19px; }
-.precio { white-space: nowrap; font-weight: 800; color: var(--lima); }
-.precio b { font-size: 22px; letter-spacing: -.03em; }
-.precio small { color: var(--texto-3); font-weight: 700; }
-.datos { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--texto-3); font-weight: 600; }
-.datos span { display: inline-flex; align-items: center; gap: 5px; }
-.gestionar { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--borde); font-size: 13.5px; font-weight: 800; color: var(--lima); }
-.gestionar svg { transition: transform .2s; }
-.pista:hover .gestionar svg { transform: translate(3px, -3px); }
-.sin-resultados { grid-column: 1 / -1; }
-@media (max-width: 640px) { .filtro { margin-left: 0; width: 100%; } }
+.plano { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.hueco { display: block; aspect-ratio: 30 / 19; }
+.pista { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.terreno { padding: 10px; border-radius: var(--radio-m); background: var(--superficie-3); transition: box-shadow .15s; }
+.off .terreno { background: var(--superficie); box-shadow: inset 0 0 0 1px var(--borde); }
+.pista:hover .terreno { box-shadow: inset 0 0 0 2px var(--lima); }
+.pista:has(.nombre:focus-visible) .terreno { box-shadow: inset 0 0 0 3px var(--lima); }
+.pie { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
+.nombre { display: block; font-size: 16px; font-weight: 750; letter-spacing: -.015em; line-height: 1.3; color: var(--texto); overflow-wrap: anywhere; }
+.nombre:hover { text-decoration: none; }
+.nombre:focus-visible { outline: none; }
+/* Toda la pista abre su ficha; «Publicar» queda por encima. */
+.nombre::after { content: ''; position: absolute; inset: 0; }
+.publicar { position: relative; z-index: 1; }
+.detalle { font-size: 13.5px; color: var(--texto-3); }
+
+/* En móvil, una fila por pista: el plano a la izquierda y los datos al lado. */
+@media (max-width: 600px) {
+  .grupo .plano { gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  .pista { flex-direction: row; align-items: center; gap: 14px; }
+  .terreno { flex: none; width: 124px; padding: 6px; }
+  .pie { flex: 1; min-width: 0; }
+}
+
+.primera { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 0; }
+.primera .sub { max-width: 44ch; }
+.muestra { display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 640px); margin-bottom: 12px; }
 </style>

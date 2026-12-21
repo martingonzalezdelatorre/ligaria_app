@@ -1,28 +1,26 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Check, Plus, Sparkles, Trash2, Wand2 } from 'lucide-vue-next'
-import { api, type Pista, type Tarifa } from '../api'
-import Cabecera from '../components/Cabecera.vue'
-import { medias } from '../horario'
-
-const letras = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
-const nombresDia = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+import { ChevronRight, Plus, Tags } from 'lucide-vue-next'
+import { api, deportes, type Deporte, type Pista, type Tarifa } from '../api'
+import SemanaTarifas from '../components/SemanaTarifas.vue'
+import { avisar } from '../lib/estado'
+import { aplicaA, letras, plantillas, resumenDias } from '../lib/tarifas'
 
 const tarifas = ref<Tarifa[] | null>(null)
 const pistas = ref<Pista[]>([])
-const sucio = ref(false)
-const guardando = ref(false)
 const error = ref('')
-const aviso = ref('')
+const confirmar = ref(false)
+const aplicando = ref(false)
 
-/** Plantillas habituales: un clic crea la tarifa con sus días y horas puestos. */
-const plantillas: { texto: string; t: Omit<Tarifa, 'id'> }[] = [
-  { texto: 'Mañana entre semana', t: { nombre: 'Mañana', dias: [1, 2, 3, 4, 5], desde: '09:00', hasta: '17:00', precioHora: 16, disponible: true } },
-  { texto: 'Tarde entre semana', t: { nombre: 'Tarde', dias: [1, 2, 3, 4, 5], desde: '17:00', hasta: '23:00', precioHora: 24, disponible: true } },
-  { texto: 'Fin de semana', t: { nombre: 'Fin de semana', dias: [6, 7], desde: '09:00', hasta: '23:00', precioHora: 28, disponible: true } },
-]
-
-const nuevaVacia = (): Omit<Tarifa, 'id'> => ({ nombre: '', dias: [1, 2, 3, 4, 5], desde: '09:00', hasta: '23:00', precioHora: 20, disponible: true })
+// Entre semana primero y, dentro de cada grupo, por hora: se lee la semana de arriba abajo.
+const filtro = ref<Deporte | null>(null)
+// El filtro por deporte solo aparece cuando hay tarifas distintas por deporte.
+const hayPorDeporte = computed(() => (tarifas.value ?? []).some((t) => t.deporte))
+const cuenta = (d: Deporte | null) => (tarifas.value ?? []).filter((t) => !d || aplicaA(t, d)).length
+// Solo los deportes con tarifa propia, o con pistas, merecen botón.
+const deportesFiltro = computed(() => deportes.filter((d) => (tarifas.value ?? []).some((t) => t.deporte === d) || pistas.value.some((p) => p.deporte === d)))
+const visibles = computed(() => (tarifas.value ?? []).filter((t) => !filtro.value || aplicaA(t, filtro.value)))
+const ordenadas = computed(() => [...visibles.value].sort((a, b) => (a.dias[0] ?? 9) - (b.dias[0] ?? 9) || a.desde.localeCompare(b.desde)))
 
 async function cargar() {
   error.value = ''
@@ -33,156 +31,136 @@ async function cargar() {
   }
 }
 
-function anadir(t: Omit<Tarifa, 'id'> = nuevaVacia()) {
-  tarifas.value = [...(tarifas.value ?? []), { ...t, dias: [...t.dias] }]
-  cambio()
-}
-const quitar = (i: number) => {
-  tarifas.value = tarifas.value!.filter((_, k) => k !== i)
-  cambio()
-}
-function cambio() {
-  sucio.value = true
-  aviso.value = ''
-}
-function alternar(t: Tarifa, d: number) {
-  t.dias = t.dias.includes(d) ? t.dias.filter((x) => x !== d) : [...t.dias, d].sort()
-  cambio()
-}
-const resumenDias = (dias: number[]) => {
-  const d = [...dias].sort()
-  if (d.length === 7) return 'Todos los días'
-  if (d.join() === '1,2,3,4,5') return 'Lunes a viernes'
-  if (d.join() === '6,7') return 'Sábado y domingo'
-  return d.map((x) => nombresDia[x - 1].slice(0, 3)).join(', ') || 'Sin días'
-}
-
-/** Mismo día y horas que se pisan entre dos tarifas: se avisa antes de guardar. */
-const solapes = computed(() => {
-  const l = tarifas.value ?? []
-  const out: string[] = []
-  for (let i = 0; i < l.length; i++)
-    for (let j = i + 1; j < l.length; j++) {
-      const comun = l[i].dias.filter((d) => l[j].dias.includes(d))
-      if (comun.length && l[i].desde < l[j].hasta && l[j].desde < l[i].hasta) out.push(`«${l[i].nombre || 'Sin nombre'}» y «${l[j].nombre || 'Sin nombre'}» se pisan.`)
-    }
-  return out
-})
-const valida = computed(() => (tarifas.value ?? []).every((t) => t.nombre.trim() && t.dias.length && t.desde < t.hasta && t.precioHora >= 0) && !solapes.value.length)
-
-async function guardar(aplicar: boolean) {
-  error.value = aviso.value = ''
-  guardando.value = true
+async function aplicar() {
+  aplicando.value = true
   try {
-    tarifas.value = await api.guardarTarifas(tarifas.value!.map((t) => ({ ...t, nombre: t.nombre.trim() })))
-    sucio.value = false
-    if (aplicar) {
-      const r = await api.aplicarTarifas()
-      aviso.value = `Tarifas guardadas y aplicadas a ${r.pistas} ${r.pistas === 1 ? 'pista' : 'pistas'}.`
-    } else aviso.value = 'Tarifas guardadas.'
+    const r = await api.aplicarTarifas()
+    avisar(`Tarifas aplicadas a ${r.pistas} ${r.pistas === 1 ? 'pista' : 'pistas'}.`)
+    confirmar.value = false
   } catch (e) {
-    error.value = (e as Error).message
+    avisar((e as Error).message, 'error')
   } finally {
-    guardando.value = false
+    aplicando.value = false
   }
 }
 
 onMounted(cargar)
 </script>
 <template>
-  <Cabecera />
   <main class="pagina col">
     <div class="encabezado">
       <div>
-        <p class="sobre">Tu club</p>
         <h1>Tarifas</h1>
-        <p class="sub">Define tus precios una sola vez. Se ponen solos en cada pista, y en las que crees de aquí en adelante.</p>
+        <p class="sub">El precio por hora según el día y la franja. Se ponen solos en cada pista.</p>
       </div>
-      <button class="btn" @click="anadir()"><Plus :size="18" /> Nueva tarifa</button>
+      <RouterLink v-if="tarifas?.length" :to="filtro ? { path: '/tarifas/nueva', query: { deporte: filtro } } : '/tarifas/nueva'" class="btn"><Plus :size="18" /> Nueva tarifa</RouterLink>
     </div>
 
-    <p v-if="!tarifas && !error" class="muted">Cargando…</p>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
+    <div v-if="!tarifas && !error" class="card flat"><i class="skeleton carga" /></div>
 
-    <template v-if="tarifas">
-      <section class="plantillas card">
-        <span class="icono"><Wand2 :size="20" /></span>
-        <div class="grow">
-          <h3>Empieza con una plantilla</h3>
-          <p class="sub">Un clic añade la tarifa con días y horas ya puestos; solo ajustas el precio.</p>
-        </div>
-        <div class="row wrap gap-s">
-          <button v-for="p in plantillas" :key="p.texto" class="btn outline s" @click="anadir(p.t)"><Plus :size="15" /> {{ p.texto }}</button>
-        </div>
+    <!-- Sin tarifas: se empieza con una plantilla -->
+    <section v-else-if="tarifas && !tarifas.length" class="card vacia">
+      <span class="icono"><Tags :size="20" /></span>
+      <h2>Aún no hay tarifas</h2>
+      <p class="sub">Empieza con una de estas y solo tendrás que ajustar el precio.</p>
+      <ul class="inicio">
+        <li v-for="(p, i) in plantillas" :key="p.texto">
+          <RouterLink :to="`/tarifas/nueva?plantilla=${i}`"><b>{{ p.texto }}</b><small>{{ p.ayuda }}</small><ChevronRight :size="17" /></RouterLink>
+        </li>
+      </ul>
+      <RouterLink to="/tarifas/nueva" class="btn text">Crear una desde cero</RouterLink>
+    </section>
+
+    <template v-else-if="tarifas">
+      <div v-if="hayPorDeporte" class="seg" role="group" aria-label="Filtrar por deporte">
+        <button :class="{ on: !filtro }" :aria-pressed="!filtro" @click="filtro = null">Todas <small class="num">{{ cuenta(null) }}</small></button>
+        <button v-for="d in deportesFiltro" :key="d" :class="{ on: filtro === d }" :aria-pressed="filtro === d" @click="filtro = d">{{ d }} <small class="num">{{ cuenta(d) }}</small></button>
+      </div>
+      <div class="dos">
+      <div class="col izq">
+      <section class="card flat">
+        <ul class="lista">
+          <li v-for="t in ordenadas" :key="t.id">
+            <RouterLink :to="`/tarifas/${t.id}`" class="fila" :class="{ cerrada: !t.disponible }">
+              <span class="semana" aria-hidden="true"><i v-for="(l, d) in letras" :key="l" :class="{ on: t.dias.includes(d + 1) }">{{ l }}</i></span>
+              <span class="texto">
+                <b class="ellipsis">{{ t.nombre }} <span v-if="t.deporte" class="chip deporte">{{ t.deporte }}</span><span v-else-if="hayPorDeporte" class="chip gris deporte">Todos los deportes</span></b>
+                <small class="num">{{ resumenDias(t.dias) }} · {{ t.desde }}–{{ t.hasta }}</small>
+              </span>
+              <span v-if="t.disponible" class="precio num"><b>{{ t.precioHora.toLocaleString('es-ES') }}</b> €<small>/h</small></span>
+              <span v-else class="chip gris">No reservable</span>
+              <ChevronRight :size="18" class="flecha" />
+            </RouterLink>
+          </li>
+        </ul>
+        <p v-if="!ordenadas.length" class="vacio-filtro sub">No hay tarifas para {{ filtro }}. Las de «todos los deportes» también cuentan; crea una para este deporte.</p>
       </section>
 
-      <div v-if="!tarifas.length" class="vacio">
-        <span class="icono"><Sparkles :size="26" /></span>
-        <h3>Aún no hay tarifas</h3>
-        <p>Crea una tarifa o usa una plantilla. Después podrás aplicarla a todas tus pistas de una vez.</p>
-      </div>
-
-      <TransitionGroup name="lista" tag="div" class="tarifas">
-        <article v-for="(t, i) in tarifas" :key="t.id ?? `n${i}-${t.nombre}`" class="tarifa card">
-          <div class="cab">
-            <input v-model="t.nombre" class="input nombre" placeholder="Nombre de la tarifa" maxlength="60" aria-label="Nombre" @input="cambio" />
-            <label class="precio">
-              <input v-model.number="t.precioHora" class="input" type="number" min="0" max="99999" step="0.5" aria-label="Precio por hora" :disabled="!t.disponible" @input="cambio" />
-              <span>€/h</span>
-            </label>
-            <button class="btn icon danger" type="button" :aria-label="`Quitar ${t.nombre || 'tarifa'}`" @click="quitar(i)"><Trash2 :size="18" /></button>
-          </div>
-          <div class="dias" role="group" aria-label="Días">
-            <button v-for="(l, d) in letras" :key="l" type="button" class="dia" :class="{ on: t.dias.includes(d + 1) }" :aria-pressed="t.dias.includes(d + 1)" :aria-label="nombresDia[d]" @click="alternar(t, d + 1)">{{ l }}</button>
-            <span class="resumen sub">{{ resumenDias(t.dias) }}</span>
-          </div>
-          <div class="row wrap">
-            <div class="field horas">
-              <label>Desde</label>
-              <select v-model="t.desde" class="select" @change="cambio"><option v-for="m in medias.slice(0, 48)" :key="m" :value="m">{{ m }}</option></select>
-            </div>
-            <div class="field horas">
-              <label>Hasta</label>
-              <select v-model="t.hasta" class="select" @change="cambio"><option v-for="m in medias.slice(1)" :key="m" :value="m">{{ m }}</option></select>
-            </div>
-            <label class="check libre"><input v-model="t.disponible" type="checkbox" @change="cambio" /> Se puede reservar</label>
-          </div>
-        </article>
-      </TransitionGroup>
-
-      <p v-for="s in solapes" :key="s" class="error-text" role="alert">{{ s }} Cambia los días o las horas.</p>
-
-      <div class="barra card">
+      <section v-if="pistas.length" class="aplicar">
         <div class="grow">
-          <b v-if="sucio">Hay cambios sin guardar</b>
-          <b v-else-if="aviso" class="ok"><Check :size="16" /> {{ aviso }}</b>
-          <b v-else>{{ tarifas.length }} {{ tarifas.length === 1 ? 'tarifa' : 'tarifas' }}</b>
-          <p class="sub">Al aplicarlas se sustituyen los horarios de {{ pistas.length === 1 ? 'tu pista' : `tus ${pistas.length} pistas` }}.</p>
+          <h3>Ponerlas en las pistas</h3>
+          <p class="sub">{{ confirmar ? `Se sustituirán los horarios actuales de ${pistas.length === 1 ? 'tu pista' : `tus ${pistas.length} pistas`}.` : 'Los cambios de las tarifas no afectan a las pistas hasta que las apliques.' }}</p>
         </div>
-        <button class="btn ghost" :disabled="guardando || !sucio || !valida" @click="guardar(false)">Guardar</button>
-        <button class="btn" :disabled="guardando || !tarifas.length || !valida || !pistas.length" @click="guardar(true)">{{ guardando ? 'Aplicando…' : 'Guardar y aplicar a todas' }}</button>
+        <template v-if="!confirmar"><button class="btn ghost" @click="confirmar = true">Aplicar a {{ pistas.length === 1 ? 'mi pista' : `mis ${pistas.length} pistas` }}</button></template>
+        <template v-else>
+          <button class="btn" :disabled="aplicando" @click="aplicar">{{ aplicando ? 'Aplicando…' : 'Sí, aplicar' }}</button>
+          <button class="btn text" @click="confirmar = false">Cancelar</button>
+        </template>
+      </section>
+      </div>
+      <aside class="card semana-card">
+        <div class="seccion-cab"><div class="grow"><h2>Tu semana</h2><p>Pulsa una franja para editarla.</p></div></div>
+        <SemanaTarifas :tarifas="tarifas" :filtro="filtro" />
+      </aside>
       </div>
     </template>
   </main>
 </template>
 <style scoped>
-.plantillas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 20px; background: linear-gradient(135deg, #f1f8f4, #ffffff); }
-.tarifas { display: flex; flex-direction: column; gap: 14px; }
-.tarifa { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-left: 5px solid var(--menta); }
-.cab { display: flex; align-items: center; gap: 12px; }
-.nombre { flex: 1; font-weight: 800; font-size: 16px; }
-.precio { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--texto-2); }
-.precio .input { width: 96px; text-align: right; font-weight: 900; font-size: 17px; color: var(--lima); }
-.dias { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.dia { width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--borde); background: var(--superficie); font-weight: 800; color: var(--texto-3); transition: .15s; }
-.dia:hover { border-color: var(--borde-fuerte); color: var(--texto); }
-.dia.on { background: var(--lima); border-color: var(--lima); color: #fff; box-shadow: 0 3px 10px rgba(15, 92, 66, .28); }
-.resumen { margin-left: 8px; }
-.horas { width: 120px; }
-.libre { margin-left: auto; }
-.barra { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; box-shadow: 0 14px 40px rgba(16, 42, 32, .2); border: 1px solid var(--borde); }
-.barra .ok { display: inline-flex; align-items: center; gap: 6px; color: var(--menta); }
-.lista-enter-active, .lista-leave-active { transition: all .25s ease; }
-.lista-enter-from, .lista-leave-to { opacity: 0; transform: translateY(10px) scale(.98); }
-@media (max-width: 640px) { .libre { margin-left: 0; } .cab { flex-wrap: wrap; } .nombre { flex-basis: 100%; } }
+.dos { display: grid; gap: 20px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+.izq { gap: 16px; }
+.semana-card { padding: 20px; }
+@media (min-width: 1180px) {
+  .dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .semana-card { position: sticky; top: 20px; }
+}
+.carga { display: block; height: 200px; border-radius: 0; }
+
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li + li { border-top: 1px solid var(--borde); }
+.fila { display: flex; align-items: center; gap: 18px; padding: 16px 20px; color: var(--texto); transition: background .15s; }
+.fila:hover { background: var(--superficie-2); text-decoration: none; }
+.fila:hover .flecha { color: var(--lima); transform: translateX(2px); }
+.semana { display: flex; gap: 3px; flex: none; }
+.semana i { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-size: 10.5px; font-weight: 750; color: #a9b3ae; background: var(--superficie-2); }
+.semana i.on { background: var(--lima); color: #fff; }
+.texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.texto b { font-size: 15.5px; }
+.chip.deporte { margin-left: 6px; vertical-align: 1px; font-size: 11.5px; padding: 1px 8px; }
+.texto small { color: var(--texto-3); font-size: 13px; font-weight: 500; }
+.precio { white-space: nowrap; color: var(--texto-3); font-weight: 700; }
+.precio b { font-size: 22px; letter-spacing: -.03em; color: var(--texto); }
+.precio small { font-weight: 600; }
+.fila.cerrada .texto, .fila.cerrada .semana { opacity: .55; }
+.flecha { flex: none; color: var(--borde-fuerte); transition: .15s; }
+
+.seg small { margin-left: 4px; opacity: .6; font-weight: 700; }
+.vacio-filtro { padding: 22px 20px; }
+.aplicar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-radius: var(--radio); background: var(--lima-suave); }
+.aplicar h3 { font-size: 15px; }
+
+.vacia { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 36px 24px 28px; }
+.inicio { list-style: none; margin: 14px 0 6px; padding: 0; width: min(100%, 420px); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; text-align: left; }
+.inicio li + li { border-top: 1px solid var(--borde); }
+.inicio a { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; padding: 12px 16px; color: var(--texto); }
+.inicio a:hover { background: var(--superficie-2); text-decoration: none; }
+.inicio small { grid-column: 1; color: var(--texto-3); font-size: 13px; }
+.inicio svg { grid-column: 2; grid-row: 1 / span 2; color: var(--texto-3); }
+
+@media (max-width: 600px) {
+  .fila { flex-wrap: wrap; gap: 8px 12px; padding: 14px 16px; }
+  .semana { order: 3; width: 100%; }
+  .texto { flex-basis: calc(100% - 120px); }
+}
 </style>

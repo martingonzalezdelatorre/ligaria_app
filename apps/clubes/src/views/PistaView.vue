@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import { api, type DatosPista, type Pista } from '../api'
-import Cabecera from '../components/Cabecera.vue'
 import Excepciones from '../components/Excepciones.vue'
 import FormPista from '../components/FormPista.vue'
 import Horarios from '../components/Horarios.vue'
@@ -76,14 +75,12 @@ onBeforeRouteLeave(() => !sinGuardar.value || window.confirm('Hay horarios sin g
 onMounted(cargar)
 </script>
 <template>
-  <Cabecera />
   <main class="pagina col gap-l">
     <RouterLink to="/pistas" class="volver-enlace"><ArrowLeft :size="16" /> Pistas</RouterLink>
     <p v-if="!pista && !error" class="muted">Cargando…</p>
     <template v-if="pista && borrador">
       <div class="encabezado">
         <div>
-          <p class="sobre">{{ pista.deporte }} · {{ pista.duracionMin }} min</p>
           <h1>{{ pista.nombre }}</h1>
           <p class="sub"><span class="chip" :class="pista.activa ? 'menta' : 'gris'"><i class="punto" />{{ pista.activa ? 'Publicada' : 'Sin publicar' }}</span> <span class="ms">{{ pista.activa ? 'Los jugadores pueden reservarla.' : 'Los jugadores no la ven.' }}</span></p>
         </div>

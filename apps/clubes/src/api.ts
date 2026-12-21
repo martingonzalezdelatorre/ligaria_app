@@ -110,6 +110,8 @@ export interface Tarifa {
   hasta: string
   precioHora: number
   disponible: boolean
+  /** Deporte al que aplica; `null` = todos. */
+  deporte?: Deporte | null
 }
 
 export interface Excepcion {
