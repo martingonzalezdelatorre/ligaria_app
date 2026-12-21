@@ -29,6 +29,16 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  # Tipografía del sistema de diseño editorial (ver DISENO_EDITORIAL.md).
+  fonts:
+    - family: DMSerifDisplay
+      fonts:
+        - asset: assets/fonts/DMSerifDisplay-Regular.ttf
+        - asset: assets/fonts/DMSerifDisplay-Italic.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
 
 # Icono de Ligaria Friends: logo LG + insignia violeta de "amigos".
 # Regenerar con: dart run flutter_launcher_icons (desde apps/ligaria_friends)

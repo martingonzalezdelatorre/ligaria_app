@@ -153,7 +153,7 @@ class LigariaFriendsApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: temaClaro(acento: acentoFriends),
       darkTheme: temaOscuro(acento: acentoFriends),
-      themeMode: ThemeMode.dark,
+      themeMode: ThemeMode.light,
       locale: locale,
       supportedLocales: AppL10n.supportedLocales,
       localizationsDelegates: const [

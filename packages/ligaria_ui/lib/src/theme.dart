@@ -296,12 +296,15 @@ Color acentoDe(BuildContext c) =>
 Color acentoSuaveDe(BuildContext c) =>
     Theme.of(c).brightness == Brightness.light ? acentoClaroSuave : menta;
 
-const primarioClaro = Color(0xFF2E7A5C); // verde salvia: botones, pestañas, iconos activos
-const fondoClaro = Color(0xFFF4F6F2);
+const primarioClaro = Color(0xFF0F5C42); // verde salvia: botones, pestañas, iconos activos
+const fondoClaro = Color(0xFFF3F5F4);
 const superficieClara = Color(0xFFFFFFFF);
-const tintaClara = Color(0xFF2B3532); // texto principal: gris pizarra, no negro
-const textoSecundarioClaro = Color(0xFF66716D);
-const bordeClaro = Color(0xFFE1E6E1);
+const tintaClara = Color(0xFF14241E); // texto principal: gris pizarra, no negro
+const textoSecundarioClaro = Color(0xFF6B7570);
+const bordeClaro = Color(0xFFE4E8E6);
+
+/// Fuente de las apps (Inter, empaquetada en este paquete).
+const fuenteApp = 'packages/ligaria_ui/Inter';
 
 ThemeData _construirClaro(Color acento) {
   final cs =
@@ -311,8 +314,8 @@ ThemeData _construirClaro(Color acento) {
       ).copyWith(
         primary: primarioClaro,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFD2EEDD),
-        onPrimaryContainer: const Color(0xFF14412F),
+        primaryContainer: const Color(0xFFDCEBE4),
+        onPrimaryContainer: const Color(0xFF0F5C42),
         secondary: const Color(0xFF8A6D3B),
         onSecondary: Colors.white,
         secondaryContainer: arenaClaroSuave,
@@ -331,7 +334,11 @@ ThemeData _construirClaro(Color acento) {
         surfaceContainerHighest: const Color(0xFFE5EBE6),
       );
 
-  final base = ThemeData(useMaterial3: true, colorScheme: cs);
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: cs,
+    fontFamily: fuenteApp,
+  );
   final t = base.textTheme.apply(bodyColor: tintaClara, displayColor: tintaClara);
   final tt = t.copyWith(
     displaySmall: t.displaySmall?.copyWith(
@@ -379,12 +386,11 @@ ThemeData _construirClaro(Color acento) {
     cardTheme: CardThemeData(
       color: superficieClara,
       surfaceTintColor: Colors.transparent,
-      shadowColor: tintaClara.withValues(alpha: .06),
-      elevation: 1,
+      shadowColor: tintaClara.withValues(alpha: .18),
+      elevation: 2,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: borde),
+        borderRadius: BorderRadius.circular(18),
       ),
       clipBehavior: Clip.antiAlias,
     ),
@@ -501,9 +507,9 @@ ThemeData _construirClaro(Color acento) {
       insetPadding: const EdgeInsets.all(12),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Colors.white.withValues(alpha: .92),
+      backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: cs.primaryContainer,
+      indicatorColor: primarioClaro.withValues(alpha: .12),
       height: 68,
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(

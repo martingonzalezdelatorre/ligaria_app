@@ -48,7 +48,7 @@ void main() {
     await avanzar(tester);
     await avanzar(tester);
     await avanzar(tester);
-    expect(find.textContaining('Aún no tienes grupos'), findsOneWidget);
+    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
   });
 
   testWidgets('una cuenta Tienda entra a su panel de productos y pedidos', (

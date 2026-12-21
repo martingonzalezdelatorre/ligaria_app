@@ -42,6 +42,22 @@ Future<void> volver(WidgetTester tester) async {
   await avanzar(tester);
 }
 
+/// Va al Perfil y abre la entrada con ese texto (hace scroll si hace falta).
+Future<void> abrirDesdePerfil(WidgetTester tester, String texto) async {
+  await tester.tap(find.text('Perfil').first);
+  await avanzar(tester);
+  final fila = find.text(texto);
+  await tester.scrollUntilVisible(
+    fila,
+    200,
+    scrollable: find
+        .descendant(of: find.byKey(const PageStorageKey('perfil')), matching: find.byType(Scrollable))
+        .first,
+  );
+  await tester.tap(fila);
+  await avanzar(tester);
+}
+
 void main() {
   testWidgets('VISITANTE: solo ve el login; los campos vacíos no dejan entrar', (
     tester,
@@ -61,20 +77,19 @@ void main() {
   ) async {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
-    expect(find.text('Pádel de los viernes'), findsOneWidget);
+    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
     // Un jugador no ve nada de la gestión de tienda.
     expect(find.text('Mis productos'), findsNothing);
 
-    await tester.tap(find.text('Store').first);
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Store');
     expect(tester.takeException(), isNull);
+    await volver(tester);
 
-    await tester.tap(find.text('Ranking').first);
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Ranking');
     expect(tester.takeException(), isNull);
+    await volver(tester);
 
-    await tester.tap(find.text('Grupos').first);
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Mis grupos y ligas');
     expect(find.text('Pádel de los viernes'), findsOneWidget);
   });
 
@@ -82,20 +97,18 @@ void main() {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
 
+    await abrirDesdePerfil(tester, 'Mis grupos y ligas');
     await tester.tap(find.text('Pádel de los viernes'));
     await avanzar(tester);
     expect(tester.takeException(), isNull);
     await volver(tester);
-    await avanzar(tester);
+    await volver(tester);
 
-    await tester.tap(find.byTooltip('Ajustes de cuenta'));
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Configuración');
     expect(tester.takeException(), isNull);
     await volver(tester);
-    await avanzar(tester);
 
-    await tester.tap(find.byTooltip('Mensajes'));
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Mensajes');
     expect(tester.takeException(), isNull);
   });
 
@@ -104,6 +117,7 @@ void main() {
   ) async {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
+    await abrirDesdePerfil(tester, 'Mis grupos y ligas');
     await tester.tap(find.text('Pádel de los viernes'));
     await avanzar(tester);
     final boton = find.text('Borrar partido');
@@ -125,10 +139,9 @@ void main() {
   testWidgets('JUGADOR: cerrar sesión devuelve al login', (tester) async {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
-    await tester.tap(find.byTooltip('Cerrar sesión'));
-    await avanzar(tester);
+    await abrirDesdePerfil(tester, 'Cerrar sesión');
     expect(find.text('Iniciar sesión'), findsOneWidget);
-    expect(find.text('Pádel de los viernes'), findsNothing);
+    expect(find.text('Encuentra tu comunidad.'), findsNothing);
   });
 
   testWidgets('TIENDA: ve Productos y Pedidos, nunca Grupos/Store/Ranking', (
@@ -158,7 +171,7 @@ void main() {
     await avanzar(tester);
     expect(find.text('Iniciar sesión'), findsOneWidget);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
-    expect(find.text('Pádel de los viernes'), findsOneWidget);
+    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
     expect(find.text('Mis productos'), findsNothing);
   });
 
