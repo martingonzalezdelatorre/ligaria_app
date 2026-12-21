@@ -1,3 +1,5 @@
+> **Informe histórico (2026-12-02).** Se hizo cuando el backend era Supabase/PostgreSQL: las migraciones `00xx_*.sql`, las pruebas PGlite (`npm test`), las políticas RLS y los ficheros que cita ya no existen en el repositorio (siguen en el historial de git, p. ej. `git show c0885cc:...`). El backend actual es .NET + SQL Server y sus pruebas son `dotnet test`. Se conserva como referencia de qué reglas de negocio se verificaron por rol.
+
 # Informe de pruebas — Ligaria Friends por roles
 
 Fecha: 2026-12-02 · Rama: `monorepo` · Alcance: `apps/ligaria_friends` + `backend/friends/supabase` (migraciones 0001–0024)

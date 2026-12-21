@@ -60,3 +60,7 @@ env.json
 # .NET
 backend/**/bin/
 backend/**/obj/
+
+# Capturas del navegador de pruebas (Playwright MCP)
+.playwright-mcp/
+dist/

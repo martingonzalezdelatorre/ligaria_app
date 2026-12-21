@@ -16,6 +16,12 @@ Cada app tiene su carpeta `<app>/dotnet/` con su API .NET. Son dos backends inde
 | `Reset__FamiliasUrl`, `Reset__RegistroUrl` | opcionales (enlaces a localhost si se sirve la landing en local) | páginas de la web a las que apuntan los correos de invitación de familias y del resto de roles; reciben `?email=…&token=…` |
 | `Reset__UrlBase`, `Reset__From`, `Reset__SmtpHost/Port/User/Password/Ssl` | `Reset:LogLinks=true` escribe el enlace en el log | obligatorias para enviar el correo de recuperación |
 
+Los `appsettings.json` de ambas APIs **no llevan servidor ni credenciales**: `ConnectionStrings` va vacía y se rellena en cada entorno con
+`dotnet user-secrets set "ConnectionStrings:LigariaIA" "<cadena>"` (en Friends, `ConnectionStrings:LigariaFriends`) o con la variable de
+entorno `ConnectionStrings__LigariaIA` / `ConnectionStrings__LigariaFriends`. Sin ella la API no puede acceder a la base de datos.
+Los valores de `Reset` del repositorio son los de producción previstos (`app-escuelas.ligaria.es`, `app-friends.ligaria.es`, `api-friends.ligaria.es`);
+si tus dominios son otros, sobrescríbelos por variable de entorno.
+
 Generar una clave: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(48))`
 
 ## Migraciones

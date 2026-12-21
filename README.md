@@ -1,19 +1,24 @@
 # Ligaria
 
 Plataforma de competiciones deportivas para escuelas, ayuntamientos y grupos de amigos (ligas de tenis y pádel).
-Apps en **Flutter** (móvil y web) sobre una **API .NET 10** con **SQL Server**.
+Apps en **Flutter** (móvil y web) y **Vue 3** (web) sobre una **API .NET 10** con **SQL Server**.
+Análisis del estado del producto y hoja de ruta a comercialización: [`ANALISIS_COMERCIALIZACION.md`](ANALISIS_COMERCIALIZACION.md).
 
 ## Estructura
 
 ```
-apps/ligariaia/            App Ligaria IA (core, data, features por rol)
-apps/ligaria_friends/      App Ligaria Friends (mismo estilo, backend propio)
+apps/ligariaia/            App Ligaria IA / Escuelas, Flutter (core, data, features por rol)
+apps/vue/                  Ligaria IA / Escuelas en Vue 3 (misma API; ver su README)
+apps/ligaria_friends/      App Ligaria Friends, Flutter (mismo estilo, backend propio)
+apps/clubes/               Web de clubes en Vue 3 para publicar pistas (usa la API de Friends)
 packages/ligaria_ui/       Tema, widgets y animaciones compartidos por ambas apps
 packages/ligaria_notificaciones/   Bandeja y avisos locales compartidos
 backend/ligariaia/dotnet/  API de Ligaria IA (Domain · Application · Infraestructure · API, más tests)
 backend/friends/dotnet/    API de Ligaria Friends (misma estructura)
-landing/ · landing_friends/  Webs públicas estáticas (alta, familias y solicitud de presentación contra la API)
+landing/ · landing_friends/ · landing_ligaria/  Webs públicas estáticas (escuelas, friends y la web de marca)
 ```
+
+Las webs Vue se comprueban con `npm install && npm run build` dentro de `apps/vue` y `apps/clubes`.
 
 El detalle de los backends (configuración, migraciones EF, importación de usuarios) está en
 [`backend/README.md`](backend/README.md).
