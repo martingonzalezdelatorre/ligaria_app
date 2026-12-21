@@ -16,6 +16,7 @@ class TanteadorPage extends StatefulWidget {
     required this.local,
     required this.visitante,
     required this.deporte,
+    this.puntosJuego = 11,
     required this.setsParaGanar,
     this.amistosoId,
     this.partidoId,
@@ -25,7 +26,7 @@ class TanteadorPage extends StatefulWidget {
   /// Partido que se puntúa: se emite en directo al resto del grupo.
   final String? amistosoId, partidoId;
   final Deporte deporte;
-  final int setsParaGanar;
+  final int setsParaGanar, puntosJuego;
 
   @override
   State<TanteadorPage> createState() => _TanteadorPageState();
@@ -35,6 +36,8 @@ class _TanteadorPageState extends State<TanteadorPage> {
   late Tanteo _t = Tanteo(
     setsParaGanar: widget.setsParaGanar,
     puntoDeOro: widget.deporte == Deporte.padel,
+    pickleball: widget.deporte == Deporte.pickleball,
+    puntosJuego: widget.puntosJuego,
   );
   final _historial = <Tanteo>[];
   // Quién ganó cada punto («L» / «V»), en paralelo al historial, para guardarlos con el resultado.

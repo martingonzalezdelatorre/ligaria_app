@@ -22,6 +22,13 @@ enum TipoComercio {
       values.firstWhere((t) => t.codigo == c, orElse: () => tienda);
 }
 
+/// Punto en el mapa.
+typedef Ubicacion = ({double latitud, double longitud});
+
+Ubicacion? ubicacionDe(Object? latitud, Object? longitud) => latitud is num && longitud is num
+    ? (latitud: latitud.toDouble(), longitud: longitud.toDouble())
+    : null;
+
 /// Empresa que anuncia en Store: una tienda de material o un club que alquila pistas.
 class Comercio {
   const Comercio({
@@ -30,10 +37,14 @@ class Comercio {
     required this.tipo,
     this.descripcion,
     this.ciudad,
+    this.direccion,
+    this.telefono,
+    this.ubicacion,
   });
   final String id, nombre;
   final TipoComercio tipo;
-  final String? descripcion, ciudad;
+  final String? descripcion, ciudad, direccion, telefono;
+  final Ubicacion? ubicacion;
 
   factory Comercio.desdeFila(Map<String, dynamic> f) => Comercio(
     id: f['id'] as String,

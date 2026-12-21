@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'core/deporte.dart';
 
 import 'package:flutter/material.dart';
 import 'package:ligaria_notificaciones/ligaria_notificaciones.dart' show NotificacionesServicio;
@@ -89,6 +90,7 @@ Future<void> main() async {
     amistosos = AmistososDemo(grupos);
     await sembrarDemo(grupos, amistosos);
   }
+  await DeporteControl.instancia.cargar();
   runApp(
     LigariaFriendsApp(
       auth: auth,

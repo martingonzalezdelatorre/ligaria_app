@@ -7,6 +7,7 @@ import '../grupos/grupos_repositorio.dart';
 import '../social/acciones_jugador.dart';
 import 'ranking_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 enum _Vista {
   global(Icons.public, Preferencia.rankingGlobal),
@@ -62,7 +63,16 @@ class _RankingPageState extends State<RankingPage> {
   void initState() {
     super.initState();
     if (widget.grupos != null) _grupos = widget.grupos!.misGrupos();
+    DeporteControl.instancia.addListener(_cambioDeporte);
   }
+
+  @override
+  void dispose() {
+    DeporteControl.instancia.removeListener(_cambioDeporte);
+    super.dispose();
+  }
+
+  void _cambioDeporte() => setState(_cargar);
 
   void _cargar() {
     // Los ajustes pueden haber cambiado desde el engranaje de la barra superior.

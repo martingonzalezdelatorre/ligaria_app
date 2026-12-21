@@ -177,6 +177,10 @@ class _PanelMarca extends StatelessWidget {
                           context.l10n.padel,
                           icono: Icons.sports_baseball,
                         ),
+                        Insignia(
+                          context.l10n.pickleball,
+                          icono: Icons.sports_cricket,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 20),

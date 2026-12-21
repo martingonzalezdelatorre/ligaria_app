@@ -15,7 +15,7 @@ public sealed class Notificador(IAppDbContext db, TimeProvider clock)
     public static class Tipos
     {
         public const string ResultadoPorConfirmar = "resultado_por_confirmar", BorradoPartido = "borrado_partido", PedidoNuevo = "pedido_nuevo",
-            PedidoCancelado = "pedido_cancelado", PedidoEstado = "pedido_estado", ReservaNueva = "reserva_nueva", Mensaje = "mensaje";
+            PedidoCancelado = "pedido_cancelado", PedidoEstado = "pedido_estado", ReservaNueva = "reserva_nueva", ReservaCancelada = "reserva_cancelada", Mensaje = "mensaje";
     }
 
     private static readonly TimeZoneInfo Madrid = Zona();

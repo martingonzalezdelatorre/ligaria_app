@@ -3,13 +3,15 @@ import '../../../core/idioma.dart';
 
 enum Deporte {
   tenis('TENIS'),
-  padel('PADEL');
+  padel('PADEL'),
+  pickleball('PICKLEBALL');
 
   const Deporte(this.codigo);
   final String codigo;
   String get etiqueta => switch (this) {
     tenis => l10nActual.tenis,
     padel => l10nActual.padel,
+    pickleball => l10nActual.pickleball,
   };
   static Deporte desde(String c) => values.firstWhere((d) => d.codigo == c);
 }
@@ -40,11 +42,15 @@ class Liga {
     required this.partidos,
     required this.jugados,
     required this.creadoPor,
+    this.puntosJuego = 11,
   });
   final String id, grupoId, nombre, estado, creadoPor;
   final Deporte deporte;
   final Modalidad modalidad;
   final int setsParaGanar, participantes, partidos, jugados;
+
+  /// Puntos a los que se juega cada juego de pickleball (11, 15 o 21).
+  final int puntosJuego;
 
   bool get enBorrador => estado == 'BORRADOR';
   bool get enCurso => estado == 'EN_CURSO';
@@ -87,7 +93,11 @@ class PartidoLiga {
     this.resultado,
     this.fechaHora,
     this.lugar,
+    this.incidencia,
   });
+
+  /// INCOMPARECENCIA o ABANDONO; nulo si el partido se jugó entero.
+  final String? incidencia;
   final String id, localNombre, visitanteNombre, estado;
   final int ronda;
   final String? ganador, resultado, lugar;
@@ -134,6 +144,9 @@ class FilaClasificacion {
       );
 }
 
+/// W.O. o abandono (ligas de pickleball). [ausente] es `LOCAL` o `VISITANTE`.
+typedef Incidencia = ({String tipo, String ausente, bool justificada});
+
 class LigasException implements Exception {
   const LigasException(this.mensaje);
   final String mensaje;
@@ -156,6 +169,7 @@ abstract class LigasRepositorio {
     required Deporte deporte,
     required Modalidad modalidad,
     required int setsParaGanar,
+    int puntosJuego = 11,
   });
   Future<List<Participante>> participantes(String ligaId);
 
@@ -179,6 +193,7 @@ abstract class LigasRepositorio {
     String partidoId,
     List<List<int>> sets, {
     String? puntos,
+    Incidencia? incidencia,
   });
 
   /// Crea un partido suelto entre dos participantes de una liga en curso (solo administradores).
@@ -258,6 +273,7 @@ class LigasDemo implements LigasRepositorio {
     required Deporte deporte,
     required Modalidad modalidad,
     required int setsParaGanar,
+    int puntosJuego = 11,
   }) async {
     _ligas.add(
       Liga(
@@ -428,6 +444,7 @@ class LigasDemo implements LigasRepositorio {
     String partidoId,
     List<List<int>> sets, {
     String? puntos,
+    Incidencia? incidencia,
   }) async {
     final liga = _ligas.firstWhere(
       (l) => _partidos[l.id]?.any((p) => p.id == partidoId) ?? false,

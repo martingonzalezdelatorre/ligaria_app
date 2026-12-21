@@ -40,14 +40,14 @@ void main() {
     expect(a.haySesion, isFalse);
   });
 
-  test('registrar envía el nombre de la tienda solo en cuentas de tienda y deja la sesión abierta', () async {
+  test('registrar envía el nombre de la tienda solo en cuentas de tienda y no inicia sesión', () async {
     final log = <http.Request>[];
-    final a = auth((r) async => _json({'accessToken': _jwt()}), log);
-    expect(await a.registrar(nombre: 'Ana', email: 'a@x.es', password: 'Clave1234'), isTrue);
+    final a = auth((r) async => http.Response('', 202), log);
+    expect(await a.registrar(nombre: 'Ana', email: 'a@x.es', password: 'Clave1234'), isFalse);
     expect(jsonDecode(log.last.body).containsKey('nombreTienda'), isFalse);
-    expect(await a.registrar(nombre: 'Ana', email: 'b@x.es', password: 'Clave1234', nombreTienda: ' Mi tienda '), isTrue);
+    expect(await a.registrar(nombre: 'Ana', email: 'b@x.es', password: 'Clave1234', nombreTienda: ' Mi tienda '), isFalse);
     expect(jsonDecode(log.last.body)['nombreTienda'], 'Mi tienda');
-    expect(a.haySesion, isTrue);
+    expect(a.haySesion, isFalse);
   });
 
   test('los errores de la API se traducen a AuthException', () async {

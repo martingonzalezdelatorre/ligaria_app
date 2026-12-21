@@ -2,6 +2,7 @@ import '../../../core/api.dart';
 import '../../../core/idioma.dart';
 import '../ligas/ligas_repositorio.dart';
 import 'ranking_repositorio.dart';
+import '../../../core/deporte.dart';
 
 /// Rankings contra la API .NET de Friends.
 class ApiRanking implements RankingRepositorio {
@@ -14,7 +15,7 @@ class ApiRanking implements RankingRepositorio {
   Future<List<PuestoRanking>> _lista(String ruta) async {
     try {
       return [
-        for (final f in (await _api.get(ruta) as List).cast<Map<String, dynamic>>())
+        for (final f in (await _api.get('$ruta?deporte=${DeporteControl.instancia.value.codigo}') as List).cast<Map<String, dynamic>>())
           PuestoRanking(
             usuarioId: f['usuarioId'] as String,
             nombre: (f['nombre'] as String?) ?? 'Jugador',

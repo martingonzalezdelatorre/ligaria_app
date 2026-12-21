@@ -81,7 +81,8 @@ abstract class AppL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,7 +90,9 @@ abstract class AppL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -285,7 +288,7 @@ abstract class AppL10n {
   /// No description provided for @organizaPartidos.
   ///
   /// In es, this message translates to:
-  /// **'Organiza partidos de tenis y pádel, sube al ranking y presume de victorias.'**
+  /// **'Organiza partidos de tenis, pádel y pickleball, sube al ranking y presume de victorias.'**
   String get organizaPartidos;
 
   /// No description provided for @tenis.
@@ -299,6 +302,12 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Pádel'**
   String get padel;
+
+  /// No description provided for @pickleball.
+  ///
+  /// In es, this message translates to:
+  /// **'Pickleball'**
+  String get pickleball;
 
   /// No description provided for @mostrarContrasena.
   ///
@@ -2118,6 +2127,60 @@ abstract class AppL10n {
   /// **'Sets · Juegos · Punto'**
   String get setsJuegosPunto;
 
+  /// No description provided for @setsPunto.
+  ///
+  /// In es, this message translates to:
+  /// **'Sets · Punto'**
+  String get setsPunto;
+
+  /// No description provided for @clubSinPistasDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Este club no tiene pistas de {deporte}.'**
+  String clubSinPistasDe(String deporte);
+
+  /// No description provided for @puntosPorJuego.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntos por juego'**
+  String get puntosPorJuego;
+
+  /// No description provided for @incidencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Incomparecencia o abandono'**
+  String get incidencia;
+
+  /// No description provided for @incomparecencia.
+  ///
+  /// In es, this message translates to:
+  /// **'No presentado'**
+  String get incomparecencia;
+
+  /// No description provided for @abandono.
+  ///
+  /// In es, this message translates to:
+  /// **'Abandono'**
+  String get abandono;
+
+  /// No description provided for @quienFalto.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién no se presentó o abandonó?'**
+  String get quienFalto;
+
+  /// No description provided for @causaJustificada.
+  ///
+  /// In es, this message translates to:
+  /// **'Causa justificada (lesión o fuerza mayor)'**
+  String get causaJustificada;
+
+  /// No description provided for @marcadorAlAbandonar.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcador al abandonar'**
+  String get marcadorAlAbandonar;
+
   /// No description provided for @sets.
   ///
   /// In es, this message translates to:
@@ -2663,6 +2726,30 @@ abstract class AppL10n {
   /// In es, this message translates to:
   /// **'Borrado de partidos (autorizaciones)'**
   String get notifBorradoPartido;
+
+  /// No description provided for @turnosDe.
+  ///
+  /// In es, this message translates to:
+  /// **'Turnos de {min} minutos'**
+  String turnosDe(int min);
+
+  /// No description provided for @sinTurnos.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay horas este día.'**
+  String get sinTurnos;
+
+  /// No description provided for @comoLlegar.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get comoLlegar;
+
+  /// No description provided for @notifReservaCancelada.
+  ///
+  /// In es, this message translates to:
+  /// **'Reservas canceladas por el club'**
+  String get notifReservaCancelada;
 }
 
 class _AppL10nDelegate extends LocalizationsDelegate<AppL10n> {

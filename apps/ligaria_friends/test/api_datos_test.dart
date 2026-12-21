@@ -185,7 +185,7 @@ void mainLigas() {
       expect((l.nombre, l.deporte, l.modalidad, l.enCurso, l.partidos, l.jugados), ('Otoño', Deporte.padel, Modalidad.parejas, true, 6, 1));
       final p = (await s.partidos('l1')).single;
       expect((p.jugado, p.ganador, p.resultado, p.lugar), (true, 'LOCAL', '6-4 6-3', null));
-      expect((await s.clasificacion('l1')).map((f) => f.nombre), ['B', 'A']); // ordenada por puntos
+      expect((await s.clasificacion('l1')).map((f) => f.nombre), ['A', 'B']); // el orden lo decide la API
     });
 
     test('crear liga, inscribir, calendario y partidos usan las rutas de la API', () async {

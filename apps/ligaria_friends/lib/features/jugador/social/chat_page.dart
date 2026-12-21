@@ -157,10 +157,11 @@ class _ChatPageState extends State<ChatPage> {
                                     Text(
                                       hora.format(m.fecha),
                                       style: t.labelSmall?.copyWith(
-                                        color: (m.mio
-                                            ? cs.onPrimary
-                                            : cs.onSurfaceVariant)
-                                            .withValues(alpha: .7),
+                                        color:
+                                            (m.mio
+                                                    ? cs.onPrimary
+                                                    : cs.onSurfaceVariant)
+                                                .withValues(alpha: .7),
                                       ),
                                     ),
                                   ],
@@ -223,7 +224,9 @@ class _ConversacionesPageState extends State<ConversacionesPage> {
       ),
     );
     if (mounted) {
-      setState(() => _lista = SocialRepositorio.instancia.conversaciones());
+      setState(() {
+        _lista = SocialRepositorio.instancia.conversaciones();
+      });
     }
   }
 

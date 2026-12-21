@@ -1,5 +1,6 @@
 using IberiaTechnology.LigariaFriends.Services.Application.Notificaciones;
 using IberiaTechnology.LigariaFriends.Services.Application.Abstractions;
+using IberiaTechnology.LigariaFriends.Services.Application.Clubes;
 using IberiaTechnology.LigariaFriends.Services.Domain.Entities;
 using IberiaTechnology.LigariaFriends.Services.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -11,34 +12,39 @@ public sealed class TiendaService(IAppDbContext db, TimeProvider clock)
 {
     private readonly Notificador avisos = new(db, clock);
 
-    private static ComercioDto Dto(Comercio c) => new(c.Id, c.Nombre, c.Tipo.ToCodigo(), c.Descripcion, c.Ciudad);
+    private static ComercioDto Dto(Comercio c) => new(c.Id, c.Nombre, c.Tipo.ToCodigo(), c.Descripcion, c.Ciudad, c.Direccion, c.Latitud, c.Longitud, c.Telefono);
     private static ProductoDto Dto(Producto p) => new(p.Id, p.ComercioId, p.Nombre, p.Precio, p.Categoria, p.Descripcion, p.ImagenUrl);
-    private static PistaDto Dto(Pista p) => new(p.Id, p.ComercioId, p.Nombre, p.Deporte, p.PrecioHora, p.Cubierta);
+    private static PistaDto Dto(Pista p) => new(p.Id, p.ComercioId, p.Nombre, p.Deporte, p.PrecioHora, p.Cubierta, p.DuracionMin, p.Latitud, p.Longitud);
     private static string? Vacio(string? v) => string.IsNullOrWhiteSpace(v) ? null : v.Trim();
 
     // ───────── Catálogo (lo ve cualquier usuario con sesión) ─────────
     public async Task<List<ComercioDto>> ComerciosAsync(CancellationToken ct) =>
-        (await db.Comercios.AsNoTracking().OrderBy(c => c.Nombre).ToListAsync(ct)).Select(Dto).ToList();
+        (await db.Comercios.AsNoTracking()
+            .Where(c => c.Tipo != ComercioTipo.Club || db.Pistas.Any(p => p.ComercioId == c.Id && p.Activa))   // un club sin pistas publicadas no se enseña
+            .OrderBy(c => c.Nombre).ToListAsync(ct)).Select(Dto).ToList();
 
     public async Task<List<ProductoDto>> ProductosAsync(Guid comercio, CancellationToken ct) =>
         (await db.Productos.AsNoTracking().Where(p => p.ComercioId == comercio).OrderBy(p => p.Nombre).ToListAsync(ct)).Select(Dto).ToList();
 
     public async Task<List<PistaDto>> PistasAsync(Guid comercio, CancellationToken ct) =>
-        (await db.Pistas.AsNoTracking().Where(p => p.ComercioId == comercio).OrderBy(p => p.Nombre).ToListAsync(ct)).Select(Dto).ToList();
+        (await db.Pistas.AsNoTracking().Where(p => p.ComercioId == comercio && p.Activa).OrderBy(p => p.Nombre).ToListAsync(ct)).Select(Dto).ToList();
 
     // ───────── Reservas de pista ─────────
-    /// <summary>Horas de inicio ya reservadas (por cualquiera) de una pista en el intervalo [desde, hasta).</summary>
-    public async Task<List<DateTimeOffset>> OcupadasAsync(Guid pista, DateTimeOffset desde, DateTimeOffset hasta, CancellationToken ct) =>
-        await db.Reservas.AsNoTracking().Where(r => r.PistaId == pista && r.Inicio >= desde && r.Inicio < hasta).OrderBy(r => r.Inicio).Select(r => r.Inicio).ToListAsync(ct);
+    /// <summary>Horas en punto ocupadas de una pista en el intervalo [desde, hasta). La usa la app anterior a las franjas.</summary>
+    public async Task<List<DateTimeOffset>> OcupadasAsync(Guid pista, DateTimeOffset desde, DateTimeOffset hasta, CancellationToken ct)
+    {
+        var (d, h) = (desde.ToUniversalTime(), hasta.ToUniversalTime());
+        var bloques = await db.ReservaBloques.AsNoTracking().Where(b => b.PistaId == pista && b.Inicio >= d && b.Inicio < h).Select(b => b.Inicio).ToListAsync(ct);
+        return bloques.Select(b => b.AddMinutes(-b.Minute)).Distinct().Order().ToList();
+    }
+
+    public async Task<List<TurnoDto>> DisponibilidadAsync(Guid pista, DateOnly fecha, int dias, CancellationToken ct) =>
+        await Disponibilidad.CalcularAsync(db, pista, fecha, dias, clock.GetUtcNow(), ct);
 
     public async Task<Guid> ReservarAsync(Guid uid, Guid pista, DateTimeOffset inicio, CancellationToken ct)
     {
-        inicio = inicio.ToUniversalTime();
-        if (inicio.Minute != 0 || inicio.Second != 0 || inicio.Millisecond != 0) throw NegocioException.Invalido("Las reservas son por horas en punto.");
-        if (inicio <= clock.GetUtcNow()) throw NegocioException.Invalido("No puedes reservar una hora que ya ha pasado.");
-        if (!await db.Pistas.AnyAsync(p => p.Id == pista, ct)) throw NegocioException.NoEncontrado("La pista no existe.");
-        if (await db.Reservas.AnyAsync(r => r.PistaId == pista && r.Inicio == inicio, ct)) throw NegocioException.Conflicto("HORA_RESERVADA", "Esa hora ya está reservada.");
-        var r = new Reserva { Id = Guid.NewGuid(), PistaId = pista, UsuarioId = uid, Inicio = inicio, CreatedAt = clock.GetUtcNow() };
+        var r = await Disponibilidad.PrepararReservaAsync(db, pista, uid, inicio, clock.GetUtcNow(), ct);
+        inicio = r.Inicio;
         db.Reservas.Add(r);
         var info = await db.Pistas.AsNoTracking().Where(x => x.Id == pista).Select(x => new { x.Nombre, Club = x.Comercio.Nombre, x.Comercio.OwnerId }).FirstAsync(ct);
         await avisos.AvisarAsync(info.OwnerId, Notificador.Tipos.ReservaNueva, "Nueva reserva", $"{info.Club} - {info.Nombre}, {Notificador.Cuando(inicio)}", new Dictionary<string, object?> { ["ruta"] = "reservas", ["reserva_id"] = r.Id }, uid, ct);
@@ -48,13 +54,15 @@ public sealed class TiendaService(IAppDbContext db, TimeProvider clock)
     }
 
     public async Task<List<ReservaDto>> MisReservasAsync(Guid uid, CancellationToken ct) =>
-        await db.Reservas.AsNoTracking().Where(r => r.UsuarioId == uid).OrderBy(r => r.Inicio)
-            .Select(r => new ReservaDto(r.Id, r.Pista.Nombre, r.Pista.Comercio.Nombre, r.Inicio, r.Pista.PrecioHora)).ToListAsync(ct);
+        await db.Reservas.AsNoTracking().Where(r => r.UsuarioId == uid && r.Origen == OrigenReserva.App).OrderBy(r => r.Inicio)
+            .Select(r => new ReservaDto(r.Id, r.Pista.Nombre, r.Pista.Comercio.Nombre, r.Inicio, r.Precio, r.Fin,
+                r.Pista.Latitud ?? r.Pista.Comercio.Latitud, r.Pista.Longitud ?? r.Pista.Comercio.Longitud,
+                r.Pista.Latitud == null ? r.Pista.Comercio.Direccion : null)).ToListAsync(ct);
 
     /// <summary>Solo puedes cancelar tus reservas que aún no han empezado.</summary>
     public async Task CancelarReservaAsync(Guid uid, Guid id, CancellationToken ct)
     {
-        var r = await db.Reservas.FirstOrDefaultAsync(x => x.Id == id && x.UsuarioId == uid, ct) ?? throw NegocioException.NoEncontrado("Reserva no encontrada.");
+        var r = await db.Reservas.Include(x => x.Bloques).FirstOrDefaultAsync(x => x.Id == id && x.UsuarioId == uid && x.Origen == OrigenReserva.App, ct) ?? throw NegocioException.NoEncontrado("Reserva no encontrada.");
         if (r.Inicio <= clock.GetUtcNow()) throw NegocioException.Conflicto("RESERVA_PASADA", "No puedes cancelar una reserva que ya ha empezado.");
         db.Reservas.Remove(r);
         await db.SaveChangesAsync(ct);
@@ -185,8 +193,8 @@ public sealed class TiendaService(IAppDbContext db, TimeProvider clock)
     // ───────── Pistas del club (las gestiona el dueño del comercio) ─────────
     private static void Validar(GuardarPistaRequest r, out string nombre, out string deporte)
     {
-        nombre = (r.Nombre ?? "").Trim(); deporte = Vacio(r.Deporte) ?? "Pádel";
-        if (nombre.Length is < 1 or > 120 || deporte.Length > 40) throw NegocioException.Invalido("El nombre y el deporte no son válidos.");
+        nombre = (r.Nombre ?? "").Trim(); deporte = Deportes.Pista(Vacio(r.Deporte) ?? "Pádel") ?? "";
+        if (nombre.Length is < 1 or > 120 || deporte.Length == 0) throw NegocioException.Invalido("El nombre y el deporte no son válidos.");
         if (r.PrecioHora is < 0 or > 99_999_999m) throw NegocioException.Invalido("El precio por hora no es válido.");
     }
 

@@ -6,11 +6,13 @@ class ResultadoTanteador {
   final String puntos;
 }
 
-/// Marcador de un partido de tenis o pádel, punto a punto. Inmutable: cada punto devuelve un estado nuevo.
+/// Marcador de un partido de tenis, pádel o pickleball, punto a punto. Inmutable: cada punto devuelve un estado nuevo.
 class Tanteo {
   const Tanteo({
     required this.setsParaGanar,
     this.puntoDeOro = false,
+    this.pickleball = false,
+    this.puntosJuego = 11,
     this.sets = const [],
     this.juegosL = 0,
     this.juegosV = 0,
@@ -23,13 +25,20 @@ class Tanteo {
   /// Pádel: en el 40-40 el siguiente punto decide el juego.
   final bool puntoDeOro;
 
-  /// Sets ya cerrados: [juegosLocal, juegosVisitante].
+  final int puntosJuego;
+
+  /// Pickleball: cada set es un juego a [puntosJuego] puntos con dos de diferencia, sin juegos de tenis.
+  final bool pickleball;
+
+  /// Sets ya cerrados: [juegosLocal, juegosVisitante]; en pickleball, los puntos de cada lado.
   final List<List<int>> sets;
   final int juegosL, juegosV, puntosL, puntosV;
 
   Map<String, dynamic> toJson() => {
     'setsParaGanar': setsParaGanar,
     'puntoDeOro': puntoDeOro,
+    'pickleball': pickleball,
+    'puntosJuego': puntosJuego,
     'sets': sets,
     'juegosL': juegosL,
     'juegosV': juegosV,
@@ -40,6 +49,8 @@ class Tanteo {
   factory Tanteo.fromJson(Map<String, dynamic> j) => Tanteo(
     setsParaGanar: (j['setsParaGanar'] as num).toInt(),
     puntoDeOro: j['puntoDeOro'] as bool? ?? false,
+    pickleball: j['pickleball'] as bool? ?? false,
+    puntosJuego: (j['puntosJuego'] as num? ?? 11).toInt(),
     sets: [
       for (final s in (j['sets'] as List? ?? const []))
         [for (final x in (s as List)) (x as num).toInt()],
@@ -66,6 +77,8 @@ class Tanteo {
   }) => Tanteo(
     setsParaGanar: setsParaGanar,
     puntoDeOro: puntoDeOro ?? this.puntoDeOro,
+    pickleball: pickleball,
+    puntosJuego: puntosJuego,
     sets: sets ?? this.sets,
     juegosL: juegosL ?? this.juegosL,
     juegosV: juegosV ?? this.juegosV,
@@ -78,6 +91,19 @@ class Tanteo {
     if (terminado) return this;
     final pl = puntosL + (local ? 1 : 0);
     final pv = puntosV + (local ? 0 : 1);
+    if (pickleball) {
+      if ((pl < puntosJuego && pv < puntosJuego) || (pl - pv).abs() < 2) {
+        return copiar(puntosL: pl, puntosV: pv);
+      }
+      return copiar(
+        sets: [
+          ...sets,
+          [pl, pv],
+        ],
+        puntosL: 0,
+        puntosV: 0,
+      );
+    }
     final bool juegoGanado;
     if (desempate) {
       juegoGanado = (pl >= 7 || pv >= 7) && (pl - pv).abs() >= 2;
@@ -109,7 +135,7 @@ class Tanteo {
 
   /// Texto del punto actual de cada lado: 0, 15, 30, 40, «Ad» (o el número en el desempate).
   (String, String) get textoPuntos {
-    if (desempate) return ('$puntosL', '$puntosV');
+    if (desempate || pickleball) return ('$puntosL', '$puntosV');
     const t = ['0', '15', '30', '40'];
     if (puntosL >= 3 && puntosV >= 3 && !puntoDeOro) {
       if (puntosL == puntosV) return ('40', '40');

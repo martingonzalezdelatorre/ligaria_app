@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.Configure<ResetOptions>(config.GetSection(ResetOptions.Section));
         services.AddScoped<IPasswordResetNotifier, SmtpPasswordResetNotifier>();
+        services.AddScoped<IVerificacionCorreoNotifier, SmtpVerificacionCorreoNotifier>();
         services.AddScoped<IInvitacionGrupoNotifier, SmtpInvitacionGrupoNotifier>();
         services.AddScoped<INotificacionEmailSender, SmtpNotificacionEmailSender>();
         return services;

@@ -2,6 +2,7 @@ import '../../../core/api.dart';
 import '../../../core/idioma.dart';
 import '../ligas/ligas_repositorio.dart';
 import 'estadisticas_repositorio.dart';
+import '../../../core/deporte.dart';
 
 /// Estadísticas por jugador contra la API .NET de Friends.
 class ApiEstadisticas implements EstadisticasRepositorio {
@@ -34,12 +35,12 @@ class ApiEstadisticas implements EstadisticasRepositorio {
   }
 
   @override
-  Future<EstadisticasJugador> mias() => _traducir(() async => _fila(await _api.get('/api/estadisticas/mias') as Map<String, dynamic>));
+  Future<EstadisticasJugador> mias() => _traducir(() async => _fila(await _api.get('/api/estadisticas/mias?deporte=${DeporteControl.instancia.value.codigo}') as Map<String, dynamic>));
 
   @override
   Future<List<EstadisticasJugador>> grupo(String grupoId) => _traducir(
     () async => ordenarEstadisticas([
-      for (final f in (await _api.get('/api/estadisticas/grupo/$grupoId') as List).cast<Map<String, dynamic>>()) _fila(f),
+      for (final f in (await _api.get('/api/estadisticas/grupo/$grupoId?deporte=${DeporteControl.instancia.value.codigo}') as List).cast<Map<String, dynamic>>()) _fila(f),
     ]),
   );
 }

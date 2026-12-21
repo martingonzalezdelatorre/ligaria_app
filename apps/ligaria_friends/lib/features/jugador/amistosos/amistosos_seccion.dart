@@ -12,6 +12,7 @@ import '../ligas/tanteador_page.dart';
 import '../ligas/tanteo.dart';
 import 'amistosos_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 /// Sección «Amistosos»: partidos sin liga, con su resultado. [grupo] `null`: los amistosos entre amigos, sin grupo.
 class AmistososSeccion extends StatefulWidget {
@@ -135,10 +136,18 @@ class _AmistososSeccionState extends State<AmistososSeccion> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<Amistoso>>(
+  Widget build(BuildContext context) => ValueListenableBuilder<Deporte>(
+    valueListenable: DeporteControl.instancia,
+    builder: (context, deporte, _) => _contenido(deporte),
+  );
+
+  Widget _contenido(Deporte deporte) => FutureBuilder<List<Amistoso>>(
     future: _lista,
     builder: (context, snap) {
-      final lista = snap.data ?? const <Amistoso>[];
+      final lista = [
+        for (final a in snap.data ?? const <Amistoso>[])
+          if (a.deporte == deporte) a,
+      ];
       if (lista.isEmpty) {
         if (snap.connectionState != ConnectionState.done) {
           return widget.vacio == null

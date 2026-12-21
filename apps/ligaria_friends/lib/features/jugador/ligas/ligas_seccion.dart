@@ -4,6 +4,7 @@ import '../grupos/grupos_repositorio.dart';
 import 'liga_page.dart';
 import 'ligas_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 /// Sección «Ligas» de un grupo: lista, creación (solo administradores) y acceso a cada liga.
 class LigasSeccion extends StatefulWidget {
@@ -43,6 +44,7 @@ class _LigasSeccionState extends State<LigasSeccion> {
         deporte: r.deporte,
         modalidad: r.modalidad,
         setsParaGanar: r.sets,
+        puntosJuego: r.puntos,
       );
       if (mounted) _recargar();
     } on LigasException catch (e) {
@@ -83,32 +85,38 @@ class _LigasSeccionState extends State<LigasSeccion> {
           ],
         ),
         const SizedBox(height: 12),
-        FutureBuilder<List<Liga>>(
-          future: _lista,
-          builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) {
-              return const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: Cargando()),
+        ValueListenableBuilder<Deporte>(
+          valueListenable: DeporteControl.instancia,
+          builder: (context, deporte, _) => FutureBuilder<List<Liga>>(
+            future: _lista,
+            builder: (context, snap) {
+              if (snap.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Center(child: Cargando()),
+                );
+              }
+              if (snap.hasError) {
+                return Text(
+                  context.l10n.errCargarLigas,
+                  style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                );
+              }
+              final ligas = [
+                for (final l in snap.data!)
+                  if (l.deporte == deporte) l,
+              ];
+              if (ligas.isEmpty) {
+                return _Vacio(esAdmin: widget.grupo.esAdmin);
+              }
+              return Column(
+                children: [
+                  for (final l in ligas)
+                    _TarjetaLiga(liga: l, onTap: () => _abrir(l)),
+                ],
               );
-            }
-            if (snap.hasError) {
-              return Text(
-                context.l10n.errCargarLigas,
-                style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-              );
-            }
-            final ligas = snap.data!;
-            if (ligas.isEmpty) {
-              return _Vacio(esAdmin: widget.grupo.esAdmin);
-            }
-            return Column(
-              children: [
-                for (final l in ligas)
-                  _TarjetaLiga(liga: l, onTap: () => _abrir(l)),
-              ],
-            );
-          },
+            },
+          ),
         ),
       ],
     );
@@ -227,11 +235,17 @@ class _TarjetaLiga extends StatelessWidget {
 }
 
 class _NuevaLiga {
-  const _NuevaLiga(this.nombre, this.deporte, this.modalidad, this.sets);
+  const _NuevaLiga(
+    this.nombre,
+    this.deporte,
+    this.modalidad,
+    this.sets,
+    this.puntos,
+  );
   final String nombre;
   final Deporte deporte;
   final Modalidad modalidad;
-  final int sets;
+  final int sets, puntos;
 }
 
 class _DialogoNuevaLiga extends StatefulWidget {
@@ -242,9 +256,12 @@ class _DialogoNuevaLiga extends StatefulWidget {
 
 class _DialogoNuevaLigaState extends State<_DialogoNuevaLiga> {
   final _nombre = TextEditingController();
-  Deporte _deporte = Deporte.padel;
+  final Deporte _deporte = DeporteControl.instancia.value;
   Modalidad _modalidad = Modalidad.parejas;
   int _sets = 2;
+  int _puntos = 11;
+
+  bool get _pickleball => _deporte == Deporte.pickleball;
 
   @override
   void dispose() {
@@ -280,7 +297,7 @@ class _DialogoNuevaLigaState extends State<_DialogoNuevaLiga> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.l10n.nuevaLiga),
+    title: Text('${context.l10n.nuevaLiga} · ${_deporte.etiqueta}'),
     content: SizedBox(
       width: 380,
       child: SingleChildScrollView(
@@ -294,13 +311,6 @@ class _DialogoNuevaLigaState extends State<_DialogoNuevaLiga> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: context.l10n.nombreLigaEj),
             ),
-            _selector<Deporte>(
-              context.l10n.deporte,
-              Deporte.values,
-              _deporte,
-              (d) => d.etiqueta,
-              (d) => _deporte = d,
-            ),
             _selector<Modalidad>(
               context.l10n.modalidad,
               Modalidad.values,
@@ -308,10 +318,19 @@ class _DialogoNuevaLigaState extends State<_DialogoNuevaLiga> {
               (m) => m.etiqueta,
               (m) => _modalidad = m,
             ),
+            if (_pickleball)
+              _selector<int>(
+                context.l10n.puntosPorJuego,
+                const [11, 15, 21],
+                _puntos,
+                (p) => '$p',
+                (p) => _puntos = p,
+              ),
             _selector<int>(
               context.l10n.formatoPartido,
-              const [1, 2, 3],
-              _sets,
+              // A 15 o 21 puntos el partido es a un solo juego.
+              _pickleball && _puntos != 11 ? const [1] : const [1, 2, 3],
+              _pickleball && _puntos != 11 ? 1 : _sets,
               (s) => context.l10n.alMejorDe(s * 2 - 1),
               (s) => _sets = s,
             ),
@@ -329,7 +348,13 @@ class _DialogoNuevaLigaState extends State<_DialogoNuevaLiga> {
             ? null
             : () => Navigator.pop(
                 context,
-                _NuevaLiga(_nombre.text, _deporte, _modalidad, _sets),
+                _NuevaLiga(
+                  _nombre.text,
+                  _deporte,
+                  _modalidad,
+                  _pickleball && _puntos != 11 ? 1 : _sets,
+                  _pickleball ? _puntos : 11,
+                ),
               ),
         child: Text(context.l10n.crear),
       ),

@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Mail;
 using IberiaTechnology.LigariaFriends.Services.Application.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -18,13 +16,8 @@ public sealed class SmtpInvitacionGrupoNotifier(IOptions<ResetOptions> options, 
             else throw new InvalidOperationException("SMTP no configurado (Reset:SmtpHost).");
             return;
         }
-        using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
-        if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-        using var msg = new MailMessage(o.From, destino)
-        {
-            Subject = $"{invitador} te invita al grupo «{grupo}» en Ligaria Friends",
-            Body = $"{invitador} te ha invitado al grupo «{grupo}».\n\nÚnete desde este enlace:\n{enlace}\n\nSi no conoces a esta persona, ignora este mensaje.",
-        };
-        await smtp.SendMailAsync(msg, ct);
+        await CorreoSmtp.EnviarAsync(o, destino,
+            $"{invitador} te invita al grupo «{grupo}» en Ligaria Friends",
+            $"{invitador} te ha invitado al grupo «{grupo}».\n\nÚnete desde este enlace:\n{enlace}\n\nSi no conoces a esta persona, ignora este mensaje.", ct);
     }
 }

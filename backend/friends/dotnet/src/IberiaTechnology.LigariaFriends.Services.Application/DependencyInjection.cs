@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Amistosos.MarcadorService>();
         services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Ranking.RankingService>();
         services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Tienda.TiendaService>();
+        services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Clubes.ClubService>();
         services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Notificaciones.Notificador>();
         services.AddScoped<IberiaTechnology.LigariaFriends.Services.Application.Notificaciones.NotificacionesService>();
         return services;

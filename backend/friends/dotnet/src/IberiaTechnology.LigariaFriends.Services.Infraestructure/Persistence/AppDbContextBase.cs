@@ -17,6 +17,9 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<Pista> Pistas => Set<Pista>();
     public DbSet<Reserva> Reservas => Set<Reserva>();
+    public DbSet<ReservaBloque> ReservaBloques => Set<ReservaBloque>();
+    public DbSet<FranjaPista> FranjasPista => Set<FranjaPista>();
+    public DbSet<ExcepcionPista> ExcepcionesPista => Set<ExcepcionPista>();
     public DbSet<Pedido> Pedidos => Set<Pedido>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<NotificacionPreferencia> NotificacionesPreferencias => Set<NotificacionPreferencia>();
@@ -44,9 +47,11 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
         cb.Properties<CuentaTipo>().HaveConversion<UpperSnakeEnumConverter<CuentaTipo>>().HaveMaxLength(30);
         cb.Properties<ManoTipo>().HaveConversion<UpperSnakeEnumConverter<ManoTipo>>().HaveMaxLength(30);
         cb.Properties<RolGrupo>().HaveConversion<UpperSnakeEnumConverter<RolGrupo>>().HaveMaxLength(30);
+        cb.Properties<OrigenReserva>().HaveConversion<UpperSnakeEnumConverter<OrigenReserva>>().HaveMaxLength(30);
         cb.Properties<ComercioTipo>().HaveConversion<UpperSnakeEnumConverter<ComercioTipo>>().HaveMaxLength(30);
         cb.Properties<Deporte>().HaveConversion<UpperSnakeEnumConverter<Deporte>>().HaveMaxLength(30);
         cb.Properties<Modalidad>().HaveConversion<UpperSnakeEnumConverter<Modalidad>>().HaveMaxLength(30);
+        cb.Properties<Incidencia>().HaveConversion<UpperSnakeEnumConverter<Incidencia>>().HaveMaxLength(30);
         cb.Properties<LigaEstado>().HaveConversion<UpperSnakeEnumConverter<LigaEstado>>().HaveMaxLength(30);
         cb.Properties<PartidoEstado>().HaveConversion<UpperSnakeEnumConverter<PartidoEstado>>().HaveMaxLength(30);
         cb.Properties<Lado>().HaveConversion<UpperSnakeEnumConverter<Lado>>().HaveMaxLength(30);
@@ -73,6 +78,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.Provincia).HasMaxLength(80);
             e.Property(x => x.PasswordHash).HasMaxLength(500);
             e.Property(x => x.ResetTokenHash).HasMaxLength(64);
+            e.Property(x => x.VerificacionTokenHash).HasMaxLength(64);
             e.Property(x => x.TipoCuenta).HasDefaultValue(CuentaTipo.Jugador);
             e.Property(x => x.Buscable).HasDefaultValue(true);
             e.Property(x => x.Notificaciones).HasDefaultValue(true);
@@ -89,6 +95,9 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.Nombre).HasMaxLength(160);
             e.Property(x => x.Descripcion).HasMaxLength(1000);
             e.Property(x => x.Ciudad).HasMaxLength(120);
+            e.Property(x => x.Direccion).HasMaxLength(250);
+            e.Property(x => x.Telefono).HasMaxLength(30);
+            e.Property(x => x.ZonaHoraria).HasMaxLength(60);
             e.Property(x => x.CreatedAt).HasDefaultValueSql(now);
             e.Property(x => x.UpdatedAt).HasDefaultValueSql(now);
             e.HasIndex(x => x.Tipo);
@@ -112,7 +121,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
 
         mb.Entity<Pista>(e =>
         {
-            e.ToTable("pista", t => t.HasCheckConstraint("ck_pista_precio", "[precio_hora] >= 0"));
+            e.ToTable("pista", t => { t.HasCheckConstraint("ck_pista_precio", "[precio_hora] >= 0"); t.HasCheckConstraint("ck_pista_duracion", "[duracion_min] IN (60, 90)"); });
             e.Property(x => x.Id).HasDefaultValueSql(newId);
             e.Property(x => x.Nombre).HasMaxLength(120);
             e.Property(x => x.Deporte).HasMaxLength(40);
@@ -124,13 +133,41 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
 
         mb.Entity<Reserva>(e =>
         {
-            e.ToTable("reserva");
+            e.ToTable("reserva", t => t.HasCheckConstraint("ck_reserva_precio", "[precio] >= 0"));
+            e.Property(x => x.Precio).HasColumnType("decimal(10,2)");
+            e.Property(x => x.NombreCliente).HasMaxLength(120);
+            e.HasMany(x => x.Bloques).WithOne().HasForeignKey(x => x.ReservaId).OnDelete(DeleteBehavior.Cascade);
             e.Property(x => x.Id).HasDefaultValueSql(newId);
             e.Property(x => x.CreatedAt).HasDefaultValueSql(now);
             e.HasIndex(x => new { x.PistaId, x.Inicio }).IsUnique();
             e.HasIndex(x => new { x.UsuarioId, x.Inicio });
             e.HasOne(x => x.Pista).WithMany().HasForeignKey(x => x.PistaId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<Usuario>().WithMany().HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.NoAction);
+        });
+
+        mb.Entity<ReservaBloque>(e =>
+        {
+            e.ToTable("reserva_bloque");
+            e.HasKey(x => new { x.PistaId, x.Inicio });
+        });
+
+        mb.Entity<FranjaPista>(e =>
+        {
+            e.ToTable("franja_pista", t => t.HasCheckConstraint("ck_franja_horas", "[dia_semana] BETWEEN 1 AND 7 AND [desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min]"));
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.PrecioHora).HasColumnType("decimal(10,2)");
+            e.HasIndex(x => new { x.PistaId, x.DiaSemana });
+            e.HasOne<Pista>().WithMany().HasForeignKey(x => x.PistaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<ExcepcionPista>(e =>
+        {
+            e.ToTable("excepcion_pista", t => t.HasCheckConstraint("ck_excepcion_horas", "[desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min]"));
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.PrecioHora).HasColumnType("decimal(10,2)");
+            e.Property(x => x.Motivo).HasMaxLength(120);
+            e.HasIndex(x => new { x.PistaId, x.Fecha });
+            e.HasOne<Pista>().WithMany().HasForeignKey(x => x.PistaId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // El producto puede borrarse sin perder el pedido: lo desvincula la aplicación (SQL Server no admite SET NULL aquí por las rutas de cascada).
@@ -205,8 +242,10 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             {
                 t.HasCheckConstraint("ck_liga_sets", "[sets_para_ganar] BETWEEN 1 AND 3");
                 t.HasCheckConstraint("ck_liga_puntos", "[puntos_victoria] >= 0");
+                t.HasCheckConstraint("ck_liga_puntos_juego", "[puntos_juego] IN (11, 15, 21)");
             });
             e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.PuntosJuego).HasDefaultValue(11).HasSentinel(11);
             e.Property(x => x.Nombre).HasMaxLength(80);
             e.Property(x => x.CreatedAt).HasDefaultValueSql(now);
             e.Property(x => x.UpdatedAt).HasDefaultValueSql(now);

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:ligaria_friends/core/api.dart';
 import 'package:ligaria_friends/features/jugador/store/api_store.dart';
+import 'package:ligaria_friends/features/jugador/store/como_llegar.dart';
 import 'package:ligaria_friends/features/tienda/api_tienda.dart';
 import 'package:ligaria_friends/features/tienda/tienda_repositorio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,15 +50,25 @@ void main() {
       expect(log.map((r) => r.url.path), ['/api/store/comercios', '/api/store/comercios/c1/productos', '/api/store/comercios/c1/pistas']);
     });
 
-    test('ocupadas pide el día natural en UTC y devuelve horas locales', () async {
+    test('turnos pide el día y devuelve horas locales, precio y si está libre', () async {
       final log = <http.Request>[];
-      final api = ApiStore(await cliente((r) async => _json(['2026-06-01T16:00:00+00:00', '2026-06-01T17:00:00+00:00']), log));
-      final dia = DateTime(2026, 6, 1, 9);
-      final r = await api.ocupadas('k1', dia);
-      expect(log.single.url.path, '/api/store/pistas/k1/ocupadas');
-      expect(DateTime.parse(log.single.url.queryParameters['desde']!).toLocal(), DateTime(2026, 6, 1));
-      expect(DateTime.parse(log.single.url.queryParameters['hasta']!).toLocal(), DateTime(2026, 6, 2));
-      expect(r, {DateTime.utc(2026, 6, 1, 16).toLocal(), DateTime.utc(2026, 6, 1, 17).toLocal()});
+      final api = ApiStore(await cliente((r) async => _json([
+        {'inicio': '2026-06-01T16:00:00+00:00', 'fin': '2026-06-01T17:30:00+00:00', 'precio': 30, 'estado': 'LIBRE'},
+        {'inicio': '2026-06-01T17:30:00+00:00', 'fin': '2026-06-01T19:00:00+00:00', 'precio': 36.5, 'estado': 'RESERVADA'},
+      ]), log));
+      final r = await api.turnos('k1', DateTime(2026, 6, 1, 9));
+      expect(log.single.url.path, '/api/store/pistas/k1/disponibilidad');
+      expect(log.single.url.queryParameters['fecha'], '2026-06-01');
+      expect(r.map((t) => (t.inicio.toUtc(), t.precio, t.libre)), [
+        (DateTime.utc(2026, 6, 1, 16), 30.0, true),
+        (DateTime.utc(2026, 6, 1, 17, 30), 36.5, false),
+      ]);
+    });
+
+    test('cómo llegar usa el punto del mapa y, si falta, la dirección', () {
+      expect(enlaceComoLlegar((latitud: 40.4, longitud: -3.7), 'Calle Mayor 1')!.queryParameters['destination'], '40.4,-3.7');
+      expect(enlaceComoLlegar(null, 'Calle Mayor 1')!.queryParameters['destination'], 'Calle Mayor 1');
+      expect(enlaceComoLlegar(null, '  '), isNull);
     });
 
     test('reservar, listar y cancelar reservas', () async {

@@ -10,14 +10,16 @@ void main() {
       final inicio = DateTime(manana.year, manana.month, manana.day, 18);
 
       await repo.reservar('k1', inicio);
-      expect(await repo.ocupadas('k1', inicio), {inicio});
-      expect(await repo.ocupadas('k2', inicio), isEmpty);
+      Future<bool> libre(String pista) async =>
+          (await repo.turnos(pista, inicio)).singleWhere((t) => t.inicio == inicio).libre;
+      expect(await libre('k1'), isFalse);
+      expect(await libre('k2'), isTrue);
       expect(() => repo.reservar('k1', inicio), throwsA(isA<StoreException>()));
 
       final mias = await repo.misReservas();
       expect(mias.single.club, 'Club Pádel Centro');
       await repo.cancelar(mias.single.id);
-      expect(await repo.ocupadas('k1', inicio), isEmpty);
+      expect(await libre('k1'), isTrue);
     },
   );
 

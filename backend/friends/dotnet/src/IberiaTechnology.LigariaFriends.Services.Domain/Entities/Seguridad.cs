@@ -33,6 +33,11 @@ public class Usuario
     /// <summary>SHA-256 (hex) del token de recuperación de contraseña; el token en claro solo viaja por correo.</summary>
     public string? ResetTokenHash { get; set; }
     public DateTimeOffset? ResetExpiraEn { get; set; }
+    /// <summary>La cuenta no puede entrar hasta abrir el enlace enviado a su correo.</summary>
+    public bool EmailVerificado { get; set; }
+    /// <summary>SHA-256 (hex) del token de verificación del correo; el token en claro solo viaja por correo.</summary>
+    public string? VerificacionTokenHash { get; set; }
+    public DateTimeOffset? VerificacionExpiraEn { get; set; }
     public bool Activo { get; set; } = true;
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
@@ -46,6 +51,12 @@ public class Comercio
     public ComercioTipo Tipo { get; set; }
     public string? Descripcion { get; set; }
     public string? Ciudad { get; set; }
+    public string? Direccion { get; set; }
+    public double? Latitud { get; set; }
+    public double? Longitud { get; set; }
+    public string? Telefono { get; set; }
+    /// <summary>Zona horaria (IANA) en la que están escritas las franjas del club.</summary>
+    public string ZonaHoraria { get; set; } = "Europe/Madrid";
     public Guid? OwnerId { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

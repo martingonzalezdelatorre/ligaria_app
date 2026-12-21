@@ -296,4 +296,61 @@ public class LigasTests
         await m.S.RegistrarResultadoAsync(m.Admin, p.Id, new([new(6, 2, null, null), new(6, 2, null, null)]), default);
         Assert.Empty(await m.Db.ResultadosPuntos.ToListAsync());                                                       // el resultado cambió: puntos obsoletos
     }
+
+    // ───────── Pickleball (reglamento RFET) ─────────
+    private static ReglasPickleball.Partido P(Guid l, Guid v, Lado g, params (int, int)[] juegos) => new(l, v, g, null, false, juegos);
+
+    [Fact]
+    public void Pickleball_puntua_2_1_y_resta_5_por_incidencia_injustificada()
+    {
+        var (a, b, c, d) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var t = ReglasPickleball.Clasificar([(a, "A"), (b, "B"), (c, "C"), (d, "D")],
+        [
+            P(a, b, Lado.Local, (11, 5)),
+            new(a, c, Lado.Local, Incidencia.Incomparecencia, false, []),
+            new(a, d, Lado.Local, Incidencia.Abandono, true, [(2, 1)]),
+        ], 1, 11).ToDictionary(f => f.Nombre);
+        Assert.Equal((6, 1, -5, 1), (t["A"].Puntos, t["B"].Puntos, t["C"].Puntos, t["D"].Puntos));
+        Assert.Equal((0, 11), (t["C"].JuegosFavor, t["C"].JuegosContra));   // W.O. = 11-0
+        Assert.Equal((1, 11), (t["D"].JuegosFavor, t["D"].JuegosContra));   // abandono: se completa hasta 11
+    }
+
+    [Fact]
+    public void Pickleball_desempata_por_el_enfrentamiento_directo_antes_que_por_la_diferencia_total()
+    {
+        var (a, b, c, d) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var t = ReglasPickleball.Clasificar([(a, "A"), (b, "B"), (c, "C"), (d, "D")],
+        [
+            P(b, a, Lado.Local, (11, 9)),
+            P(a, c, Lado.Local, (11, 0)), P(a, d, Lado.Local, (11, 0)),
+            P(b, c, Lado.Local, (11, 9)), P(d, b, Lado.Local, (11, 9)),
+            P(c, d, Lado.Local, (11, 9)),
+        ], 1, 11);
+        Assert.Equal(["B", "A"], t.Take(2).Select(f => f.Nombre));
+    }
+
+    [Fact]
+    public void Pickleball_en_un_triple_empate_decide_la_diferencia_de_puntos_entre_los_empatados()
+    {
+        var (a, b, c) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var t = ReglasPickleball.Clasificar([(a, "A"), (b, "B"), (c, "C")],
+            [P(a, b, Lado.Local, (11, 9)), P(b, c, Lado.Local, (11, 2)), P(c, a, Lado.Local, (11, 7))], 1, 11);
+        Assert.Equal(["B", "A", "C"], t.Select(f => f.Nombre));   // +7, -2, -5
+    }
+
+    [Fact]
+    public async Task Pickleball_registra_un_no_presentado_y_solo_admite_15_o_21_a_un_juego()
+    {
+        var m = await Crear();
+        await Assert.ThrowsAsync<NegocioException>(() => m.S.CrearAsync(m.Admin, m.Grupo, new("Liga", "PICKLEBALL", "INDIVIDUAL", 2, 15), default));
+        var liga = await m.S.CrearAsync(m.Admin, m.Grupo, new("Liga", "PICKLEBALL", "INDIVIDUAL", 1, 15), default);
+        await Inscribir(m, liga, m.A, m.B);
+        await m.S.GenerarCalendarioAsync(m.Admin, liga, default);
+        var p = Assert.Single(await m.S.PartidosAsync(m.Admin, liga, default));
+        await m.S.RegistrarResultadoAsync(m.Admin, p.Id, new([], "INCOMPARECENCIA", "VISITANTE"), default);
+        p = Assert.Single(await m.S.PartidosAsync(m.Admin, liga, default));
+        Assert.Equal(("LOCAL", "INCOMPARECENCIA", false), (p.Ganador, p.Incidencia, p.IncidenciaJustificada));
+        Assert.Equal([2, -5], (await m.S.ClasificacionAsync(m.Admin, liga, default)).Select(f => f.Puntos));
+        Assert.Equal(15, Assert.Single(await m.S.LigasAsync(m.A, m.Grupo, default)).PuntosJuego);
+    }
 }

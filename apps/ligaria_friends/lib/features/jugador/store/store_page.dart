@@ -5,6 +5,7 @@ import 'producto_page.dart';
 import 'reserva_page.dart';
 import 'store_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 /// Sección Store: tiendas de material y clubs con pistas para alquilar.
 class StorePage extends StatefulWidget {
@@ -47,7 +48,9 @@ class _StorePageState extends State<StorePage> {
         ];
         return RefreshIndicator(
           onRefresh: () async {
-            setState(() => _comercios = _repo.comercios());
+            setState(() {
+              _comercios = _repo.comercios();
+            });
             await _comercios;
           },
           child: ListView(
@@ -193,12 +196,26 @@ class ComercioPage extends StatelessWidget {
           child: ContenidoCentrado(
             child: esClub
                 ? _Lista<Pista>(
-                    futuro: repo.pistas(comercio.id),
-                    vacio: context.l10n.clubSinPistas,
+                    futuro: repo
+                        .pistas(comercio.id)
+                        .then(
+                          (ps) => [
+                            for (final p in ps)
+                              if (pistaDelDeporte(
+                                p.deporte,
+                                DeporteControl.instancia.value,
+                              ))
+                                p,
+                          ],
+                        ),
+                    vacio: context.l10n.clubSinPistasDe(
+                      DeporteControl.instancia.value.etiqueta,
+                    ),
                     fila: (p) => _Fila(
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => ReservaPage(pista: p, repo: repo),
+                          builder: (_) =>
+                              ReservaPage(pista: p, repo: repo, club: comercio),
                         ),
                       ),
                       icono: p.cubierta
@@ -206,8 +223,7 @@ class ComercioPage extends StatelessWidget {
                           : Icons.wb_sunny_outlined,
                       titulo: p.nombre,
                       subtitulo:
-                          '${p.deporte}${p.cubierta ? ' · ${context.l10n.cubierta}' : ''}',
-                      precio: '${euros(p.precioHora)}/h',
+                          '${p.deporte} · ${p.duracionMin} min${p.cubierta ? ' · ${context.l10n.cubierta}' : ''}',
                     ),
                   )
                 : _Cuadricula(
@@ -256,12 +272,11 @@ class _Fila extends StatelessWidget {
   const _Fila({
     required this.icono,
     required this.titulo,
-    required this.precio,
     this.subtitulo,
     this.onTap,
   });
   final IconData icono;
-  final String titulo, precio;
+  final String titulo;
   final String? subtitulo;
   final VoidCallback? onTap;
 
@@ -295,13 +310,6 @@ class _Fila extends StatelessWidget {
                     style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
               ],
-            ),
-          ),
-          Text(
-            precio,
-            style: t.titleSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              color: cs.primary,
             ),
           ),
           if (onTap != null) ...[

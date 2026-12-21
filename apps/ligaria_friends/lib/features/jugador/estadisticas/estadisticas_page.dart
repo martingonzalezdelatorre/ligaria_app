@@ -3,6 +3,8 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../../core/idioma.dart';
 import '../grupos/grupos_repositorio.dart';
 import 'estadisticas_repositorio.dart';
+import '../../../core/deporte.dart';
+import '../ligas/ligas_repositorio.dart';
 
 String _pct(double v) => '${(v * 100).round()}%';
 
@@ -45,7 +47,11 @@ class _EstadisticasPageState extends State<EstadisticasPage> {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.estadisticas)),
+      appBar: AppBar(
+        title: Text(
+          '${context.l10n.estadisticas} · ${DeporteControl.instancia.value.etiqueta}',
+        ),
+      ),
       body: FondoBlobs(
         child: SafeArea(
           child: ContenidoCentrado(
@@ -223,6 +229,8 @@ class _Resumen extends StatelessWidget {
       ),
     );
 
+    // En pickleball se guardan como «sets» los juegos, y como «juegos» sus puntos.
+    final pickleball = DeporteControl.instancia.value == Deporte.pickleball;
     final contenido = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -233,10 +241,18 @@ class _Resumen extends StatelessWidget {
         ),
         fila(l.estVictorias, _pct(e.pctVictorias)),
         const Divider(),
-        fila(l.sets, '${e.setsGanados}-${e.setsPerdidos}'),
-        fila(l.estJuegos, '${e.juegosGanados}-${e.juegosPerdidos}'),
-        const Divider(),
-        if (e.tienePuntos) ...[
+        fila(
+          pickleball ? l.estJuegos : l.sets,
+          '${e.setsGanados}-${e.setsPerdidos}',
+        ),
+        fila(
+          pickleball ? l.estPuntos : l.estJuegos,
+          '${e.juegosGanados}-${e.juegosPerdidos}',
+        ),
+        if (!pickleball) const Divider(),
+        if (pickleball)
+          const SizedBox.shrink()
+        else if (e.tienePuntos) ...[
           fila(
             l.estPctPuntos,
             _pct(e.pctPuntos),

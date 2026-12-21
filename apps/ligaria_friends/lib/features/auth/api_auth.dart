@@ -29,7 +29,7 @@ class ApiAuth implements AuthRepositorio {
     await _api.fijarToken(r['accessToken'] as String);
   });
 
-  /// Siempre devuelve `true`: la API no exige confirmar el correo y deja la sesión iniciada.
+  /// Siempre devuelve `false`: la API envía un correo y no deja entrar hasta confirmarlo.
   @override
   Future<bool> registrar({
     required String nombre,
@@ -37,14 +37,13 @@ class ApiAuth implements AuthRepositorio {
     required String password,
     String? nombreTienda,
   }) => _traducir(() async {
-    final r = await _api.post('/api/auth/registro', {
+    await _api.post('/api/auth/registro', {
       'email': email.trim(),
       'password': password,
       'nombre': nombre.trim(),
       if (nombreTienda != null) 'nombreTienda': nombreTienda.trim(),
-    }) as Map<String, dynamic>;
-    await _api.fijarToken(r['accessToken'] as String);
-    return true;
+    });
+    return false;
   });
 
   @override
@@ -102,6 +101,7 @@ class ApiAuth implements AuthRepositorio {
     'CREDENCIALES_INVALIDAS' => l10nActual.errCredenciales,
     'EMAIL_EXISTE' => l10nActual.errCuentaExiste,
     'PASSWORD_DEBIL' => l10nActual.errContrasenaDebil,
+    'CORREO_NO_VERIFICADO' => l10nActual.errEmailSinConfirmar,
     'CUENTA_BLOQUEADA' => l10nActual.errDemasiadosIntentos,
     'CONEXION' => l10nActual.errConexion,
     _ => l10nActual.errOperacionMsg(e.mensaje),

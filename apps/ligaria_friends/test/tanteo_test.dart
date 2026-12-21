@@ -16,6 +16,7 @@ Tanteo _juegos(Tanteo t, int local, int visit) {
 }
 
 void main() {
+  pickleballTests();
   test('textos de puntos y ventaja', () {
     var t = const Tanteo(setsParaGanar: 2);
     t = t.punto(true).punto(true);
@@ -72,5 +73,29 @@ void main() {
       [7, 6],
     ]);
     expect(t.terminado, isTrue);
+  });
+}
+
+void pickleballTests() {
+  Tanteo jugar(Tanteo t, bool local, int veces) {
+    for (var i = 0; i < veces; i++) {
+      t = t.punto(local);
+    }
+    return t;
+  }
+
+  test('pickleball: cada set es a 11 puntos con dos de diferencia', () {
+    var t = const Tanteo(setsParaGanar: 2, pickleball: true);
+    t = jugar(jugar(t, true, 10), false, 10);
+    expect(t.textoPuntos, ('10', '10'));
+    t = t.punto(true);
+    expect(t.sets, isEmpty); // 11-10 no cierra
+    t = t.punto(true);
+    expect(t.sets, [
+      [12, 10],
+    ]);
+    t = jugar(t, true, 11);
+    expect((t.terminado, t.ganaLocal, t.juegosL), (true, true, 0));
+    expect(Tanteo.fromJson(t.toJson()).pickleball, isTrue);
   });
 }

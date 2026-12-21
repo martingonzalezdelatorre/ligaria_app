@@ -1,10 +1,9 @@
-
 import '../../compartido/store_modelos.dart';
 import '../../../core/idioma.dart';
 
 export '../../compartido/store_modelos.dart';
 
-/// Pista que un club alquila por hora.
+/// Pista que un club alquila por turnos.
 class Pista {
   const Pista({
     required this.id,
@@ -13,10 +12,16 @@ class Pista {
     required this.deporte,
     required this.precioHora,
     this.cubierta = false,
+    this.duracionMin = 60,
+    this.ubicacion,
   });
   final String id, comercioId, nombre, deporte;
   final double precioHora;
   final bool cubierta;
+  final int duracionMin;
+
+  /// Solo si la pista está en un sitio distinto al club.
+  final Ubicacion? ubicacion;
 
   factory Pista.desdeFila(Map<String, dynamic> f) => Pista(
     id: f['id'] as String,
@@ -28,7 +33,20 @@ class Pista {
   );
 }
 
-/// Reserva de una hora de pista hecha por el usuario.
+/// Un turno de una pista, con su precio y si se puede reservar.
+class Turno {
+  const Turno({
+    required this.inicio,
+    required this.fin,
+    required this.precio,
+    this.libre = true,
+  });
+  final DateTime inicio, fin;
+  final double precio;
+  final bool libre;
+}
+
+/// Reserva de pista hecha por el usuario.
 class Reserva {
   const Reserva({
     required this.id,
@@ -36,9 +54,15 @@ class Reserva {
     required this.club,
     required this.inicio,
     required this.precio,
+    this.fin,
+    this.ubicacion,
+    this.direccion,
   });
   final String id, pista, club;
   final DateTime inicio;
+  final DateTime? fin;
+  final Ubicacion? ubicacion;
+  final String? direccion;
   final double precio;
   bool get futura => inicio.isAfter(DateTime.now());
 
@@ -64,8 +88,8 @@ abstract class StoreRepositorio {
   Future<List<Producto>> productos(String comercioId);
   Future<List<Pista>> pistas(String comercioId);
 
-  /// Inicios (hora en punto) ya reservados de [pista] durante el día de [dia].
-  Future<Set<DateTime>> ocupadas(String pistaId, DateTime dia);
+  /// Turnos de la pista durante el día de [dia], libres y ocupados.
+  Future<List<Turno>> turnos(String pistaId, DateTime dia);
 
   Future<void> reservar(String pistaId, DateTime inicio);
   Future<List<Reserva>> misReservas();
@@ -156,14 +180,25 @@ class StoreDemo implements StoreRepositorio {
   int _n = 0;
 
   @override
-  Future<Set<DateTime>> ocupadas(String pistaId, DateTime dia) async => {
-    for (final r in _reservas)
-      if (r.pistaId == pistaId &&
-          r.inicio.year == dia.year &&
-          r.inicio.month == dia.month &&
-          r.inicio.day == dia.day)
-        r.inicio,
-  };
+  Future<List<Turno>> turnos(String pistaId, DateTime dia) async {
+    final precio = _pistas.firstWhere((p) => p.id == pistaId).precioHora;
+    return [
+      for (var h = 9; h < 23; h++)
+        () {
+          final inicio = DateTime(dia.year, dia.month, dia.day, h);
+          return Turno(
+            inicio: inicio,
+            fin: inicio.add(const Duration(hours: 1)),
+            precio: precio,
+            libre:
+                inicio.isAfter(DateTime.now()) &&
+                !_reservas.any(
+                  (r) => r.pistaId == pistaId && r.inicio == inicio,
+                ),
+          );
+        }(),
+    ];
+  }
 
   @override
   Future<void> reservar(String pistaId, DateTime inicio) async {
@@ -190,6 +225,7 @@ class StoreDemo implements StoreRepositorio {
             pista: p.nombre,
             club: c.nombre,
             inicio: r.inicio,
+            fin: r.inicio.add(const Duration(hours: 1)),
             precio: p.precioHora,
           );
         }(),

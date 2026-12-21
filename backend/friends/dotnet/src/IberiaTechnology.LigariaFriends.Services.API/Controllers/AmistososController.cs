@@ -71,10 +71,10 @@ public class RankingController(RankingService svc) : ControllerBase
 {
     private Guid Uid => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub")!);
 
-    [HttpGet("ranking/global")] public Task<List<PuestoDto>> Global([FromQuery] int limite = 100, CancellationToken ct = default) => svc.GlobalAsync(Uid, limite, ct);
-    [HttpGet("ranking/provincia")] public Task<List<PuestoDto>> Provincia([FromQuery] int limite = 100, CancellationToken ct = default) => svc.ProvinciaAsync(Uid, limite, ct);
-    [HttpGet("ranking/localidad")] public Task<List<PuestoDto>> Localidad([FromQuery] int limite = 100, CancellationToken ct = default) => svc.LocalidadAsync(Uid, limite, ct);
-    [HttpGet("ranking/grupo/{grupo:guid}")] public Task<List<PuestoDto>> Grupo(Guid grupo, CancellationToken ct) => svc.GrupoAsync(Uid, grupo, ct);
-    [HttpGet("estadisticas/mias")] public Task<EstadisticasDto> Mias(CancellationToken ct) => svc.MiasAsync(Uid, ct);
-    [HttpGet("estadisticas/grupo/{grupo:guid}")] public Task<List<EstadisticasDto>> EstadisticasGrupo(Guid grupo, CancellationToken ct) => svc.GrupoEstadisticasAsync(Uid, grupo, ct);
+    [HttpGet("ranking/global")] public Task<List<PuestoDto>> Global([FromQuery] int limite = 100, [FromQuery] string? deporte = null, CancellationToken ct = default) => svc.GlobalAsync(Uid, limite, ct, deporte);
+    [HttpGet("ranking/provincia")] public Task<List<PuestoDto>> Provincia([FromQuery] int limite = 100, [FromQuery] string? deporte = null, CancellationToken ct = default) => svc.ProvinciaAsync(Uid, limite, ct, deporte);
+    [HttpGet("ranking/localidad")] public Task<List<PuestoDto>> Localidad([FromQuery] int limite = 100, [FromQuery] string? deporte = null, CancellationToken ct = default) => svc.LocalidadAsync(Uid, limite, ct, deporte);
+    [HttpGet("ranking/grupo/{grupo:guid}")] public Task<List<PuestoDto>> Grupo(Guid grupo, [FromQuery] string? deporte, CancellationToken ct) => svc.GrupoAsync(Uid, grupo, ct, deporte);
+    [HttpGet("estadisticas/mias")] public Task<EstadisticasDto> Mias([FromQuery] string? deporte, CancellationToken ct) => svc.MiasAsync(Uid, ct, deporte);
+    [HttpGet("estadisticas/grupo/{grupo:guid}")] public Task<List<EstadisticasDto>> EstadisticasGrupo(Guid grupo, [FromQuery] string? deporte, CancellationToken ct) => svc.GrupoEstadisticasAsync(Uid, grupo, ct, deporte);
 }

@@ -12,6 +12,8 @@ public class Liga
     public Modalidad Modalidad { get; set; }
     public LigaEstado Estado { get; set; } = LigaEstado.Borrador;
     public int SetsParaGanar { get; set; } = 2;
+    /// <summary>Puntos a los que se juega cada juego de pickleball: 11, 15 o 21.</summary>
+    public int PuntosJuego { get; set; } = 11;
     public int PuntosVictoria { get; set; } = 3;
     public Guid CreadoPor { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -49,6 +51,9 @@ public class Partido
     public string? Lugar { get; set; }
     public PartidoEstado Estado { get; set; } = PartidoEstado.Programado;
     public Lado? Ganador { get; set; }
+    /// <summary>W.O. o abandono del lado que no gana (ligas de pickleball); nulo si el partido se jugó entero.</summary>
+    public Incidencia? Incidencia { get; set; }
+    public bool IncidenciaJustificada { get; set; }
     public DateTimeOffset? ResultadoAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

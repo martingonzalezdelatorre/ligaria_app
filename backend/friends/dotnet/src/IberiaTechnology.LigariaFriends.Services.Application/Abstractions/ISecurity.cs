@@ -35,3 +35,8 @@ public interface INotificacionEmailSender
     bool Disponible { get; }
     Task EnviarAsync(string destino, string titulo, string cuerpo, CancellationToken ct);
 }
+
+public interface IVerificacionCorreoNotifier
+{
+    Task EnviarAsync(IberiaTechnology.LigariaFriends.Services.Domain.Entities.Usuario usuario, string token, CancellationToken ct);
+}

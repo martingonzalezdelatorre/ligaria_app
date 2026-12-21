@@ -8,6 +8,7 @@ import '../ligas/ligas_repositorio.dart';
 import '../ligas/ligas_seccion.dart';
 import 'grupos_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 /// Detalle de un grupo: código y mensaje de invitación, y lista de miembros.
 class GrupoPage extends StatefulWidget {
@@ -105,7 +106,9 @@ class _GrupoPageState extends State<GrupoPage> {
       if (elegido == null) return;
       await widget.repo.anadirContacto(widget.grupo.id, elegido.id);
       if (!mounted) return;
-      setState(() => _miembros = widget.repo.miembros(widget.grupo.id));
+      setState(() {
+        _miembros = widget.repo.miembros(widget.grupo.id);
+      });
       avisar(context, context.l10n.amigoAnadidoGrupo(elegido.nombre));
     } on GruposException catch (e) {
       if (mounted) avisar(context, e.mensaje);
@@ -118,7 +121,9 @@ class _GrupoPageState extends State<GrupoPage> {
     try {
       await widget.repo.cambiarAdmin(widget.grupo.id, m.id, hacer);
       if (!mounted) return;
-      setState(() => _miembros = widget.repo.miembros(widget.grupo.id));
+      setState(() {
+        _miembros = widget.repo.miembros(widget.grupo.id);
+      });
       avisar(
         context,
         hacer
@@ -167,7 +172,10 @@ class _GrupoPageState extends State<GrupoPage> {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: Text(g.nombre, overflow: TextOverflow.ellipsis)),
+      appBar: AppBar(
+        title: Text(g.nombre, overflow: TextOverflow.ellipsis),
+        bottom: const SelectorDeporte(),
+      ),
       body: FondoBlobs(
         child: SafeArea(
           child: ContenidoCentrado(

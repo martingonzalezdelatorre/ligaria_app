@@ -31,6 +31,7 @@ class ApiLigas implements LigasRepositorio {
         partidos: (f['partidos'] as num).toInt(),
         jugados: (f['partidosJugados'] as num).toInt(),
         creadoPor: f['creadoPor'] as String,
+        puntosJuego: (f['puntosJuego'] as num?)?.toInt() ?? 11,
       ),
   ]);
 
@@ -41,12 +42,14 @@ class ApiLigas implements LigasRepositorio {
     required Deporte deporte,
     required Modalidad modalidad,
     required int setsParaGanar,
+    int puntosJuego = 11,
   }) => _traducir(
     () => _api.post('/api/grupos/$grupoId/ligas', {
       'nombre': nombre.trim(),
       'deporte': deporte.codigo,
       'modalidad': modalidad.codigo,
       'setsParaGanar': setsParaGanar,
+      if (deporte == Deporte.pickleball) 'puntosJuego': puntosJuego,
     }),
   );
 
@@ -87,11 +90,13 @@ class ApiLigas implements LigasRepositorio {
         resultado: f['resultado'] as String?,
         fechaHora: f['fechaHora'] == null ? null : DateTime.parse(f['fechaHora'] as String).toLocal(),
         lugar: f['lugar'] as String?,
+        incidencia: f['incidencia'] as String?,
       ),
   ]);
 
   @override
-  Future<List<FilaClasificacion>> clasificacion(String ligaId) => _traducir(() async => ordenar([
+  // El orden lo decide la API: en pickleball el desempate es por enfrentamientos directos.
+  Future<List<FilaClasificacion>> clasificacion(String ligaId) => _traducir(() async => [
     for (final f in _lista(await _api.get('/api/ligas/$ligaId/clasificacion')))
       FilaClasificacion(
         nombre: f['nombre'] as String,
@@ -102,7 +107,7 @@ class ApiLigas implements LigasRepositorio {
         difJuegos: (f['difJuegos'] as num).toInt(),
         puntos: (f['puntos'] as num).toInt(),
       ),
-  ]));
+  ]);
 
   @override
   Future<void> crearPartido({
@@ -122,12 +127,17 @@ class ApiLigas implements LigasRepositorio {
   });
 
   @override
-  Future<void> registrarResultado(String partidoId, List<List<int>> sets, {String? puntos}) async {
+  Future<void> registrarResultado(String partidoId, List<List<int>> sets, {String? puntos, Incidencia? incidencia}) async {
     await _traducir(
       () => _api.put('/api/partidos/$partidoId/resultado', {
         'sets': [
           for (final s in sets) {'local': s[0], 'visitante': s[1]},
         ],
+        if (incidencia != null) ...{
+          'incidencia': incidencia.tipo,
+          'ausente': incidencia.ausente,
+          'justificada': incidencia.justificada,
+        },
       }),
     );
     if (puntos == null || puntos.isEmpty) return;

@@ -1,21 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
+import 'como_llegar.dart';
 import 'store_repositorio.dart';
 import '../../../core/idioma.dart';
 
-const _horaApertura = 9, _horaCierre = 23; // última franja: 22:00-23:00
 const _diasVisibles = 14;
 
-String _hora(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:00';
+String _hora(DateTime d) =>
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 String _dia(DateTime d) {
   final n = l10nActual.diasCortos.split(',')[d.weekday - 1];
   return '${n[0].toUpperCase()}${n.substring(1)} ${d.day}/${d.month.toString().padLeft(2, '0')}';
 }
 
-/// Elegir día y hora para reservar una pista.
+/// Elegir día y turno para reservar una pista.
 class ReservaPage extends StatefulWidget {
-  const ReservaPage({super.key, required this.pista, required this.repo});
+  const ReservaPage({
+    super.key,
+    required this.pista,
+    required this.repo,
+    this.club,
+  });
   final Pista pista;
+  final Comercio? club;
   final StoreRepositorio repo;
   @override
   State<ReservaPage> createState() => _ReservaPageState();
@@ -24,14 +31,14 @@ class ReservaPage extends StatefulWidget {
 class _ReservaPageState extends State<ReservaPage> {
   final _hoy = DateTime.now();
   late DateTime _dia0 = DateTime(_hoy.year, _hoy.month, _hoy.day);
-  late Future<Set<DateTime>> _ocupadas = widget.repo.ocupadas(
-    widget.pista.id,
-    _dia0,
-  );
+  late Future<List<Turno>> _turnos = widget.repo.turnos(widget.pista.id, _dia0);
 
-  void _cargar() => _ocupadas = widget.repo.ocupadas(widget.pista.id, _dia0);
+  void _cargar() {
+    _turnos = widget.repo.turnos(widget.pista.id, _dia0);
+  }
 
-  Future<void> _reservar(DateTime inicio) async {
+  Future<void> _reservar(Turno turno) async {
+    final inicio = turno.inicio;
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -41,8 +48,8 @@ class _ReservaPageState extends State<ReservaPage> {
             widget.pista.nombre,
             _dia(inicio),
             _hora(inicio),
-            _hora(inicio.add(const Duration(hours: 1))),
-            euros(widget.pista.precioHora),
+            _hora(turno.fin),
+            euros(turno.precio),
           ),
         ),
         actions: [
@@ -77,6 +84,10 @@ class _ReservaPageState extends State<ReservaPage> {
       for (var i = 0; i < _diasVisibles; i++)
         DateTime(_hoy.year, _hoy.month, _hoy.day + i),
     ];
+    final ruta = enlaceComoLlegar(
+      widget.pista.ubicacion ?? widget.club?.ubicacion,
+      widget.club?.direccion,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(widget.pista.nombre)),
       body: FondoBlobs(
@@ -86,9 +97,20 @@ class _ReservaPageState extends State<ReservaPage> {
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
               children: [
                 Text(
-                  context.l10n.precioPorHora(euros(widget.pista.precioHora)),
+                  context.l10n.turnosDe(widget.pista.duracionMin),
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                 ),
+                if (ruta != null) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: OutlinedButton.icon(
+                      onPressed: () => abrirComoLlegar(context, ruta),
+                      icon: const Icon(Icons.directions_outlined),
+                      label: Text(context.l10n.comoLlegar),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 SizedBox(
                   height: 44,
@@ -111,8 +133,8 @@ class _ReservaPageState extends State<ReservaPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                FutureBuilder<Set<DateTime>>(
-                  future: _ocupadas,
+                FutureBuilder<List<Turno>>(
+                  future: _turnos,
                   builder: (context, snap) {
                     if (snap.connectionState != ConnectionState.done) {
                       return const Padding(
@@ -126,24 +148,19 @@ class _ReservaPageState extends State<ReservaPage> {
                         texto: '${snap.error}',
                       );
                     }
-                    final ocupadas = snap.data!;
+                    final turnos = snap.data!;
+                    if (turnos.isEmpty) {
+                      return EstadoVacio(
+                        icono: Icons.event_busy_outlined,
+                        texto: context.l10n.sinTurnos,
+                      );
+                    }
                     return Wrap(
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        for (var h = _horaApertura; h < _horaCierre; h++)
-                          _Franja(
-                            inicio: DateTime(
-                              _dia0.year,
-                              _dia0.month,
-                              _dia0.day,
-                              h,
-                            ),
-                            ocupada: ocupadas.contains(
-                              DateTime(_dia0.year, _dia0.month, _dia0.day, h),
-                            ),
-                            onTap: _reservar,
-                          ),
+                        for (final turno in turnos)
+                          _BotonTurno(turno: turno, onTap: _reservar),
                       ],
                     );
                   },
@@ -162,24 +179,28 @@ class _ReservaPageState extends State<ReservaPage> {
   }
 }
 
-class _Franja extends StatelessWidget {
-  const _Franja({
-    required this.inicio,
-    required this.ocupada,
-    required this.onTap,
-  });
-  final DateTime inicio;
-  final bool ocupada;
-  final void Function(DateTime) onTap;
+class _BotonTurno extends StatelessWidget {
+  const _BotonTurno({required this.turno, required this.onTap});
+  final Turno turno;
+  final void Function(Turno) onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final libre = !ocupada && inicio.isAfter(DateTime.now());
-    return OutlinedButton(
-      onPressed: libre ? () => onTap(inicio) : null,
-      child: Text(_hora(inicio)),
-    );
-  }
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: turno.libre ? () => onTap(turno) : null,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(_hora(turno.inicio)),
+          Text(
+            euros(turno.precio),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Reservas del usuario, con opción de cancelar las futuras.
@@ -219,7 +240,11 @@ class _MisReservasPageState extends State<MisReservasPage> {
     } on StoreException catch (e) {
       if (mounted) avisar(context, e.mensaje);
     }
-    if (mounted) setState(() => _reservas = widget.repo.misReservas());
+    if (mounted) {
+      setState(() {
+        _reservas = widget.repo.misReservas();
+      });
+    }
   }
 
   @override
@@ -257,6 +282,7 @@ class _MisReservasPageState extends State<MisReservasPage> {
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (_, i) {
                     final r = lista[i];
+                    final ruta = enlaceComoLlegar(r.ubicacion, r.direccion);
                     return Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
@@ -282,7 +308,7 @@ class _MisReservasPageState extends State<MisReservasPage> {
                                   ),
                                 ),
                                 Text(
-                                  '${_dia(r.inicio)} · ${_hora(r.inicio)} · ${euros(r.precio)}',
+                                  '${_dia(r.inicio)} · ${_hora(r.inicio)}${r.fin == null ? '' : '–${_hora(r.fin!)}'} · ${euros(r.precio)}',
                                   style: t.bodySmall?.copyWith(
                                     color: cs.onSurfaceVariant,
                                   ),
@@ -290,6 +316,12 @@ class _MisReservasPageState extends State<MisReservasPage> {
                               ],
                             ),
                           ),
+                          if (r.futura && ruta != null)
+                            IconButton(
+                              tooltip: context.l10n.comoLlegar,
+                              onPressed: () => abrirComoLlegar(context, ruta),
+                              icon: const Icon(Icons.directions_outlined),
+                            ),
                           if (r.futura)
                             IconButton(
                               tooltip: context.l10n.cancelar,

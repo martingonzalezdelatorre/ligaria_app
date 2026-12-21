@@ -2,8 +2,9 @@ namespace IberiaTechnology.LigariaFriends.Services.Application.Auth;
 
 public sealed record LoginRequest(string Email, string Password);
 
+/// <param name="NombreClub">Si viene, la cuenta es de un club: se crea su comercio de tipo club.</param>
 /// <param name="NombreTienda">Si viene, la cuenta es de tipo tienda y se crea su comercio con ese nombre.</param>
-public sealed record RegistroRequest(string Email, string Password, string? Nombre, string? Apellidos, string? NombreTienda);
+public sealed record RegistroRequest(string Email, string Password, string? Nombre, string? Apellidos, string? NombreTienda, string? NombreClub = null);
 
 public sealed record CambiarPasswordRequest(string PasswordActual, string PasswordNueva);
 

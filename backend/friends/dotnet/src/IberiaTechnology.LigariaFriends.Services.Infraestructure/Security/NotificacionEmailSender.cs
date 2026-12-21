@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Mail;
 using IberiaTechnology.LigariaFriends.Services.Application.Abstractions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -19,13 +17,8 @@ public sealed class SmtpNotificacionEmailSender(IOptions<ResetOptions> options, 
             log.LogWarning("Aviso por email para {Destino}: {Titulo} — {Cuerpo}", destino, titulo, cuerpo);
             return;
         }
-        using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
-        if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-        using var msg = new MailMessage(o.From, destino)
-        {
-            Subject = titulo,
-            Body = $"{cuerpo}\n\nPuedes desactivar estos avisos por email en los ajustes de notificaciones de la app.",
-        };
-        await smtp.SendMailAsync(msg, ct);
+        await CorreoSmtp.EnviarAsync(o, destino,
+            titulo,
+            $"{cuerpo}\n\nPuedes desactivar estos avisos por email en los ajustes de notificaciones de la app.", ct);
     }
 }

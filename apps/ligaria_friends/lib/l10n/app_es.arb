@@ -51,9 +51,10 @@
   "introduceContrasena": "Introduce tu contraseña",
   "minimo8": "Mínimo 8 caracteres",
   "tuLigaTusAmigos": "Tu liga.\nTus amigos.\nTu pista.",
-  "organizaPartidos": "Organiza partidos de tenis y pádel, sube al ranking y presume de victorias.",
+  "organizaPartidos": "Organiza partidos de tenis, pádel y pickleball, sube al ranking y presume de victorias.",
   "tenis": "Tenis",
   "padel": "Pádel",
+  "pickleball": "Pickleball",
   "mostrarContrasena": "Mostrar contraseña",
   "ocultarContrasena": "Ocultar contraseña",
   "contrasena": "Contraseña",
@@ -570,6 +571,16 @@
   "seActualizaSolo": "Se actualiza solo a medida que se anotan los puntos.",
   "desempate": "Desempate",
   "setsJuegosPunto": "Sets · Juegos · Punto",
+  "setsPunto": "Sets · Punto",
+  "clubSinPistasDe": "Este club no tiene pistas de {deporte}.",
+  "@clubSinPistasDe": {"placeholders": {"deporte": {"type": "String"}}},
+  "puntosPorJuego": "Puntos por juego",
+  "incidencia": "Incomparecencia o abandono",
+  "incomparecencia": "No presentado",
+  "abandono": "Abandono",
+  "quienFalto": "¿Quién no se presentó o abandonó?",
+  "causaJustificada": "Causa justificada (lesión o fuerza mayor)",
+  "marcadorAlAbandonar": "Marcador al abandonar",
   "sets": "Sets",
   "sinConfirmarN": "Sin confirmar · {a}/{b}",
   "@sinConfirmarN": {
@@ -759,5 +770,10 @@
       }
     }
   },
-  "notifBorradoPartido": "Borrado de partidos (autorizaciones)"
+  "notifBorradoPartido": "Borrado de partidos (autorizaciones)",
+  "turnosDe": "Turnos de {min} minutos",
+  "sinTurnos": "No hay horas este día.",
+  "comoLlegar": "Cómo llegar",
+  "notifReservaCancelada": "Reservas canceladas por el club",
+  "@turnosDe": {"placeholders": {"min": {"type": "int"}}}
 }

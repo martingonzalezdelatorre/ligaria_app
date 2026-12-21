@@ -190,6 +190,19 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("nvarchar(1000)")
                         .HasColumnName("descripcion");
 
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)")
+                        .HasColumnName("direccion");
+
+                    b.Property<double?>("Latitud")
+                        .HasColumnType("float")
+                        .HasColumnName("latitud");
+
+                    b.Property<double?>("Longitud")
+                        .HasColumnType("float")
+                        .HasColumnName("longitud");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(160)
@@ -199,6 +212,11 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("owner_id");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("telefono");
 
                     b.Property<string>("Tipo")
                         .IsRequired()
@@ -211,6 +229,12 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("ZonaHoraria")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("zona_horaria");
 
                     b.HasKey("Id")
                         .HasName("pk_comercio");
@@ -246,6 +270,97 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.ToTable("contacto", null, t =>
                         {
                             t.HasCheckConstraint("ck_contacto_distinto", "[usuario_id] <> [contacto_id]");
+                        });
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ExcepcionPista", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("DesdeMin")
+                        .HasColumnType("int")
+                        .HasColumnName("desde_min");
+
+                    b.Property<bool>("Disponible")
+                        .HasColumnType("bit")
+                        .HasColumnName("disponible");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date")
+                        .HasColumnName("fecha");
+
+                    b.Property<int>("HastaMin")
+                        .HasColumnType("int")
+                        .HasColumnName("hasta_min");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("motivo");
+
+                    b.Property<Guid>("PistaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("pista_id");
+
+                    b.Property<decimal?>("PrecioHora")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("precio_hora");
+
+                    b.HasKey("Id")
+                        .HasName("pk_excepcion_pista");
+
+                    b.HasIndex("PistaId", "Fecha");
+
+                    b.ToTable("excepcion_pista", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_excepcion_horas", "[desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min]");
+                        });
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.FranjaPista", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("DesdeMin")
+                        .HasColumnType("int")
+                        .HasColumnName("desde_min");
+
+                    b.Property<int>("DiaSemana")
+                        .HasColumnType("int")
+                        .HasColumnName("dia_semana");
+
+                    b.Property<bool>("Disponible")
+                        .HasColumnType("bit")
+                        .HasColumnName("disponible");
+
+                    b.Property<int>("HastaMin")
+                        .HasColumnType("int")
+                        .HasColumnName("hasta_min");
+
+                    b.Property<Guid>("PistaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("pista_id");
+
+                    b.Property<decimal>("PrecioHora")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("precio_hora");
+
+                    b.HasKey("Id")
+                        .HasName("pk_franja_pista");
+
+                    b.HasIndex("PistaId", "DiaSemana");
+
+                    b.ToTable("franja_pista", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_franja_horas", "[dia_semana] BETWEEN 1 AND 7 AND [desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min]");
                         });
                 });
 
@@ -376,6 +491,12 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("nvarchar(80)")
                         .HasColumnName("nombre");
 
+                    b.Property<int>("PuntosJuego")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(11)
+                        .HasColumnName("puntos_juego");
+
                     b.Property<int>("PuntosVictoria")
                         .HasColumnType("int")
                         .HasColumnName("puntos_victoria");
@@ -400,6 +521,8 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.ToTable("liga", null, t =>
                         {
                             t.HasCheckConstraint("ck_liga_puntos", "[puntos_victoria] >= 0");
+
+                            t.HasCheckConstraint("ck_liga_puntos_juego", "[puntos_juego] IN (11, 15, 21)");
 
                             t.HasCheckConstraint("ck_liga_sets", "[sets_para_ganar] BETWEEN 1 AND 3");
                         });
@@ -692,6 +815,15 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("nvarchar(30)")
                         .HasColumnName("ganador");
 
+                    b.Property<string>("Incidencia")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("incidencia");
+
+                    b.Property<bool>("IncidenciaJustificada")
+                        .HasColumnType("bit")
+                        .HasColumnName("incidencia_justificada");
+
                     b.Property<Guid>("LigaId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("liga_id");
@@ -820,6 +952,10 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnName("id")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
+                    b.Property<bool>("Activa")
+                        .HasColumnType("bit")
+                        .HasColumnName("activa");
+
                     b.Property<Guid>("ComercioId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("comercio_id");
@@ -840,6 +976,18 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("deporte");
 
+                    b.Property<int>("DuracionMin")
+                        .HasColumnType("int")
+                        .HasColumnName("duracion_min");
+
+                    b.Property<double?>("Latitud")
+                        .HasColumnType("float")
+                        .HasColumnName("latitud");
+
+                    b.Property<double?>("Longitud")
+                        .HasColumnType("float")
+                        .HasColumnName("longitud");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -857,6 +1005,8 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
 
                     b.ToTable("pista", null, t =>
                         {
+                            t.HasCheckConstraint("ck_pista_duracion", "[duracion_min] IN (60, 90)");
+
                             t.HasCheckConstraint("ck_pista_precio", "[precio_hora] >= 0");
                         });
                 });
@@ -929,13 +1079,32 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
+                    b.Property<DateTimeOffset>("Fin")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("fin");
+
                     b.Property<DateTimeOffset>("Inicio")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("inicio");
 
+                    b.Property<string>("NombreCliente")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasColumnName("nombre_cliente");
+
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("origen");
+
                     b.Property<Guid>("PistaId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("pista_id");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("precio");
 
                     b.Property<Guid>("UsuarioId")
                         .HasColumnType("uniqueidentifier")
@@ -949,7 +1118,32 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
 
                     b.HasIndex("UsuarioId", "Inicio");
 
-                    b.ToTable("reserva", (string)null);
+                    b.ToTable("reserva", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reserva_precio", "[precio] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ReservaBloque", b =>
+                {
+                    b.Property<Guid>("PistaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("pista_id");
+
+                    b.Property<DateTimeOffset>("Inicio")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("inicio");
+
+                    b.Property<Guid>("ReservaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("reserva_id");
+
+                    b.HasKey("PistaId", "Inicio")
+                        .HasName("pk_reserva_bloque");
+
+                    b.HasIndex("ReservaId");
+
+                    b.ToTable("reserva_bloque", (string)null);
                 });
 
             modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ResultadoConfirmacion", b =>
@@ -1184,6 +1378,10 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("nvarchar(254)")
                         .HasColumnName("email");
 
+                    b.Property<bool>("EmailVerificado")
+                        .HasColumnType("bit")
+                        .HasColumnName("email_verificado");
+
                     b.Property<int>("IntentosFallidos")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
@@ -1274,6 +1472,15 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnName("updated_at")
                         .HasDefaultValueSql("SYSDATETIMEOFFSET()");
 
+                    b.Property<DateTimeOffset?>("VerificacionExpiraEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("verificacion_expira_en");
+
+                    b.Property<string>("VerificacionTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("verificacion_token_hash");
+
                     b.HasKey("Id")
                         .HasName("pk_usuario");
 
@@ -1360,6 +1567,24 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.Navigation("ContactoUsuario");
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ExcepcionPista", b =>
+                {
+                    b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Pista", null)
+                        .WithMany()
+                        .HasForeignKey("PistaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.FranjaPista", b =>
+                {
+                    b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Pista", null)
+                        .WithMany()
+                        .HasForeignKey("PistaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Grupo", b =>
@@ -1584,6 +1809,15 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.Navigation("Pista");
                 });
 
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ReservaBloque", b =>
+                {
+                    b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Reserva", null)
+                        .WithMany("Bloques")
+                        .HasForeignKey("ReservaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.ResultadoConfirmacion", b =>
                 {
                     b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Amistoso", null)
@@ -1671,6 +1905,11 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
             modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Partido", b =>
                 {
                     b.Navigation("Sets");
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Reserva", b =>
+                {
+                    b.Navigation("Bloques");
                 });
 #pragma warning restore 612, 618
         }

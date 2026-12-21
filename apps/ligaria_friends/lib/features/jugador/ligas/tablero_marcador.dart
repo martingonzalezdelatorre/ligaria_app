@@ -47,7 +47,7 @@ class TableroMarcador extends StatelessWidget {
               _Fila(
                 nombre: local,
                 sets: [for (final s in t.sets) s[0]],
-                juegos: t.juegosL,
+                juegos: t.pickleball ? null : t.juegosL,
                 puntos: pl,
                 terminado: t.terminado,
                 ganador: t.terminado && t.ganaLocal,
@@ -57,7 +57,7 @@ class TableroMarcador extends StatelessWidget {
               _Fila(
                 nombre: visitante,
                 sets: [for (final s in t.sets) s[1]],
-                juegos: t.juegosV,
+                juegos: t.pickleball ? null : t.juegosV,
                 puntos: pv,
                 terminado: t.terminado,
                 ganador: t.terminado && !t.ganaLocal,
@@ -70,6 +70,8 @@ class TableroMarcador extends StatelessWidget {
                   Text(
                     t.terminado
                         ? context.l10n.sets
+                        : t.pickleball
+                        ? context.l10n.setsPunto
                         : context.l10n.setsJuegosPunto,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: cs.onSurfaceVariant,
@@ -97,7 +99,8 @@ class _Fila extends StatelessWidget {
   });
   final String nombre, puntos;
   final List<int> sets;
-  final int juegos;
+  /// Nulo en pickleball, que no tiene columna de juegos.
+  final int? juegos;
   final bool terminado, ganador;
   final double k;
 
@@ -134,7 +137,7 @@ class _Fila extends StatelessWidget {
         ),
         for (final x in sets) celda('$x', fuerte: ganador),
         if (!terminado) ...[
-          celda('$juegos', fuerte: true),
+          if (juegos != null) celda('$juegos', fuerte: true),
           Container(
             width: 62 * k,
             margin: EdgeInsets.only(left: 8 * k),

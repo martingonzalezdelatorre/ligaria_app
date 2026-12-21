@@ -98,7 +98,11 @@ class _MisPedidosPageState extends State<MisPedidosPage> {
     } on StoreException catch (e) {
       if (mounted) avisar(context, e.mensaje);
     }
-    if (mounted) setState(() => _pedidos = widget.repo.misPedidos());
+    if (mounted) {
+      setState(() {
+        _pedidos = widget.repo.misPedidos();
+      });
+    }
   }
 
   @override
@@ -128,7 +132,9 @@ class _MisPedidosPageState extends State<MisPedidosPage> {
               }
               return RefreshIndicator(
                 onRefresh: () async {
-                  setState(() => _pedidos = widget.repo.misPedidos());
+                  setState(() {
+                    _pedidos = widget.repo.misPedidos();
+                  });
                   await _pedidos;
                 },
                 child: ListView.separated(

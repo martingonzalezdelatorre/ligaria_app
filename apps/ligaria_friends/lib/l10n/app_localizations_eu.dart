@@ -106,13 +106,16 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get organizaPartidos =>
-      'Antolatu tenis eta padel partidak, igo rankingean eta egin harro garaipenekin.';
+      'Antolatu tenis, padel eta pickleball partidak, igo rankingean eta egin harro garaipenekin.';
 
   @override
   String get tenis => 'Tenisa';
 
   @override
   String get padel => 'Padela';
+
+  @override
+  String get pickleball => 'Pickleball';
 
   @override
   String get mostrarContrasena => 'Erakutsi pasahitza';
@@ -1119,6 +1122,36 @@ class AppL10nEu extends AppL10n {
   String get setsJuegosPunto => 'Setak · Jokoak · Puntua';
 
   @override
+  String get setsPunto => 'Setak · Puntua';
+
+  @override
+  String clubSinPistasDe(String deporte) {
+    return 'Klub honek ez du $deporte pistarik.';
+  }
+
+  @override
+  String get puntosPorJuego => 'Puntuak jokoko';
+
+  @override
+  String get incidencia => 'Agertu ez edo utzi';
+
+  @override
+  String get incomparecencia => 'Ez da agertu';
+
+  @override
+  String get abandono => 'Utzi du';
+
+  @override
+  String get quienFalto => 'Nor ez da agertu edo nork utzi du?';
+
+  @override
+  String get causaJustificada =>
+      'Arrazoi justifikatua (lesioa edo ezinbestekoa)';
+
+  @override
+  String get marcadorAlAbandonar => 'Markagailua uztean';
+
+  @override
   String get sets => 'Setak';
 
   @override
@@ -1429,4 +1462,19 @@ class AppL10nEu extends AppL10n {
 
   @override
   String get notifBorradoPartido => 'Partidak ezabatzea (baimenak)';
+
+  @override
+  String turnosDe(int min) {
+    return '$min minutuko txandak';
+  }
+
+  @override
+  String get sinTurnos => 'Egun honetan ez dago ordurik.';
+
+  @override
+  String get comoLlegar => 'Nola iritsi';
+
+  @override
+  String get notifReservaCancelada =>
+      'Klubak bertan behera utzitako erreserbak';
 }

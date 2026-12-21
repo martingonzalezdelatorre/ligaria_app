@@ -107,13 +107,16 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get organizaPartidos =>
-      'Organisez des matchs de tennis et de padel, montez au classement et vantez vos victoires.';
+      'Organisez des matchs de tennis, de padel et de pickleball, montez au classement et vantez vos victoires.';
 
   @override
   String get tenis => 'Tennis';
 
   @override
   String get padel => 'Padel';
+
+  @override
+  String get pickleball => 'Pickleball';
 
   @override
   String get mostrarContrasena => 'Afficher le mot de passe';
@@ -1124,6 +1127,35 @@ class AppL10nFr extends AppL10n {
   String get setsJuegosPunto => 'Sets · Jeux · Point';
 
   @override
+  String get setsPunto => 'Sets · Point';
+
+  @override
+  String clubSinPistasDe(String deporte) {
+    return 'Ce club n\'a pas de terrain de $deporte.';
+  }
+
+  @override
+  String get puntosPorJuego => 'Points par jeu';
+
+  @override
+  String get incidencia => 'Forfait ou abandon';
+
+  @override
+  String get incomparecencia => 'Forfait';
+
+  @override
+  String get abandono => 'Abandon';
+
+  @override
+  String get quienFalto => 'Qui ne s\'est pas présenté ou a abandonné ?';
+
+  @override
+  String get causaJustificada => 'Motif justifié (blessure ou force majeure)';
+
+  @override
+  String get marcadorAlAbandonar => 'Score à l\'abandon';
+
+  @override
   String get sets => 'Sets';
 
   @override
@@ -1434,4 +1466,18 @@ class AppL10nFr extends AppL10n {
 
   @override
   String get notifBorradoPartido => 'Suppression de matchs (autorisations)';
+
+  @override
+  String turnosDe(int min) {
+    return 'Créneaux de $min minutes';
+  }
+
+  @override
+  String get sinTurnos => 'Aucun horaire ce jour-là.';
+
+  @override
+  String get comoLlegar => 'Itinéraire';
+
+  @override
+  String get notifReservaCancelada => 'Réservations annulées par le club';
 }

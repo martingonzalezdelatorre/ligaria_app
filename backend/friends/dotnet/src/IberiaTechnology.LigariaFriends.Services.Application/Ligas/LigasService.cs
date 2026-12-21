@@ -44,12 +44,12 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
         var f = await db.Ligas.AsNoTracking().Where(l => l.GrupoId == grupo).OrderByDescending(l => l.CreatedAt)
             .Select(l => new
             {
-                l.Id, l.GrupoId, l.Nombre, l.Deporte, l.Modalidad, l.Estado, l.SetsParaGanar, l.CreadoPor,
+                l.Id, l.GrupoId, l.Nombre, l.Deporte, l.Modalidad, l.Estado, l.SetsParaGanar, l.CreadoPor, l.PuntosJuego,
                 Part = db.Participantes.Count(p => p.LigaId == l.Id),
                 Part2 = db.Partidos.Count(p => p.LigaId == l.Id),
                 Jug = db.Partidos.Count(p => p.LigaId == l.Id && p.Estado == PartidoEstado.Jugado),
             }).ToListAsync(ct);
-        return f.Select(x => new LigaDto(x.Id, x.GrupoId, x.Nombre, x.Deporte.ToCodigo(), x.Modalidad.ToCodigo(), x.Estado.ToCodigo(), x.SetsParaGanar, x.Part, x.Part2, x.Jug, x.CreadoPor)).ToList();
+        return f.Select(x => new LigaDto(x.Id, x.GrupoId, x.Nombre, x.Deporte.ToCodigo(), x.Modalidad.ToCodigo(), x.Estado.ToCodigo(), x.SetsParaGanar, x.Part, x.Part2, x.Jug, x.CreadoPor, x.PuntosJuego)).ToList();
     }
 
     public async Task<Guid> CrearAsync(Guid uid, Guid grupo, CrearLigaRequest r, CancellationToken ct)
@@ -59,10 +59,14 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
         var nombre = (r.Nombre ?? "").Trim();
         if (nombre.Length is < 2 or > 80) throw NegocioException.Invalido("El nombre de la liga debe tener entre 2 y 80 caracteres.");
         if (r.SetsParaGanar is < 1 or > 3) throw NegocioException.Invalido("Los sets para ganar deben ser entre 1 y 3.");
+        var deporte = CodigosParse.DeCodigo<Deporte>(r.Deporte) ?? throw NegocioException.Invalido("Deporte no válido.");
+        var puntosJuego = deporte == Deporte.Pickleball ? r.PuntosJuego ?? 11 : 11;
+        if (puntosJuego is not (11 or 15 or 21)) throw NegocioException.Invalido("Cada juego es a 11, 15 o 21 puntos.");
+        if (puntosJuego != 11 && r.SetsParaGanar != 1) throw NegocioException.Invalido("A 15 o 21 puntos el partido es a un solo juego.");
         var l = new Liga
         {
             Id = Guid.NewGuid(), GrupoId = grupo, Nombre = nombre, SetsParaGanar = r.SetsParaGanar, CreadoPor = uid,
-            Deporte = CodigosParse.DeCodigo<Deporte>(r.Deporte) ?? throw NegocioException.Invalido("Deporte no válido."),
+            Deporte = deporte, PuntosJuego = puntosJuego,
             Modalidad = CodigosParse.DeCodigo<Modalidad>(r.Modalidad) ?? throw NegocioException.Invalido("Modalidad no válida."),
             CreatedAt = clock.GetUtcNow(), UpdatedAt = clock.GetUtcNow(),
         };
@@ -178,15 +182,16 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
     {
         await LigaVisibleAsync(uid, liga, ct);
         var f = await db.Partidos.AsNoTracking().Where(p => p.LigaId == liga).OrderBy(p => p.Ronda).ThenBy(p => p.CreatedAt)
-            .Select(p => new { p.Id, p.Ronda, p.LocalId, LN = p.Local.Nombre, p.VisitanteId, VN = p.Visitante.Nombre, p.Estado, p.Ganador, p.FechaHora, p.Lugar, p.Sets }).ToListAsync(ct);
+            .Select(p => new { p.Id, p.Ronda, p.LocalId, LN = p.Local.Nombre, p.VisitanteId, VN = p.Visitante.Nombre, p.Estado, p.Ganador, p.FechaHora, p.Lugar, p.Sets, p.Incidencia, p.IncidenciaJustificada }).ToListAsync(ct);
         return f.Select(x => new PartidoLigaDto(x.Id, x.Ronda, x.LocalId, x.LN, x.VisitanteId, x.VN, x.Estado.ToCodigo(), x.Ganador?.ToCodigo(),
-            x.Sets.Count == 0 ? null : FormatoSets(x.Sets), x.FechaHora, x.Lugar)).ToList();
+            x.Sets.Count == 0 ? null : FormatoSets(x.Sets), x.FechaHora, x.Lugar, x.Incidencia?.ToCodigo(), x.IncidenciaJustificada)).ToList();
     }
 
-    /// <summary>Puntos, diferencia de sets y de juegos; a igualdad, por nombre.</summary>
+    /// <summary>Puntos, diferencia de sets y de juegos; a igualdad, por nombre. En pickleball, las reglas del <see cref="ReglasPickleball"/>.</summary>
     public async Task<List<FilaClasificacionDto>> ClasificacionAsync(Guid uid, Guid liga, CancellationToken ct)
     {
         var l = await LigaVisibleAsync(uid, liga, ct);
+        if (l.Deporte == Deporte.Pickleball) return await ClasificacionPickleballAsync(l, ct);
         var ps = await db.Participantes.AsNoTracking().Where(p => p.LigaId == liga).ToListAsync(ct);
         var jugados = await db.Partidos.AsNoTracking().Where(p => p.LigaId == liga && p.Ganador != null).Select(p => new { p.LocalId, p.VisitanteId, p.Ganador, p.Sets }).ToListAsync(ct);
         var filas = ps.ToDictionary(p => p.Id, p => new int[7]); // pj pg pp sf sc jf jc
@@ -205,6 +210,16 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
             .OrderByDescending(x => x.Puntos).ThenByDescending(x => x.DifSets).ThenByDescending(x => x.DifJuegos).ThenBy(x => x.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
+    private async Task<List<FilaClasificacionDto>> ClasificacionPickleballAsync(Liga l, CancellationToken ct)
+    {
+        var ps = await db.Participantes.AsNoTracking().Where(p => p.LigaId == l.Id).ToListAsync(ct);
+        var jugados = await db.Partidos.AsNoTracking().Where(p => p.LigaId == l.Id && p.Ganador != null)
+            .Select(p => new { p.LocalId, p.VisitanteId, p.Ganador, p.Incidencia, p.IncidenciaJustificada, p.Sets }).ToListAsync(ct);
+        var partidos = jugados.Select(p => new ReglasPickleball.Partido(p.LocalId, p.VisitanteId, p.Ganador!.Value, p.Incidencia, p.IncidenciaJustificada,
+            p.Sets.OrderBy(s => s.Numero).Select(s => (s.JuegosLocal, s.JuegosVisitante)).ToList())).ToList();
+        return ReglasPickleball.Clasificar(ps.Select(p => (p.Id, p.Nombre)).ToList(), partidos, l.SetsParaGanar, l.PuntosJuego);
+    }
+
     // ───────── Resultados ─────────
     private async Task<bool> JuegaEnAsync(Guid uid, Partido p, CancellationToken ct) =>
         await db.ParticipantesJugadores.AnyAsync(x => x.UsuarioId == uid && (x.ParticipanteId == p.LocalId || x.ParticipanteId == p.VisitanteId), ct);
@@ -218,7 +233,17 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
             throw NegocioException.Prohibido("No puedes registrar el resultado de este partido.");
         if (l.Estado != LigaEstado.EnCurso) throw NegocioException.Conflicto("LIGA_NO_EN_CURSO", "La liga no está en curso.");
         var sets = r.Sets ?? [];
-        var ganador = ReglasSets.Validar(sets, l.SetsParaGanar);
+        Incidencia? incidencia = null;
+        Lado ganador;
+        if (string.IsNullOrWhiteSpace(r.Incidencia)) ganador = ReglasSets.Validar(sets, l.SetsParaGanar);
+        else
+        {
+            if (l.Deporte != Deporte.Pickleball) throw NegocioException.Invalido("Las incidencias solo se registran en ligas de pickleball.");
+            incidencia = CodigosParse.DeCodigo<Incidencia>(r.Incidencia) ?? throw NegocioException.Invalido("Incidencia no válida.");
+            var ausente = CodigosParse.DeCodigo<Lado>(r.Ausente) ?? throw NegocioException.Invalido("Indica quién no se presentó o abandonó.");
+            ReglasPickleball.ValidarParcial(sets, l.SetsParaGanar, incidencia.Value);
+            ganador = ausente == Lado.Local ? Lado.Visitante : Lado.Local;
+        }
 
         db.SetsPartido.RemoveRange(pa.Sets);
         pa.Sets.Clear();
@@ -226,6 +251,8 @@ public sealed partial class LigasService(IAppDbContext db, TimeProvider clock)
             pa.Sets.Add(new SetPartido { PartidoId = pa.Id, Numero = i + 1, JuegosLocal = sets[i].Local, JuegosVisitante = sets[i].Visitante, TiebreakLocal = sets[i].TbLocal, TiebreakVisitante = sets[i].TbVisitante });
         pa.Estado = PartidoEstado.Jugado;
         pa.Ganador = ganador;
+        pa.Incidencia = incidencia;
+        pa.IncidenciaJustificada = incidencia is not null && r.Justificada;
         pa.ResultadoAt = clock.GetUtcNow();
         // Un resultado nuevo invalida los puntos que se guardaron con el anterior.
         db.ResultadosPuntos.RemoveRange(await db.ResultadosPuntos.Where(x => x.PartidoId == pa.Id).ToListAsync(ct));

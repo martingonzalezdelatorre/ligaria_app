@@ -13,6 +13,7 @@ import 'social/acciones_jugador.dart';
 import 'social/chat_page.dart';
 import 'store/store_page.dart';
 import '../../core/idioma.dart';
+import '../../core/deporte.dart';
 
 /// Pantalla principal del perfil Jugador: grupos, ligas y partidos, y Store.
 class JugadorShell extends StatefulWidget {
@@ -85,6 +86,7 @@ class _JugadorShellState extends State<JugadorShell> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        bottom: const SelectorDeporte(),
         title: const Row(
           children: [
             LogoLigaria(tam: 34, icono: Icons.groups),

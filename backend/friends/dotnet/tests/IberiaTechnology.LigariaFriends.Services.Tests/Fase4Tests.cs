@@ -340,4 +340,23 @@ public class Fase4Tests
         Assert.Equal(1, (await m.Rank.MiasAsync(m.B, default)).Ganados);                           // su pareja también
         Assert.Equal((1, 20), (((await m.Rank.GrupoAsync(m.A, m.Grupo, default)).Single(x => x.Nombre == "Ana") is var an ? an.Jugados : 0), (await m.Rank.GrupoAsync(m.A, m.Grupo, default)).Sum(x => x.Puntos)));
     }
+
+    [Fact]
+    public async Task El_ranking_y_las_estadisticas_se_pueden_pedir_por_deporte()
+    {
+        var m = await Crear();
+        var liga = await m.Ligas.CrearAsync(m.Admin, m.Grupo, new("Parejas", "PADEL", "PAREJAS", 2), default);
+        await m.Ligas.AgregarParticipanteAsync(m.Admin, liga, new("A+B", [m.A, m.B]), default);
+        await m.Ligas.AgregarParticipanteAsync(m.Admin, liga, new("C+Admin", [m.C, m.Admin]), default);
+        await m.Ligas.GenerarCalendarioAsync(m.Admin, liga, default);
+        var p = (await m.Ligas.PartidosAsync(m.A, liga, default)).Single();
+        await m.Ligas.RegistrarResultadoAsync(m.Admin, p.Id, Gana2a0, default);
+        foreach (var u in new[] { m.A, m.B, m.C, m.Admin }) await m.Conf.ConfirmarAsync(u, null, p.Id, default);
+
+        Assert.Equal(1, (await m.Rank.MiasAsync(m.A, default, "PADEL")).Partidos);
+        Assert.Equal(0, (await m.Rank.MiasAsync(m.A, default, "TENIS")).Partidos);
+        Assert.Equal(4, (await m.Rank.GrupoAsync(m.A, m.Grupo, default, "PADEL")).Sum(x => x.Jugados));
+        Assert.Equal(0, (await m.Rank.GrupoAsync(m.A, m.Grupo, default, "PICKLEBALL")).Sum(x => x.Jugados));
+        await Assert.ThrowsAsync<NegocioException>(() => m.Rank.MiasAsync(m.A, default, "GOLF"));
+    }
 }

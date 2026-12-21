@@ -11,6 +11,9 @@ public interface IAppDbContext
     DbSet<Producto> Productos { get; }
     DbSet<Pista> Pistas { get; }
     DbSet<Reserva> Reservas { get; }
+    DbSet<ReservaBloque> ReservaBloques { get; }
+    DbSet<FranjaPista> FranjasPista { get; }
+    DbSet<ExcepcionPista> ExcepcionesPista { get; }
     DbSet<Pedido> Pedidos { get; }
     DbSet<Notificacion> Notificaciones { get; }
     DbSet<NotificacionPreferencia> NotificacionesPreferencias { get; }

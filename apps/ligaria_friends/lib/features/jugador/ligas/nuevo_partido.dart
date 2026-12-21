@@ -5,6 +5,7 @@ import '../grupos/grupos_repositorio.dart';
 import 'formato.dart';
 import 'ligas_repositorio.dart';
 import '../../../core/idioma.dart';
+import '../../../core/deporte.dart';
 
 /// Una liga en curso donde el usuario es administrador, con el nombre de su grupo.
 class _LigaActiva {
@@ -68,7 +69,7 @@ class _NuevoPartidoState extends State<_NuevoPartido> {
   Grupo? _grupo; // opcional: un amistoso no tiene por qué ser de un grupo
   late final Future<List<Miembro>> _miembros = widget.gruposRepo
       .jugadoresPosibles();
-  Deporte _deporte = Deporte.padel;
+  final Deporte _deporte = DeporteControl.instancia.value;
   Modalidad _modalidad = Modalidad.parejas;
   int _sets = 2;
   List<String?> _jl = [null, null], _jv = [null, null];
@@ -99,7 +100,9 @@ class _NuevoPartidoState extends State<_NuevoPartido> {
     final out = <_LigaActiva>[];
     for (final g in widget.grupos) {
       for (final l in await widget.ligas.ligas(g.id)) {
-        if (l.enCurso && widget.ligas.puedeGestionar(l, g)) {
+        if (l.enCurso &&
+            l.deporte == _deporte &&
+            widget.ligas.puedeGestionar(l, g)) {
           out.add(_LigaActiva(l, g));
         }
       }
@@ -289,13 +292,6 @@ class _NuevoPartidoState extends State<_NuevoPartido> {
               _elegirGrupo(widget.grupos.where((g) => g.id == id).firstOrNull),
         ),
       ),
-      _chips<Deporte>(
-        context.l10n.deporte,
-        Deporte.values,
-        _deporte,
-        (d) => d.etiqueta,
-        (d) => _deporte = d,
-      ),
       _chips<Modalidad>(
         context.l10n.modalidad,
         Modalidad.values,
@@ -452,7 +448,7 @@ class _NuevoPartidoState extends State<_NuevoPartido> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(context.l10n.nuevoPartido),
+    title: Text('${context.l10n.nuevoPartido} · ${_deporte.etiqueta}'),
     content: SizedBox(
       width: 420,
       child: SingleChildScrollView(

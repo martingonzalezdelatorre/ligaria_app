@@ -18,7 +18,9 @@ class PedidosRecibidosPage extends StatefulWidget {
 class _PedidosRecibidosPageState extends State<PedidosRecibidosPage> {
   late Future<List<Pedido>> _pedidos = widget.repo.pedidosRecibidos();
 
-  void _recargar() => setState(() => _pedidos = widget.repo.pedidosRecibidos());
+  void _recargar() => setState(() {
+    _pedidos = widget.repo.pedidosRecibidos();
+  });
 
   Future<void> _cambiar(Pedido p, EstadoPedido estado) async {
     try {

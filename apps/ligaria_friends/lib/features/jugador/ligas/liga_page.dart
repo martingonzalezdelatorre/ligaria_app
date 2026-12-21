@@ -5,6 +5,7 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import '../grupos/grupos_repositorio.dart';
 import 'borrado_partido.dart';
 import 'confirmacion_repositorio.dart';
+import 'dialogo_incidencia.dart';
 import 'dialogo_resultado.dart';
 import 'marcador_page.dart';
 import 'marcador_repositorio.dart';
@@ -177,6 +178,7 @@ class _LigaPageState extends State<LigaPage> {
           visitante: p.visitanteNombre,
           deporte: _liga.deporte,
           setsParaGanar: _liga.setsParaGanar,
+          puntosJuego: _liga.puntosJuego,
           partidoId: p.id,
         ),
       ),
@@ -209,6 +211,21 @@ class _LigaPageState extends State<LigaPage> {
     );
     if (sets == null) return;
     await _ejecutar(() => widget.ligas.registrarResultado(p.id, sets));
+  }
+
+  Future<void> _incidencia(PartidoLiga p) async {
+    final r = await showDialog<(Incidencia, List<List<int>>)>(
+      context: context,
+      builder: (_) => DialogoIncidencia(
+        localNombre: p.localNombre,
+        visitanteNombre: p.visitanteNombre,
+        setsParaGanar: _liga.setsParaGanar,
+      ),
+    );
+    if (r == null) return;
+    await _ejecutar(
+      () => widget.ligas.registrarResultado(p.id, r.$2, incidencia: r.$1),
+    );
   }
 
   @override
@@ -387,6 +404,11 @@ class _LigaPageState extends State<LigaPage> {
                         onPressed: () => _resultado(p),
                         child: Text(context.l10n.introducirResultado),
                       ),
+                      if (_liga.deporte == Deporte.pickleball)
+                        TextButton(
+                          onPressed: () => _incidencia(p),
+                          child: Text(context.l10n.incidencia),
+                        ),
                     ],
                   ),
             child: Column(
@@ -441,9 +463,14 @@ class _LigaPageState extends State<LigaPage> {
                       onBorrar: () => _borrar(p, confirmaciones),
                     ),
                   ),
-                if (p.resultado != null)
+                if (p.resultado != null || p.incidencia != null)
                   Text(
-                    p.resultado!,
+                    [
+                      ?p.resultado,
+                      if (p.incidencia == 'INCOMPARECENCIA')
+                        context.l10n.incomparecencia,
+                      if (p.incidencia == 'ABANDONO') context.l10n.abandono,
+                    ].join(' · '),
                     style: t.bodyMedium?.copyWith(
                       color: cs.primary,
                       fontWeight: FontWeight.w800,

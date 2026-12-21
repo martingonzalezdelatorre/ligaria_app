@@ -17,6 +17,10 @@ public class StoreController(TiendaService svc) : ControllerBase
     [HttpGet("comercios/{id:guid}/pistas")] public Task<List<PistaDto>> Pistas(Guid id, CancellationToken ct) => svc.PistasAsync(id, ct);
 
     /// <summary>Horas ya reservadas de una pista entre <c>desde</c> (incluida) y <c>hasta</c> (excluida).</summary>
+    /// <summary>Turnos de una pista, con su precio y estado, desde <c>fecha</c> (hora local del club).</summary>
+    [HttpGet("pistas/{id:guid}/disponibilidad")]
+    public Task<List<IberiaTechnology.LigariaFriends.Services.Application.Clubes.TurnoDto>> Disponibilidad(Guid id, [FromQuery] DateOnly fecha, [FromQuery] int dias = 1, CancellationToken ct = default) => svc.DisponibilidadAsync(id, fecha, dias, ct);
+
     [HttpGet("pistas/{id:guid}/ocupadas")]
     public Task<List<DateTimeOffset>> Ocupadas(Guid id, [FromQuery] DateTimeOffset desde, [FromQuery] DateTimeOffset hasta, CancellationToken ct) => svc.OcupadasAsync(id, desde, hasta, ct);
 

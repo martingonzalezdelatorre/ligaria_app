@@ -11,85 +11,137 @@ class ApiStore implements StoreRepositorio {
     try {
       return await accion();
     } on ApiException catch (e) {
-      throw StoreException(e.codigo == 'CONEXION' ? l10nActual.errConexion : e.mensaje);
+      throw StoreException(
+        e.codigo == 'CONEXION' ? l10nActual.errConexion : e.mensaje,
+      );
     }
   }
 
-  Future<List<Map<String, dynamic>>> _lista(String ruta, {Map<String, String?>? query}) async =>
+  Future<List<Map<String, dynamic>>> _lista(
+    String ruta, {
+    Map<String, String?>? query,
+  }) async =>
       (await _api.get(ruta, query: query) as List).cast<Map<String, dynamic>>();
 
   @override
-  Future<List<Comercio>> comercios() => _traducir(() async => [
-    for (final f in await _lista('/api/store/comercios'))
-      Comercio(
-        id: f['id'] as String,
-        nombre: f['nombre'] as String,
-        tipo: TipoComercio.desde(f['tipo'] as String),
-        descripcion: f['descripcion'] as String?,
-        ciudad: f['ciudad'] as String?,
-      ),
-  ]);
+  Future<List<Comercio>> comercios() => _traducir(
+    () async => [
+      for (final f in await _lista('/api/store/comercios'))
+        Comercio(
+          id: f['id'] as String,
+          nombre: f['nombre'] as String,
+          tipo: TipoComercio.desde(f['tipo'] as String),
+          descripcion: f['descripcion'] as String?,
+          ciudad: f['ciudad'] as String?,
+          direccion: f['direccion'] as String?,
+          telefono: f['telefono'] as String?,
+          ubicacion: ubicacionDe(f['latitud'], f['longitud']),
+        ),
+    ],
+  );
 
   @override
-  Future<List<Producto>> productos(String comercioId) => _traducir(() async => [
-    for (final f in await _lista('/api/store/comercios/$comercioId/productos')) productoDesdeApi(f),
-  ]);
+  Future<List<Producto>> productos(String comercioId) => _traducir(
+    () async => [
+      for (final f in await _lista(
+        '/api/store/comercios/$comercioId/productos',
+      ))
+        productoDesdeApi(f),
+    ],
+  );
 
   @override
-  Future<List<Pista>> pistas(String comercioId) => _traducir(() async => [
-    for (final f in await _lista('/api/store/comercios/$comercioId/pistas'))
-      Pista(
-        id: f['id'] as String,
-        comercioId: f['comercioId'] as String,
-        nombre: f['nombre'] as String,
-        deporte: f['deporte'] as String,
-        precioHora: (f['precioHora'] as num).toDouble(),
-        cubierta: (f['cubierta'] as bool?) ?? false,
-      ),
-  ]);
+  Future<List<Pista>> pistas(String comercioId) => _traducir(
+    () async => [
+      for (final f in await _lista('/api/store/comercios/$comercioId/pistas'))
+        Pista(
+          id: f['id'] as String,
+          comercioId: f['comercioId'] as String,
+          nombre: f['nombre'] as String,
+          deporte: f['deporte'] as String,
+          precioHora: (f['precioHora'] as num).toDouble(),
+          cubierta: (f['cubierta'] as bool?) ?? false,
+          duracionMin: (f['duracionMin'] as num?)?.toInt() ?? 60,
+          ubicacion: ubicacionDe(f['latitud'], f['longitud']),
+        ),
+    ],
+  );
 
   @override
-  Future<Set<DateTime>> ocupadas(String pistaId, DateTime dia) => _traducir(() async {
-    final desde = DateTime(dia.year, dia.month, dia.day);
-    final hasta = DateTime(dia.year, dia.month, dia.day + 1);
-    final filas = await _api.get(
-      '/api/store/pistas/$pistaId/ocupadas',
-      query: {'desde': desde.toUtc().toIso8601String(), 'hasta': hasta.toUtc().toIso8601String()},
-    ) as List;
-    return {for (final f in filas) DateTime.parse(f as String).toLocal()};
+  Future<List<Turno>> turnos(
+    String pistaId,
+    DateTime dia,
+  ) => _traducir(() async {
+    final fecha =
+        '${dia.year}-${'${dia.month}'.padLeft(2, '0')}-${'${dia.day}'.padLeft(2, '0')}';
+    return [
+      for (final f in await _lista(
+        '/api/store/pistas/$pistaId/disponibilidad',
+        query: {'fecha': fecha},
+      ))
+        Turno(
+          inicio: DateTime.parse(f['inicio'] as String).toLocal(),
+          fin: DateTime.parse(f['fin'] as String).toLocal(),
+          precio: (f['precio'] as num).toDouble(),
+          libre: f['estado'] == 'LIBRE',
+        ),
+    ];
   });
 
   @override
-  Future<void> reservar(String pistaId, DateTime inicio) =>
-      _traducir(() => _api.post('/api/store/reservas', {'pistaId': pistaId, 'inicio': inicio.toUtc().toIso8601String()}));
+  Future<void> reservar(String pistaId, DateTime inicio) => _traducir(
+    () => _api.post('/api/store/reservas', {
+      'pistaId': pistaId,
+      'inicio': inicio.toUtc().toIso8601String(),
+    }),
+  );
 
   @override
-  Future<List<Reserva>> misReservas() => _traducir(() async => [
-    for (final f in await _lista('/api/store/reservas'))
-      Reserva(
-        id: f['id'] as String,
-        pista: f['pista'] as String,
-        club: f['club'] as String,
-        inicio: DateTime.parse(f['inicio'] as String).toLocal(),
-        precio: (f['precio'] as num).toDouble(),
-      ),
-  ]);
+  Future<List<Reserva>> misReservas() => _traducir(
+    () async => [
+      for (final f in await _lista('/api/store/reservas'))
+        Reserva(
+          id: f['id'] as String,
+          pista: f['pista'] as String,
+          club: f['club'] as String,
+          inicio: DateTime.parse(f['inicio'] as String).toLocal(),
+          precio: (f['precio'] as num).toDouble(),
+          fin: f['fin'] == null
+              ? null
+              : DateTime.parse(f['fin'] as String).toLocal(),
+          ubicacion: ubicacionDe(f['latitud'], f['longitud']),
+          direccion: f['direccion'] as String?,
+        ),
+    ],
+  );
 
   @override
-  Future<void> cancelar(String reservaId) => _traducir(() => _api.delete('/api/store/reservas/$reservaId'));
+  Future<void> cancelar(String reservaId) =>
+      _traducir(() => _api.delete('/api/store/reservas/$reservaId'));
 
   @override
   Future<void> solicitar(String productoId, int cantidad, {String? nota}) =>
-      _traducir(() => _api.post('/api/store/pedidos', {'productoId': productoId, 'cantidad': cantidad, 'nota': nota}));
+      _traducir(
+        () => _api.post('/api/store/pedidos', {
+          'productoId': productoId,
+          'cantidad': cantidad,
+          'nota': nota,
+        }),
+      );
 
   @override
-  Future<List<Pedido>> misPedidos() => _traducir(() async => [
-    for (final f in await _lista('/api/store/pedidos')) pedidoDesdeApi(f),
-  ]);
+  Future<List<Pedido>> misPedidos() => _traducir(
+    () async => [
+      for (final f in await _lista('/api/store/pedidos')) pedidoDesdeApi(f),
+    ],
+  );
 
   @override
-  Future<void> cancelarPedido(String pedidoId) =>
-      _traducir(() => _api.put('/api/store/pedidos/$pedidoId/estado', {'estado': EstadoPedido.cancelado.codigo}));
+  Future<void> cancelarPedido(String pedidoId) => _traducir(
+    () => _api.put('/api/store/pedidos/$pedidoId/estado', {
+      'estado': EstadoPedido.cancelado.codigo,
+    }),
+  );
 }
 
 /// Producto en el formato de la API (camelCase).

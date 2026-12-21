@@ -11,7 +11,7 @@ public sealed record ResultadoJugador(Guid UsuarioId, bool Gano, int SetsGanados
 /// <summary>Resultados de amistosos y partidos de liga que cuentan para rankings y estadísticas: solo los confirmados por todos o por el paso del plazo.</summary>
 public static class ResultadosConfirmados
 {
-    public static async Task<List<ResultadoJugador>> CargarAsync(IAppDbContext db, DateTimeOffset ahora, IReadOnlyCollection<Guid>? usuarios, Guid? grupo, CancellationToken ct)
+    public static async Task<List<ResultadoJugador>> CargarAsync(IAppDbContext db, DateTimeOffset ahora, IReadOnlyCollection<Guid>? usuarios, Guid? grupo, CancellationToken ct, Deporte? deporte = null)
     {
         var res = new List<ResultadoJugador>();
         bool Quiere(Guid u) => usuarios is null || usuarios.Contains(u);
@@ -19,6 +19,7 @@ public static class ResultadosConfirmados
         // ───── Amistosos ─────
         var qa = db.Amistosos.AsNoTracking().Where(a => a.Estado == PartidoEstado.Jugado && a.Ganador != null);
         if (grupo is not null) qa = qa.Where(a => a.GrupoId == grupo);
+        if (deporte is not null) qa = qa.Where(a => a.Deporte == deporte);
         var am = await qa.Select(a => new
         {
             a.Id, a.Ganador, a.ResultadoAt,
@@ -46,6 +47,7 @@ public static class ResultadosConfirmados
         // ───── Partidos de liga ─────
         var qp = db.Partidos.AsNoTracking().Where(p => p.Estado == PartidoEstado.Jugado && p.Ganador != null);
         if (grupo is not null) qp = qp.Where(p => p.Liga.GrupoId == grupo);
+        if (deporte is not null) qp = qp.Where(p => p.Liga.Deporte == deporte);
         var pa = await qp.Select(p => new
         {
             p.Id, p.Ganador, p.ResultadoAt, p.LocalId, p.VisitanteId,

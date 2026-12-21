@@ -1,5 +1,3 @@
-using System.Net;
-using System.Net.Mail;
 using IberiaTechnology.LigariaFriends.Services.Application.Abstractions;
 using IberiaTechnology.LigariaFriends.Services.Domain.Entities;
 using Microsoft.Extensions.Logging;
@@ -20,6 +18,8 @@ public sealed class ResetOptions
     public string SmtpPassword { get; set; } = "";
     public bool SmtpSsl { get; set; } = true;
     public string From { get; set; } = "";
+    /// <summary>Página que confirma el correo al registrarse (la sirve la propia API); recibe ?email=…&amp;token=….</summary>
+    public string UrlVerificacion { get; set; } = "";
 }
 
 public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, ILogger<SmtpPasswordResetNotifier> log) : IPasswordResetNotifier
@@ -36,13 +36,8 @@ public sealed class SmtpPasswordResetNotifier(IOptions<ResetOptions> options, IL
             return;
         }
 
-        using var smtp = new SmtpClient(o.SmtpHost, o.SmtpPort) { EnableSsl = o.SmtpSsl };
-        if (!string.IsNullOrEmpty(o.SmtpUser)) smtp.Credentials = new NetworkCredential(o.SmtpUser, o.SmtpPassword);
-        using var msg = new MailMessage(o.From, usuario.Email)
-        {
-            Subject = "Restablece tu contraseña",
-            Body = $"Hola{(string.IsNullOrWhiteSpace(usuario.Nombre) ? "" : " " + usuario.Nombre)},\n\nPara elegir una contraseña nueva abre este enlace (caduca en 1 hora):\n{enlace}\n\nSi no lo has pedido tú, ignora este mensaje.",
-        };
-        await smtp.SendMailAsync(msg, ct);
+        await CorreoSmtp.EnviarAsync(o, usuario.Email,
+            "Restablece tu contraseña",
+            $"Hola{(string.IsNullOrWhiteSpace(usuario.Nombre) ? "" : " " + usuario.Nombre)},\n\nPara elegir una contraseña nueva abre este enlace (caduca en 1 hora):\n{enlace}\n\nSi no lo has pedido tú, ignora este mensaje.", ct);
     }
 }

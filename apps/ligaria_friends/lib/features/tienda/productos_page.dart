@@ -14,7 +14,9 @@ class ProductosPage extends StatefulWidget {
 class _ProductosPageState extends State<ProductosPage> {
   late Future<List<Producto>> _productos = widget.repo.productos();
 
-  void _recargar() => setState(() => _productos = widget.repo.productos());
+  void _recargar() => setState(() {
+    _productos = widget.repo.productos();
+  });
 
   Future<void> _ejecutar(Future<void> Function() accion) async {
     try {
