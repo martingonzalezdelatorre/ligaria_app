@@ -286,12 +286,12 @@ onBeforeUnmount(() => {
 .columna { flex: 1; min-width: 104px; }
 .titulo { height: 30px; text-align: center; font-weight: 800; font-size: 13px; }
 .cuerpo { position: relative; background: var(--cristal); border-radius: 8px; }
-.bloque { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 4px; border-radius: 8px; border: 2px solid var(--tinta); font-size: 12.5px; line-height: 1.25; }
+.bloque { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 4px; border-radius: 8px; border: 2px solid var(--superficie); font-size: 12.5px; line-height: 1.25; }
 .bloque:disabled { cursor: default; }
-.libre { background: rgba(198, 255, 61, 0.16); }
-.app { background: rgba(20, 199, 154, 0.55); }
-.club { background: rgba(255, 138, 61, 0.5); }
-.cerrado { background: rgba(255, 107, 107, 0.24); }
+.libre { background: rgba(15, 92, 66, 0.16); }
+.app { background: rgba(46, 139, 103, 0.55); }
+.club { background: rgba(240, 104, 58, 0.5); }
+.cerrado { background: rgba(214, 69, 69, 0.24); }
 .pasado { background: var(--cristal); color: var(--texto-3); }
 .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
 .dialogo { width: min(92vw, 380px); padding: 20px; color: var(--texto); background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio); }

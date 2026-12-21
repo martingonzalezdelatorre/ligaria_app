@@ -185,7 +185,7 @@ onMounted(cargar)
 .semana th { font-weight: 700; color: var(--texto-3); text-align: center; }
 .semana th:first-child { width: 46px; }
 .semana td { height: 19px; padding: 0; text-align: center; border-left: 3px solid transparent; background: var(--cristal) padding-box; }
-.semana td.libre { background: rgba(198, 255, 61, 0.22) padding-box; }
-.semana td.cerrada { background: rgba(255, 107, 107, 0.28) padding-box; }
+.semana td.libre { background: rgba(15, 92, 66, 0.22) padding-box; }
+.semana td.cerrada { background: rgba(214, 69, 69, 0.28) padding-box; }
 .aviso-turno { color: var(--naranja); }
 </style>

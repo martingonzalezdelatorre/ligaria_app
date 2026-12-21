@@ -8,5 +8,5 @@ import { Trophy } from 'lucide-vue-next'
   </div>
 </template>
 <style scoped>
-.logo { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: var(--tinta); background: linear-gradient(135deg, #c6ff3d, #7be36b); }
+.logo { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: var(--sobre-primario); background: var(--lima); }
 </style>

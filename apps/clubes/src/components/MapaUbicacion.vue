@@ -71,5 +71,5 @@ watch(punto, pintar)
 </template>
 <style>
 .mapa { height: 340px; border-radius: var(--radio-m); border: 1px solid var(--borde); isolation: isolate; }
-.pin { border-radius: 50%; background: var(--lima); border: 4px solid var(--tinta); box-shadow: 0 0 0 2px var(--lima); }
+.pin { border-radius: 50%; background: var(--lima); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--lima); }
 </style>
