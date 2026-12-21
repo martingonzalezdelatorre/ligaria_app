@@ -144,7 +144,25 @@ public sealed class ClubService(IAppDbContext db, TimeProvider clock)
 
     // ───────── Tarifas del club ─────────
     private static TarifaDto Dto(TarifaClub t) =>
-        new(t.Id, t.Nombre, Enumerable.Range(1, 7).Where(d => (t.Dias & (1 << (d - 1))) != 0).ToArray(), Hora(t.DesdeMin), Hora(t.HastaMin), t.PrecioHora, t.Disponible);
+        new(t.Id, t.Nombre, Enumerable.Range(1, 7).Where(d => (t.Dias & (1 << (d - 1))) != 0).ToArray(), Hora(t.DesdeMin), Hora(t.HastaMin), t.PrecioHora, t.Disponible, t.Deporte);
+
+    /// <summary>Semana de una pista de ese deporte: las tarifas del deporte mandan y las de «todos» rellenan solo los huecos que dejan.</summary>
+    private static List<FranjaPista> FranjasDe(Guid pista, string deporte, IEnumerable<TarifaClub> tarifas)
+    {
+        var propias = Franjas(pista, tarifas.Where(t => t.Deporte == deporte));
+        var generales = Franjas(pista, tarifas.Where(t => t.Deporte is null));
+        var resultado = new List<FranjaPista>(propias);
+        foreach (var g in generales)
+        {
+            // Se le quitan los tramos que ya cubre una tarifa del deporte ese día.
+            var trozos = new List<(int D, int H)> { (g.DesdeMin, g.HastaMin) };
+            foreach (var x in propias.Where(f => f.DiaSemana == g.DiaSemana))
+                trozos = trozos.SelectMany(t => x.HastaMin <= t.D || x.DesdeMin >= t.H ? [t]
+                    : new[] { (t.D, Math.Min(t.H, x.DesdeMin)), (Math.Max(t.D, x.HastaMin), t.H) }.Where(r => r.Item1 < r.Item2)).ToList();
+            resultado.AddRange(trozos.Select(t => new FranjaPista { Id = Guid.NewGuid(), PistaId = pista, DiaSemana = g.DiaSemana, DesdeMin = t.D, HastaMin = t.H, PrecioHora = g.PrecioHora, Disponible = g.Disponible }));
+        }
+        return resultado;
+    }
 
     /// <summary>Convierte las tarifas en la semana de una pista: un tramo por tarifa y día.</summary>
     private static List<FranjaPista> Franjas(Guid pista, IEnumerable<TarifaClub> tarifas) =>
@@ -174,13 +192,16 @@ public sealed class ClubService(IAppDbContext db, TimeProvider clock)
             if (d >= h) throw NegocioException.Invalido($"En «{nombre}» la hora de fin debe ser posterior a la de inicio.");
             if (t.Dias is null || t.Dias.Length == 0 || t.Dias.Any(x => x is < 1 or > 7)) throw NegocioException.Invalido($"En «{nombre}» elige al menos un día.");
             Precio(t.PrecioHora);
+            var deporte = string.IsNullOrWhiteSpace(t.Deporte) ? null : Deportes.Pista(t.Deporte) ?? throw NegocioException.Invalido($"En «{nombre}» el deporte no es válido.");
             return new TarifaClub
             {
                 Id = Guid.NewGuid(), ComercioId = club.Id, Nombre = nombre, Dias = t.Dias.Distinct().Sum(x => 1 << (x - 1)),
-                DesdeMin = d, HastaMin = h, PrecioHora = Math.Round(t.PrecioHora, 2), Disponible = t.Disponible, Orden = i,
+                DesdeMin = d, HastaMin = h, PrecioHora = Math.Round(t.PrecioHora, 2), Disponible = t.Disponible, Orden = i, Deporte = deporte,
             };
         }).ToList();
-        if (Solapan(Franjas(Guid.Empty, nuevas))) throw NegocioException.Invalido("Hay tarifas que se solapan el mismo día.");
+        // Chocan las del mismo deporte entre sí, y las de «todos» entre sí. Una de un deporte manda sobre la de «todos» en ese deporte.
+        if (nuevas.GroupBy(t => t.Deporte).Any(g => Solapan(Franjas(Guid.Empty, g))))
+            throw NegocioException.Invalido("Hay tarifas que se solapan el mismo día para un mismo deporte.");
         db.TarifasClub.RemoveRange(await db.TarifasClub.Where(t => t.ComercioId == club.Id).ToListAsync(ct));
         db.TarifasClub.AddRange(nuevas);
         await db.SaveChangesAsync(ct);
@@ -199,8 +220,10 @@ public sealed class ClubService(IAppDbContext db, TimeProvider clock)
         db.FranjasPista.RemoveRange(await db.FranjasPista.Where(f => ids.Contains(f.PistaId)).ToListAsync(ct));
         foreach (var p in pistas)
         {
-            db.FranjasPista.AddRange(Franjas(p.Id, tarifas));
-            if (!tarifas.Any(t => t.Disponible)) p.Activa = false;
+            // Cada pista recibe solo las tarifas de su deporte (y las de todos los deportes).
+            var suyas = FranjasDe(p.Id, p.Deporte, tarifas);
+            db.FranjasPista.AddRange(suyas);
+            if (!suyas.Any(f => f.Disponible)) p.Activa = false;
         }
         await db.SaveChangesAsync(ct);
         return pistas.Count;

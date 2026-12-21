@@ -86,6 +86,8 @@ public class TarifaClub
     public decimal PrecioHora { get; set; }
     public bool Disponible { get; set; } = true;
     public int Orden { get; set; }
+    /// <summary>Deporte al que aplica («Pádel», «Tenis», «Pickleball»); nulo = todos los deportes del club.</summary>
+    public string? Deporte { get; set; }
 }
 
 /// <summary>Cambio para una fecha concreta (festivo, mantenimiento, torneo o precio especial). Manda sobre la franja.</summary>

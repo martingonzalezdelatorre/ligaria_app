@@ -7,7 +7,8 @@ public sealed record GuardarClubPistaRequest(string? Nombre, string? Deporte, bo
 /// <param name="Desde">Hora local «HH:mm»; <paramref name="Hasta"/> admite «24:00».</param>
 public sealed record FranjaDto(int DiaSemana, string Desde, string Hasta, decimal PrecioHora, bool Disponible);
 /// <param name="Dias">Días de la semana a los que aplica: 1 = lunes … 7 = domingo.</param>
-public sealed record TarifaDto(Guid? Id, string Nombre, int[] Dias, string Desde, string Hasta, decimal PrecioHora, bool Disponible);
+/// <param name="Deporte">Deporte al que aplica; nulo = todos.</param>
+public sealed record TarifaDto(Guid? Id, string Nombre, int[] Dias, string Desde, string Hasta, decimal PrecioHora, bool Disponible, string? Deporte = null);
 public sealed record GuardarTarifasRequest(List<TarifaDto> Tarifas);
 /// <param name="Pistas">Pistas a las que aplicar las tarifas; vacío o nulo = todas las del club.</param>
 public sealed record AplicarTarifasRequest(List<Guid>? Pistas);

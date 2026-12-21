@@ -1341,6 +1341,11 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("comercio_id");
 
+                    b.Property<string>("Deporte")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("deporte");
+
                     b.Property<int>("DesdeMin")
                         .HasColumnType("int")
                         .HasColumnName("desde_min");

@@ -166,6 +166,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.ToTable("tarifa_club", t => t.HasCheckConstraint("ck_tarifa_horas", "[dias] BETWEEN 1 AND 127 AND [desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min] AND [precio_hora] >= 0"));
             e.Property(x => x.Id).HasDefaultValueSql(newId);
             e.Property(x => x.Nombre).HasMaxLength(60);
+            e.Property(x => x.Deporte).HasMaxLength(20);
             e.Property(x => x.PrecioHora).HasColumnType("decimal(10,2)");
             e.HasIndex(x => x.ComercioId);
             e.HasOne<Comercio>().WithMany().HasForeignKey(x => x.ComercioId).OnDelete(DeleteBehavior.Cascade);

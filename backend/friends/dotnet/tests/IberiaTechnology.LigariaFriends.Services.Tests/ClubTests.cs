@@ -99,4 +99,37 @@ public class ClubTests
         await m.Club.CancelarReservaAsync(m.Dueno, reserva, default);
         Assert.Contains(m.Db.Notificaciones.ToList(), n => n.UsuarioId == m.Ana && n.Tipo == "reserva_cancelada");
     }
+
+    [Fact]
+    public async Task Una_tarifa_puede_ser_de_un_deporte_y_cada_pista_recibe_solo_las_suyas()
+    {
+        var m = await Crear();
+        var padel = await m.Club.CrearPistaAsync(m.Dueno, new("Pádel 1", "padel", true, 90, 20m, null, null, false), default);
+        var pick = await m.Club.CrearPistaAsync(m.Dueno, new("Pickle 1", "pickleball", false, 60, 20m, null, null, false), default);
+
+        // Mismo día y hora, pero para deportes distintos: no se pisan.
+        await m.Club.GuardarTarifasAsync(m.Dueno, new([
+            new(null, "Pádel tarde", [1, 2], "17:00", "23:00", 26m, true, "Pádel"),
+            new(null, "Pickleball tarde", [1, 2], "17:00", "23:00", 14m, true, "Pickleball"),
+        ]), default);
+        Assert.Equal(2, await m.Club.AplicarTarifasAsync(m.Dueno, new(null), default));
+        Assert.All(await m.Club.FranjasAsync(m.Dueno, padel, default), f => Assert.Equal(26m, f.PrecioHora));
+        Assert.All(await m.Club.FranjasAsync(m.Dueno, pick, default), f => Assert.Equal(14m, f.PrecioHora));
+
+        // Una de un deporte manda sobre la de «todos»: conviven y la pista de pádel no queda con tramos solapados.
+        await m.Club.GuardarTarifasAsync(m.Dueno, new([
+            new(null, "Pádel tarde", [1], "17:00", "23:00", 26m, true, "Pádel"),
+            new(null, "Todos", [1], "09:00", "23:00", 10m, true, null),
+        ]), default);
+        await m.Club.AplicarTarifasAsync(m.Dueno, new(null), default);
+        var lunes = (await m.Club.FranjasAsync(m.Dueno, padel, default)).Where(f => f.DiaSemana == 1).OrderBy(f => f.Desde).ToList();
+        Assert.Equal([("09:00", "17:00", 10m), ("17:00", "23:00", 26m)], lunes.Select(f => (f.Desde, f.Hasta, f.PrecioHora)));
+        Assert.Equal([("09:00", "23:00", 10m)], (await m.Club.FranjasAsync(m.Dueno, pick, default)).Where(f => f.DiaSemana == 1).Select(f => (f.Desde, f.Hasta, f.PrecioHora)));
+        // Dos de «todos» sí chocan entre sí.
+        var e = await Assert.ThrowsAsync<NegocioException>(() => m.Club.GuardarTarifasAsync(m.Dueno, new([
+            new(null, "A", [1], "10:00", "12:00", 5m, true, null), new(null, "B", [1], "11:00", "13:00", 5m, true, null),
+        ]), default));
+        Assert.Contains("solapan", e.Message);
+        await Assert.ThrowsAsync<NegocioException>(() => m.Club.GuardarTarifasAsync(m.Dueno, new([new(null, "Raro", [1], "10:00", "11:00", 5m, true, "golf")]), default));
+    }
 }
