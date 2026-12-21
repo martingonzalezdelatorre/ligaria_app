@@ -1329,6 +1329,59 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                         });
                 });
 
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.TarifaClub", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<Guid>("ComercioId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("comercio_id");
+
+                    b.Property<int>("DesdeMin")
+                        .HasColumnType("int")
+                        .HasColumnName("desde_min");
+
+                    b.Property<int>("Dias")
+                        .HasColumnType("int")
+                        .HasColumnName("dias");
+
+                    b.Property<bool>("Disponible")
+                        .HasColumnType("bit")
+                        .HasColumnName("disponible");
+
+                    b.Property<int>("HastaMin")
+                        .HasColumnType("int")
+                        .HasColumnName("hasta_min");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("int")
+                        .HasColumnName("orden");
+
+                    b.Property<decimal>("PrecioHora")
+                        .HasColumnType("decimal(10,2)")
+                        .HasColumnName("precio_hora");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tarifa_club");
+
+                    b.HasIndex("ComercioId");
+
+                    b.ToTable("tarifa_club", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tarifa_horas", "[dias] BETWEEN 1 AND 127 AND [desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min] AND [precio_hora] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1881,6 +1934,15 @@ namespace IberiaTechnology.LigariaFriends.Services.Infraestructure.Migrations.Li
                     b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Partido", null)
                         .WithMany("Sets")
                         .HasForeignKey("PartidoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IberiaTechnology.LigariaFriends.Services.Domain.Entities.TarifaClub", b =>
+                {
+                    b.HasOne("IberiaTechnology.LigariaFriends.Services.Domain.Entities.Comercio", null)
+                        .WithMany()
+                        .HasForeignKey("ComercioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

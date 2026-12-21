@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { api, type Club } from '../api'
+import { MapPin, Store } from 'lucide-vue-next'
+import { api, type Club, type Pista } from '../api'
 import Cabecera from '../components/Cabecera.vue'
 import MapaUbicacion, { type Punto } from '../components/MapaUbicacion.vue'
 
 const club = ref<Club | null>(null)
+const pistas = ref<Pista[]>([])
 const error = ref('')
 const aviso = ref('')
 const guardando = ref(false)
@@ -23,6 +25,7 @@ async function cargar() {
   error.value = ''
   try {
     club.value = await api.miClub()
+    pistas.value = await api.pistas().catch(() => [])
   } catch (e) {
     error.value = (e as Error).message
   }
@@ -53,12 +56,21 @@ onMounted(cargar)
       <button class="btn outline" @click="cargar">Reintentar</button>
     </div>
     <form v-if="club" class="col gap-l" @submit.prevent="guardar" @input="aviso = ''">
-      <div>
+      <section class="hero">
+        <p class="sobre">Mi club</p>
         <h1>{{ club.nombre }}</h1>
         <p class="sub mt-s">Así verán tu club los jugadores en Ligaria Friends.</p>
-      </div>
-      <section class="card col">
-        <h2>Datos del club</h2>
+        <div class="hero-datos">
+          <div class="dato"><b>{{ pistas.length }}</b><span>{{ pistas.length === 1 ? 'pista' : 'pistas' }}</span></div>
+          <div class="dato"><b>{{ pistas.filter((p) => p.activa).length }}</b><span>publicadas</span></div>
+          <div class="dato"><b>{{ club.ciudad || '—' }}</b><span>ciudad</span></div>
+        </div>
+      </section>
+      <section class="card seccion">
+        <div class="seccion-cab">
+          <span class="icono"><Store :size="20" /></span>
+          <div><h2>Datos del club</h2><p>Contacto y descripción que ven los jugadores.</p></div>
+        </div>
         <div class="form-grid">
           <div class="field">
             <label for="nombre">Nombre</label>
@@ -82,8 +94,11 @@ onMounted(cargar)
           <textarea id="descripcion" v-model="club.descripcion" class="textarea" rows="3" maxlength="1000" />
         </div>
       </section>
-      <section class="card col">
-        <h2>Ubicación</h2>
+      <section class="card seccion">
+        <div class="seccion-cab">
+          <span class="icono"><MapPin :size="20" /></span>
+          <div><h2>Ubicación</h2><p>Marca en el mapa dónde está tu club.</p></div>
+        </div>
         <MapaUbicacion v-model="punto" />
       </section>
       <p v-if="error" class="error-text" role="alert">{{ error }}</p>

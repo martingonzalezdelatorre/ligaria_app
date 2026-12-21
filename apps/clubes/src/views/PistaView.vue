@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { ArrowLeft } from 'lucide-vue-next'
 import { api, type DatosPista, type Pista } from '../api'
 import Cabecera from '../components/Cabecera.vue'
 import Excepciones from '../components/Excepciones.vue'
@@ -77,23 +78,24 @@ onMounted(cargar)
 <template>
   <Cabecera />
   <main class="pagina col gap-l">
-    <RouterLink to="/pistas">← Pistas</RouterLink>
+    <RouterLink to="/pistas" class="volver-enlace"><ArrowLeft :size="16" /> Pistas</RouterLink>
     <p v-if="!pista && !error" class="muted">Cargando…</p>
     <template v-if="pista && borrador">
-      <div class="row wrap between">
+      <div class="encabezado">
         <div>
+          <p class="sobre">{{ pista.deporte }} · {{ pista.duracionMin }} min</p>
           <h1>{{ pista.nombre }}</h1>
-          <p class="sub mt-s">{{ pista.activa ? 'Publicada: los jugadores pueden reservarla.' : 'Sin publicar: los jugadores no la ven.' }}</p>
+          <p class="sub"><span class="chip" :class="pista.activa ? 'menta' : 'gris'"><i class="punto" />{{ pista.activa ? 'Publicada' : 'Sin publicar' }}</span> <span class="ms">{{ pista.activa ? 'Los jugadores pueden reservarla.' : 'Los jugadores no la ven.' }}</span></p>
         </div>
         <button class="btn" :class="{ ghost: pista.activa }" :disabled="ocupado" @click="publicar(!pista.activa)">{{ pista.activa ? 'Retirar' : 'Publicar' }}</button>
       </div>
       <p v-if="error" class="error-text" role="alert">{{ error }}</p>
       <p v-if="aviso" class="sub" role="status">{{ aviso }}</p>
-      <div class="row wrap gap-s" role="tablist">
-        <button v-for="[v, texto] in vistas" :key="v" type="button" role="tab" class="btn s" :class="{ ghost: vista !== v }" :aria-selected="vista === v" @click="vista = v">{{ texto }}</button>
+      <div class="pildoras pequeno" role="tablist">
+        <button v-for="[v, texto] in vistas" :key="v" type="button" role="tab" :class="{ on: vista === v }" :aria-selected="vista === v" @click="vista = v">{{ texto }}</button>
       </div>
 
-      <form v-show="vista === 'datos'" class="card col" @submit.prevent="guardar">
+      <form v-show="vista === 'datos'" class="card seccion" @submit.prevent="guardar">
         <FormPista v-model="borrador" />
         <div class="row wrap">
           <button class="btn" :disabled="ocupado">Guardar datos</button>
@@ -112,3 +114,6 @@ onMounted(cargar)
     <p v-else-if="error" class="error-text" role="alert">{{ error }}</p>
   </main>
 </template>
+<style scoped>
+.ms { margin-left: 6px; }
+</style>

@@ -15,6 +15,10 @@ public class MiClubController(ClubService svc) : ControllerBase
     [HttpGet] public Task<ClubDto> Mio(CancellationToken ct) => svc.MioAsync(Uid, ct);
     [HttpPut] public Task<ClubDto> Actualizar(GuardarClubRequest r, CancellationToken ct) => svc.ActualizarAsync(Uid, r, ct);
 
+    [HttpGet("tarifas")] public Task<List<TarifaDto>> Tarifas(CancellationToken ct) => svc.TarifasAsync(Uid, ct);
+    [HttpPut("tarifas")] public Task<List<TarifaDto>> GuardarTarifas(GuardarTarifasRequest r, CancellationToken ct) => svc.GuardarTarifasAsync(Uid, r, ct);
+    [HttpPost("tarifas/aplicar")] public async Task<IActionResult> AplicarTarifas(AplicarTarifasRequest r, CancellationToken ct) => Ok(new { pistas = await svc.AplicarTarifasAsync(Uid, r, ct) });
+
     [HttpGet("pistas")] public Task<List<ClubPistaDto>> Pistas(CancellationToken ct) => svc.PistasAsync(Uid, ct);
     [HttpPost("pistas")] public async Task<IActionResult> CrearPista(GuardarClubPistaRequest r, CancellationToken ct) => Ok(new { id = await svc.CrearPistaAsync(Uid, r, ct) });
     [HttpPut("pistas/{id:guid}")] public async Task<IActionResult> ActualizarPista(Guid id, GuardarClubPistaRequest r, CancellationToken ct) { await svc.ActualizarPistaAsync(Uid, id, r, ct); return NoContent(); }

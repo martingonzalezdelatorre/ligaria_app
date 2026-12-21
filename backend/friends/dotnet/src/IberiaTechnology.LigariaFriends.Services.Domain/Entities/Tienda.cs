@@ -73,6 +73,21 @@ public class FranjaPista
     public bool Disponible { get; set; } = true;
 }
 
+/// <summary>Tarifa del club: plantilla de precio que se aplica a los días y horas indicados de una o varias pistas. Las horas son locales, en minutos desde medianoche.</summary>
+public class TarifaClub
+{
+    public Guid Id { get; set; }
+    public Guid ComercioId { get; set; }
+    public string Nombre { get; set; } = "";
+    /// <summary>Días a los que aplica, como máscara de bits: 1 = lunes … 64 = domingo.</summary>
+    public int Dias { get; set; }
+    public int DesdeMin { get; set; }
+    public int HastaMin { get; set; }
+    public decimal PrecioHora { get; set; }
+    public bool Disponible { get; set; } = true;
+    public int Orden { get; set; }
+}
+
 /// <summary>Cambio para una fecha concreta (festivo, mantenimiento, torneo o precio especial). Manda sobre la franja.</summary>
 public class ExcepcionPista
 {

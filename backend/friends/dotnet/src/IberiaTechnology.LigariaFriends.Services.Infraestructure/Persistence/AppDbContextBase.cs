@@ -20,6 +20,7 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
     public DbSet<ReservaBloque> ReservaBloques => Set<ReservaBloque>();
     public DbSet<FranjaPista> FranjasPista => Set<FranjaPista>();
     public DbSet<ExcepcionPista> ExcepcionesPista => Set<ExcepcionPista>();
+    public DbSet<TarifaClub> TarifasClub => Set<TarifaClub>();
     public DbSet<Pedido> Pedidos => Set<Pedido>();
     public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
     public DbSet<NotificacionPreferencia> NotificacionesPreferencias => Set<NotificacionPreferencia>();
@@ -158,6 +159,16 @@ public abstract class AppDbContextBase : DbContext, IAppDbContext
             e.Property(x => x.PrecioHora).HasColumnType("decimal(10,2)");
             e.HasIndex(x => new { x.PistaId, x.DiaSemana });
             e.HasOne<Pista>().WithMany().HasForeignKey(x => x.PistaId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<TarifaClub>(e =>
+        {
+            e.ToTable("tarifa_club", t => t.HasCheckConstraint("ck_tarifa_horas", "[dias] BETWEEN 1 AND 127 AND [desde_min] >= 0 AND [hasta_min] <= 1440 AND [desde_min] < [hasta_min] AND [precio_hora] >= 0"));
+            e.Property(x => x.Id).HasDefaultValueSql(newId);
+            e.Property(x => x.Nombre).HasMaxLength(60);
+            e.Property(x => x.PrecioHora).HasColumnType("decimal(10,2)");
+            e.HasIndex(x => x.ComercioId);
+            e.HasOne<Comercio>().WithMany().HasForeignKey(x => x.ComercioId).OnDelete(DeleteBehavior.Cascade);
         });
 
         mb.Entity<ExcepcionPista>(e =>

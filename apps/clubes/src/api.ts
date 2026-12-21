@@ -101,6 +101,17 @@ export interface Franja {
   disponible: boolean
 }
 
+/** Plantilla de precio del club. `dias`: 1 = lunes … 7 = domingo. */
+export interface Tarifa {
+  id?: string
+  nombre: string
+  dias: number[]
+  desde: string
+  hasta: string
+  precioHora: number
+  disponible: boolean
+}
+
 export interface Excepcion {
   id: string
   fecha: string
@@ -146,6 +157,10 @@ export const api = {
   borrarPista: (id: string) => enviar<null>('DELETE', pista(id)),
   franjas: (id: string) => enviar<Franja[]>('GET', `${pista(id)}/franjas`),
   guardarFranjas: (id: string, f: Franja[]) => enviar<null>('PUT', `${pista(id)}/franjas`, f),
+  tarifas: () => enviar<Tarifa[]>('GET', '/api/mi-club/tarifas'),
+  guardarTarifas: (tarifas: Tarifa[]) => enviar<Tarifa[]>('PUT', '/api/mi-club/tarifas', { tarifas }),
+  /** Pone las tarifas en las pistas indicadas (todas si no se indica ninguna). Devuelve cuántas se actualizaron. */
+  aplicarTarifas: (pistas?: string[]) => enviar<{ pistas: number }>('POST', '/api/mi-club/tarifas/aplicar', { pistas: pistas ?? null }),
   excepciones: (id: string) => enviar<Excepcion[]>('GET', `${pista(id)}/excepciones`),
   crearExcepcion: (id: string, e: Omit<Excepcion, 'id'>) => enviar<{ id: string }>('POST', `${pista(id)}/excepciones`, e),
   turnos: (id: string, fecha: string, dias: number) => enviar<Turno[]>('GET', `/api/store/pistas/${id}/disponibilidad?fecha=${fecha}&dias=${dias}`),

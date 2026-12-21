@@ -4,7 +4,12 @@
     {
       "name": "app-clubes",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "apps/clubes", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "apps/clubes",
+        "run",
+        "dev"
+      ],
       "port": 5175
     },
     {
@@ -58,6 +63,27 @@
         "-c-1"
       ],
       "port": 8083
+    },
+    {
+      "name": "api-friends",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "backend/friends/dotnet/src/IberiaTechnology.LigariaFriends.Services.API",
+        "--urls",
+        "http://localhost:5153"
+      ],
+      "port": 5153
+    },
+    {
+      "name": "api-friends-local",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        ".claude\\api-friends-local.cmd"
+      ],
+      "port": 5153
     },
     {
       "name": "api-ligariaia",

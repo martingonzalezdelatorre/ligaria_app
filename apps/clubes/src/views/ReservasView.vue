@@ -174,14 +174,18 @@ onBeforeUnmount(() => {
 <template>
   <Cabecera />
   <main class="pagina ancha col">
-    <div class="row wrap between">
-      <h1>Reservas</h1>
-      <div class="row gap-s">
-        <button class="btn s" :class="{ ghost: vista !== 'dia' }" :aria-pressed="vista === 'dia'" @click="vista = 'dia'">Día</button>
-        <button class="btn s" :class="{ ghost: vista !== 'semana' }" :aria-pressed="vista === 'semana'" @click="vista = 'semana'">Semana</button>
+    <div class="encabezado">
+      <div>
+        <p class="sobre">Tu club</p>
+        <h1>Reservas</h1>
+        <p class="sub">Controla qué turnos están libres, reservados o cerrados.</p>
+      </div>
+      <div class="seg" role="group" aria-label="Vista">
+        <button :class="{ on: vista === 'dia' }" :aria-pressed="vista === 'dia'" @click="vista = 'dia'">Día</button>
+        <button :class="{ on: vista === 'semana' }" :aria-pressed="vista === 'semana'" @click="vista = 'semana'">Semana</button>
       </div>
     </div>
-    <div v-if="fecha" class="row wrap">
+    <div v-if="fecha" class="card barra row wrap">
       <button class="btn ghost s" aria-label="Anterior" @click="mover(-1)">‹</button>
       <button class="btn ghost s" @click="hoy">Hoy</button>
       <button class="btn ghost s" aria-label="Siguiente" @click="mover(1)">›</button>
@@ -195,7 +199,11 @@ onBeforeUnmount(() => {
     </div>
     <p v-if="error" class="error-text" role="alert">{{ error }}</p>
     <p v-if="!columnas && !error" class="muted">Cargando…</p>
-    <p v-else-if="columnas && !columnas.length" class="muted">No hay pistas publicadas. <RouterLink to="/pistas">Publica una</RouterLink> para ver su calendario.</p>
+    <div v-else-if="columnas && !columnas.length" class="vacio">
+      <h3>No hay pistas publicadas</h3>
+      <p>Publica una pista con sus horarios para ver aquí su calendario.</p>
+      <RouterLink to="/pistas" class="btn mt-s">Ir a Pistas</RouterLink>
+    </div>
     <div v-else-if="columnas" class="card desplaza">
       <div class="calendario">
         <div class="horas">
@@ -277,22 +285,25 @@ onBeforeUnmount(() => {
 </template>
 <style scoped>
 .ancha { max-width: 1200px; }
-.fecha, .pista { width: auto; }
+.barra { padding: 10px 14px; gap: 8px; }
+.fecha, .pista { width: auto; min-height: 40px; padding: 6px 12px; }
+.periodo { margin-left: 6px; font-size: 15px; }
 .periodo::first-letter { text-transform: uppercase; }
 .desplaza { overflow-x: auto; padding: 12px; }
 .calendario { display: flex; gap: 6px; }
 .horas { width: 46px; flex: none; }
 .hora { font-size: 11.5px; font-weight: 700; color: var(--texto-3); border-top: 1px solid var(--borde); }
 .columna { flex: 1; min-width: 104px; }
-.titulo { height: 30px; text-align: center; font-weight: 800; font-size: 13px; }
-.cuerpo { position: relative; background: var(--cristal); border-radius: 8px; }
-.bloque { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 4px; border-radius: 8px; border: 2px solid var(--superficie); font-size: 12.5px; line-height: 1.25; }
+.titulo { height: 34px; text-align: center; font-weight: 800; font-size: 13px; color: var(--texto-2); }
+.cuerpo { position: relative; background: #f6f8f7; border-radius: 12px; }
+.bloque { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 4px; border-radius: 11px; border: 2px solid var(--superficie); font-size: 12.5px; line-height: 1.25; transition: filter .15s, transform .15s; }
+.bloque:hover:not(:disabled) { filter: brightness(.95); transform: scale(1.015); z-index: 1; }
 .bloque:disabled { cursor: default; }
-.libre { background: rgba(15, 92, 66, 0.16); }
+.libre { background: rgba(15, 92, 66, 0.13); color: var(--lima); }
 .app { background: rgba(46, 139, 103, 0.55); }
 .club { background: rgba(240, 104, 58, 0.5); }
 .cerrado { background: rgba(214, 69, 69, 0.24); }
-.pasado { background: var(--cristal); color: var(--texto-3); }
+.pasado { background: transparent; color: var(--texto-3); border-style: dashed; border-color: var(--borde); }
 .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
 .dialogo { width: min(92vw, 380px); padding: 20px; color: var(--texto); background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio); }
 .dialogo::backdrop { background: rgba(0, 0, 0, 0.6); }

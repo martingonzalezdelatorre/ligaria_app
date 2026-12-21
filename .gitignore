@@ -64,3 +64,4 @@ backend/**/obj/
 # Capturas del navegador de pruebas (Playwright MCP)
 .playwright-mcp/
 dist/
+.claude/cuenta-prueba-clubes.local.txt

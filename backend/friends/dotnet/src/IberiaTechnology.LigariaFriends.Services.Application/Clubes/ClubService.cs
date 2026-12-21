@@ -79,6 +79,8 @@ public sealed class ClubService(IAppDbContext db, TimeProvider clock)
         var p = new Pista { Id = Guid.NewGuid(), ComercioId = club.Id, Activa = false, CreatedAt = clock.GetUtcNow() };
         Aplicar(p, r);
         db.Pistas.Add(p);
+        // Si el club ya tiene tarifas, la pista nace con sus horarios y precios puestos.
+        db.FranjasPista.AddRange(Franjas(p.Id, await db.TarifasClub.AsNoTracking().Where(t => t.ComercioId == club.Id).ToListAsync(ct)));
         await db.SaveChangesAsync(ct);
         return p.Id;
     }
@@ -138,6 +140,70 @@ public sealed class ClubService(IAppDbContext db, TimeProvider clock)
         // Sin franjas la pista abriría con el horario por defecto: se despublica.
         if (!nuevas.Any(f => f.Disponible)) p.Activa = false;
         await db.SaveChangesAsync(ct);
+    }
+
+    // ───────── Tarifas del club ─────────
+    private static TarifaDto Dto(TarifaClub t) =>
+        new(t.Id, t.Nombre, Enumerable.Range(1, 7).Where(d => (t.Dias & (1 << (d - 1))) != 0).ToArray(), Hora(t.DesdeMin), Hora(t.HastaMin), t.PrecioHora, t.Disponible);
+
+    /// <summary>Convierte las tarifas en la semana de una pista: un tramo por tarifa y día.</summary>
+    private static List<FranjaPista> Franjas(Guid pista, IEnumerable<TarifaClub> tarifas) =>
+        tarifas.SelectMany(t => Enumerable.Range(1, 7).Where(d => (t.Dias & (1 << (d - 1))) != 0).Select(d => new FranjaPista
+        {
+            Id = Guid.NewGuid(), PistaId = pista, DiaSemana = d, DesdeMin = t.DesdeMin, HastaMin = t.HastaMin, PrecioHora = t.PrecioHora, Disponible = t.Disponible,
+        })).ToList();
+
+    private static bool Solapan(IEnumerable<FranjaPista> franjas) =>
+        franjas.GroupBy(f => f.DiaSemana).Any(g => g.OrderBy(f => f.DesdeMin).Zip(g.OrderBy(f => f.DesdeMin).Skip(1)).Any(x => x.First.HastaMin > x.Second.DesdeMin));
+
+    public async Task<List<TarifaDto>> TarifasAsync(Guid uid, CancellationToken ct)
+    {
+        var club = await MiClubAsync(uid, ct);
+        return (await db.TarifasClub.AsNoTracking().Where(t => t.ComercioId == club.Id).OrderBy(t => t.Orden).ThenBy(t => t.DesdeMin).ToListAsync(ct)).Select(Dto).ToList();
+    }
+
+    /// <summary>Sustituye todas las tarifas del club. No toca las pistas: se aplican con <see cref="AplicarTarifasAsync"/>.</summary>
+    public async Task<List<TarifaDto>> GuardarTarifasAsync(Guid uid, GuardarTarifasRequest r, CancellationToken ct)
+    {
+        var club = await MiClubAsync(uid, ct);
+        if (r.Tarifas.Count > 30) throw NegocioException.Invalido("Demasiadas tarifas.");
+        var nuevas = r.Tarifas.Select((t, i) =>
+        {
+            var nombre = Texto(t.Nombre, 60) ?? throw NegocioException.Invalido("Cada tarifa necesita un nombre.");
+            var (d, h) = (Minutos(t.Desde), Minutos(t.Hasta));
+            if (d >= h) throw NegocioException.Invalido($"En «{nombre}» la hora de fin debe ser posterior a la de inicio.");
+            if (t.Dias is null || t.Dias.Length == 0 || t.Dias.Any(x => x is < 1 or > 7)) throw NegocioException.Invalido($"En «{nombre}» elige al menos un día.");
+            Precio(t.PrecioHora);
+            return new TarifaClub
+            {
+                Id = Guid.NewGuid(), ComercioId = club.Id, Nombre = nombre, Dias = t.Dias.Distinct().Sum(x => 1 << (x - 1)),
+                DesdeMin = d, HastaMin = h, PrecioHora = Math.Round(t.PrecioHora, 2), Disponible = t.Disponible, Orden = i,
+            };
+        }).ToList();
+        if (Solapan(Franjas(Guid.Empty, nuevas))) throw NegocioException.Invalido("Hay tarifas que se solapan el mismo día.");
+        db.TarifasClub.RemoveRange(await db.TarifasClub.Where(t => t.ComercioId == club.Id).ToListAsync(ct));
+        db.TarifasClub.AddRange(nuevas);
+        await db.SaveChangesAsync(ct);
+        return nuevas.Select(Dto).ToList();
+    }
+
+    /// <summary>Pone en las pistas elegidas (o en todas) los horarios y precios de las tarifas, sustituyendo los que tuvieran. Devuelve cuántas pistas se han actualizado.</summary>
+    public async Task<int> AplicarTarifasAsync(Guid uid, AplicarTarifasRequest r, CancellationToken ct)
+    {
+        var club = await MiClubAsync(uid, ct);
+        var tarifas = await db.TarifasClub.AsNoTracking().Where(t => t.ComercioId == club.Id).ToListAsync(ct);
+        if (tarifas.Count == 0) throw NegocioException.Invalido("Define alguna tarifa antes de aplicarla.");
+        var pistas = await db.Pistas.Where(p => p.ComercioId == club.Id && (r.Pistas == null || r.Pistas.Count == 0 || r.Pistas.Contains(p.Id))).ToListAsync(ct);
+        if (r.Pistas is { Count: > 0 } && pistas.Count != r.Pistas.Distinct().Count()) throw NegocioException.NoEncontrado("Alguna pista no existe.");
+        var ids = pistas.Select(p => p.Id).ToList();
+        db.FranjasPista.RemoveRange(await db.FranjasPista.Where(f => ids.Contains(f.PistaId)).ToListAsync(ct));
+        foreach (var p in pistas)
+        {
+            db.FranjasPista.AddRange(Franjas(p.Id, tarifas));
+            if (!tarifas.Any(t => t.Disponible)) p.Activa = false;
+        }
+        await db.SaveChangesAsync(ct);
+        return pistas.Count;
     }
 
     public async Task<List<ExcepcionDto>> ExcepcionesAsync(Guid uid, Guid pista, CancellationToken ct)

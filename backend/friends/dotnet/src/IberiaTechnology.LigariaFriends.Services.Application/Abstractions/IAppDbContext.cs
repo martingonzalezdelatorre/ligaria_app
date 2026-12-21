@@ -14,6 +14,7 @@ public interface IAppDbContext
     DbSet<ReservaBloque> ReservaBloques { get; }
     DbSet<FranjaPista> FranjasPista { get; }
     DbSet<ExcepcionPista> ExcepcionesPista { get; }
+    DbSet<TarifaClub> TarifasClub { get; }
     DbSet<Pedido> Pedidos { get; }
     DbSet<Notificacion> Notificaciones { get; }
     DbSet<NotificacionPreferencia> NotificacionesPreferencias { get; }

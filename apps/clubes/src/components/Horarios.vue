@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { Tags } from 'lucide-vue-next'
 import { api, type Pista } from '../api'
 import { aFranjas, deFranjas, dias, hora, medias, pintar, semanaVacia, sobrante, type Celda, type Semana } from '../horario'
 
@@ -19,6 +20,7 @@ const hasta = ref(props.pista.duracionMin === 90 ? '22:30' : '23:00')
 const precio = ref(props.pista.precioHora)
 const disponible = ref(true)
 const copiarDe = ref('')
+const tarifas = ref(0)
 
 const franjas = computed(() => aFranjas(semana.value))
 /** Franjas con minutos sobrantes, juntando los días que comparten horas. */
@@ -79,6 +81,19 @@ async function copiar() {
   }
 }
 
+async function conTarifas() {
+  error.value = aviso.value = ''
+  if (sucio.value && !window.confirm('Se sustituirán los horarios de esta pista, incluidos los cambios sin guardar. ¿Continuar?')) return
+  try {
+    await api.aplicarTarifas([props.pista.id])
+    await cargar()
+    aviso.value = 'Tarifas del club aplicadas.'
+    emit('guardado')
+  } catch (e) {
+    error.value = (e as Error).message
+  }
+}
+
 async function guardar() {
   error.value = aviso.value = ''
   guardando.value = true
@@ -97,13 +112,26 @@ async function guardar() {
 const titulo = (c: Celda, d: number, i: number) =>
   `${dias[d]} ${hora(i)}: ${!c ? 'sin horario' : c.disponible ? `${c.precio} €/h` : 'no disponible'}`
 
-onMounted(cargar)
+onMounted(() => {
+  cargar()
+  api.tarifas().then((t) => (tarifas.value = t.length)).catch(() => {})
+})
 </script>
 <template>
   <div class="col gap-l">
     <p v-if="!cargado && !error" class="muted">Cargando…</p>
     <button v-if="!cargado && error" class="btn outline" @click="cargar">Reintentar</button>
     <template v-if="cargado">
+      <section v-if="tarifas" class="card tarifas-club">
+        <span class="icono"><Tags :size="20" /></span>
+        <div class="grow">
+          <h3>Tarifas del club</h3>
+          <p class="sub">Pon en esta pista los horarios y precios que definiste en Tarifas, sin escribirlos otra vez.</p>
+        </div>
+        <button type="button" class="btn" @click="conTarifas">Aplicar tarifas</button>
+        <RouterLink to="/tarifas" class="btn text s">Editar tarifas</RouterLink>
+      </section>
+
       <section class="card col">
         <h3>Rellenar tramos</h3>
         <div class="row wrap">
@@ -180,6 +208,7 @@ onMounted(cargar)
   </div>
 </template>
 <style scoped>
+.tarifas-club { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: linear-gradient(135deg, #f1f8f4, #ffffff); }
 .desplaza { overflow-x: auto; }
 .semana { width: 100%; min-width: 420px; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
 .semana th { font-weight: 700; color: var(--texto-3); text-align: center; }

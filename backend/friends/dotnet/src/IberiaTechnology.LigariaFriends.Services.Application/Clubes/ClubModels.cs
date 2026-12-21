@@ -6,6 +6,11 @@ public sealed record ClubPistaDto(Guid Id, string Nombre, string Deporte, bool C
 public sealed record GuardarClubPistaRequest(string? Nombre, string? Deporte, bool Cubierta, int DuracionMin, decimal PrecioHora, double? Latitud, double? Longitud, bool Activa);
 /// <param name="Desde">Hora local «HH:mm»; <paramref name="Hasta"/> admite «24:00».</param>
 public sealed record FranjaDto(int DiaSemana, string Desde, string Hasta, decimal PrecioHora, bool Disponible);
+/// <param name="Dias">Días de la semana a los que aplica: 1 = lunes … 7 = domingo.</param>
+public sealed record TarifaDto(Guid? Id, string Nombre, int[] Dias, string Desde, string Hasta, decimal PrecioHora, bool Disponible);
+public sealed record GuardarTarifasRequest(List<TarifaDto> Tarifas);
+/// <param name="Pistas">Pistas a las que aplicar las tarifas; vacío o nulo = todas las del club.</param>
+public sealed record AplicarTarifasRequest(List<Guid>? Pistas);
 public sealed record ExcepcionDto(Guid Id, DateOnly Fecha, string Desde, string Hasta, bool Disponible, decimal? PrecioHora, string? Motivo);
 public sealed record GuardarExcepcionRequest(DateOnly Fecha, string? Desde, string? Hasta, bool Disponible, decimal? PrecioHora, string? Motivo);
 public sealed record ClubReservaDto(Guid Id, Guid PistaId, string Pista, DateTimeOffset Inicio, DateTimeOffset Fin, decimal Precio, string Origen, string? Cliente);
