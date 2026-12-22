@@ -30,7 +30,7 @@ function cancelar() { a.recuperacion = null; router.replace({ name: 'login' }) }
 <template>
   <div class="fondo" style="min-height: 100dvh; display: grid; place-items: center; padding: 24px">
     <div style="position: absolute; top: 18px; right: 18px; width: 170px"><LanguageSelect compacto /></div>
-    <form class="card col aparece" style="width: min(100%, 440px); padding: 32px; gap: 18px; background: rgba(16,29,25,.8)" @submit.prevent="guardar">
+    <form class="card col aparece" style="width: min(100%, 440px); padding: 32px; gap: 18px" @submit.prevent="guardar">
       <LogoLigaria :tam="46" />
       <div><h2 style="font-size: 26px">Nueva contraseña</h2><p class="sub mt-s">Elige una contraseña de al menos 8 caracteres.</p></div>
       <div class="field"><label>Nueva contraseña</label><input v-model="pass" class="input" type="password" autocomplete="new-password" autofocus /></div>

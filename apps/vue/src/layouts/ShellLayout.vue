@@ -85,10 +85,10 @@ const tiene = computed(() => auth.cargadas)
 </template>
 
 <style scoped>
-.menu { position: sticky; top: 0; align-self: flex-start; height: 100dvh; width: var(--menu-ancho); flex: none; display: flex; flex-direction: column; background: rgba(12, 24, 20, 0.85); backdrop-filter: blur(18px); border-right: 1px solid var(--borde); z-index: 50; }
-.item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; color: var(--texto-2); text-decoration: none; border: 1px solid transparent; transition: .15s; }
-.item:hover { background: var(--cristal-2); color: #fff; text-decoration: none; }
-.item.activo { background: var(--lima-suave); color: var(--lima); border-color: rgba(198, 255, 61, 0.3); }
+.menu { position: sticky; top: 0; align-self: flex-start; height: 100dvh; width: var(--menu-ancho); flex: none; display: flex; flex-direction: column; background: var(--superficie); border-right: 1px solid var(--borde); z-index: 50; }
+.item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; color: var(--texto-2); text-decoration: none; border: 1px solid transparent; transition: .15s; }
+.item:hover { background: var(--cristal-2); color: var(--texto); text-decoration: none; }
+.item.activo { background: var(--lima-suave); color: var(--lima); }
 .barra, .menu-cerrar { display: none; }
 .velo { display: none; }
 main > :deep(*:not(header)) { max-width: 1160px; margin-inline: auto; }
@@ -96,7 +96,7 @@ main > :deep(*:not(header)) { max-width: 1160px; margin-inline: auto; }
   .menu { position: fixed; inset: 0 auto 0 0; transform: translateX(-102%); transition: transform .25s; box-shadow: var(--sombra); background: var(--superficie); }
   .menu.abierto { transform: none; }
   .menu-cerrar { display: inline-flex; }
-  .velo { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .6); z-index: 40; }
-  .barra { display: flex; align-items: center; gap: 10px; padding: 10px 14px; position: sticky; top: 0; z-index: 30; background: rgba(6, 17, 14, .85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
+  .velo { display: block; position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 40; }
+  .barra { display: flex; align-items: center; gap: 10px; padding: 10px 14px; position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, .92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--borde); }
 }
 </style>

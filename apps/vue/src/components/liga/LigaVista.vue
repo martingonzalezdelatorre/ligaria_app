@@ -37,7 +37,7 @@ const situacion = (equipoId: string) => situacionEliminatoria(enc.data.value ?? 
 <template>
   <div class="col gap-l">
     <div class="row wrap">
-      <PillTabs v-model="tab" :tabs="tabs">
+      <PillTabs class="interna" v-model="tab" :tabs="tabs">
         <template #icono="{ tab: t }">
           <Users v-if="t.id === 'equipo'" :size="17" /><CalendarDays v-else-if="t.id === 'calendario'" :size="17" />
           <ListChecks v-else-if="t.id === 'resultados'" :size="17" /><BarChart3 v-else :size="17" />

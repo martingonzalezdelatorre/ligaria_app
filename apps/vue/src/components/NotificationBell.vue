@@ -39,7 +39,7 @@ onUnmounted(() => clearInterval(timer))
   <div style="position: relative">
     <button class="btn icon" aria-label="Notificaciones" @click="abierto = !abierto" style="position: relative">
       <Bell :size="21" />
-      <span v-if="sinLeer" style="position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--lima); color: var(--tinta); font-size: 11px; font-weight: 900; display: grid; place-items: center">{{ sinLeer > 9 ? '9+' : sinLeer }}</span>
+      <span v-if="sinLeer" style="position: absolute; top: 4px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--lima); color: var(--sobre-lima); font-size: 11px; font-weight: 900; display: grid; place-items: center">{{ sinLeer > 9 ? '9+' : sinLeer }}</span>
     </button>
     <template v-if="abierto">
       <div style="position: fixed; inset: 0; z-index: 60" @click="abierto = false" />

@@ -135,10 +135,10 @@ void props
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal-dia { aspect-ratio: 1; border-radius: 12px; border: 1px solid transparent; background: transparent; color: var(--texto-2); font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; transition: .15s; }
 .cal-dia:hover { background: var(--cristal-2); }
-.cal-dia.hoy { border-color: rgba(198, 255, 61, .5); color: #fff; }
-.cal-dia.sel { background: var(--lima); color: var(--tinta); }
+.cal-dia.hoy { border-color: rgba(37, 99, 235, .5); color: var(--texto); }
+.cal-dia.sel { background: var(--lima); color: var(--sobre-lima); }
 .puntos { display: flex; gap: 3px; height: 6px; }
 .puntos i, .leyenda { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: var(--lima); }
 .puntos i.entreno, .leyenda.entreno { background: var(--menta); }
-.cal-dia.sel .puntos i { background: var(--tinta); }
+.cal-dia.sel .puntos i { background: var(--sobre-lima); }
 </style>

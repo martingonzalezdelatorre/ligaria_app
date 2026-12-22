@@ -50,7 +50,7 @@ async function playoff() {
       <button class="btn" style="align-self: flex-start" :disabled="ocupado || !puedeGenerar" @click="generar"><CalendarPlus :size="17" /> Generar calendario</button>
     </div>
 
-    <div v-if="mixto && hay && !hayElim && fasesLigaTerminada" class="card col" style="border-color: rgba(198,255,61,.4)">
+    <div v-if="mixto && hay && !hayElim && fasesLigaTerminada" class="card col" style="border-color: rgba(37, 99, 235, .4)">
       <div class="row"><span class="avatar"><Swords :size="19" /></span><div class="grow"><h3>Fase final</h3><p class="sub small">La fase de liga ha terminado. Genera el cuadro eliminatorio con los mejores de cada grupo.</p></div></div>
       <div class="form-grid"><div class="field"><label>Clasifican por grupo</label><input v-model.number="f.clasifican" class="input" type="number" min="1" /></div></div>
       <button class="btn" style="align-self: flex-start" :disabled="ocupado" @click="playoff">Generar fase final</button>

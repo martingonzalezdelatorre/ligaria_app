@@ -99,7 +99,7 @@ const ganaVis = computed(() => !!e.value && tieneMarcador(e.value) && e.value.pa
 <style scoped>
 .marcador-grande { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
 .eq { font-size: clamp(17px, 2.6vw, 26px); font-weight: 800; color: var(--texto-2); letter-spacing: -.03em; }
-.eq.gana { color: #fff; }
+.eq.gana { color: var(--texto); }
 .res { font-size: clamp(36px, 6vw, 62px); font-weight: 900; letter-spacing: -.05em; color: var(--lima); font-variant-numeric: tabular-nums; }
 .vs { color: var(--texto-3); font-size: 22px; }
 </style>

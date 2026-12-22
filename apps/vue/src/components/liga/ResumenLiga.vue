@@ -12,7 +12,7 @@ const pct = computed(() => (r.value.total ? Math.round((r.value.jugados / r.valu
   <div class="card col">
     <div class="row between"><strong>Progreso de la liga</strong><span class="chip">{{ pct }}%</span></div>
     <div style="height: 10px; border-radius: 6px; background: var(--superficie-3); overflow: hidden">
-      <div :style="{ width: pct + '%', height: '100%', background: 'linear-gradient(90deg,#c6ff3d,#14c79a)', transition: 'width .5s' }" />
+      <div :style="{ width: pct + '%', height: '100%', background: 'var(--lima)', transition: 'width .5s' }" />
     </div>
     <div class="row sub"><span>{{ r.jugados }} jugados</span><span>·</span><span>{{ r.pendientes }} pendientes</span></div>
     <template v-for="c in r.categorias" :key="c.categoria">

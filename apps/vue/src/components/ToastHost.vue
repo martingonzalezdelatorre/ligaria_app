@@ -6,8 +6,8 @@ const ui = useUi()
 <template>
   <div class="toasts" aria-live="polite">
     <div v-for="t in ui.toasts" :key="t.id" class="toast" :class="t.tipo">
-      <CheckCircle2 v-if="t.tipo === 'ok'" :size="18" color="#c6ff3d" />
-      <AlertCircle v-else-if="t.tipo === 'error'" :size="18" color="#ff6b6b" />
+      <CheckCircle2 v-if="t.tipo === 'ok'" :size="18" color="var(--menta)" />
+      <AlertCircle v-else-if="t.tipo === 'error'" :size="18" color="var(--rojo)" />
       <Info v-else :size="18" />
       <span>{{ t.texto }}</span>
     </div>

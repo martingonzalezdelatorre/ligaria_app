@@ -25,7 +25,7 @@ const jugados = computed(() => (datos.data.value?.encs ?? []).filter(confirmado)
   <AsyncBlock :cargando="datos.cargando.value" :error="datos.error.value" :tiene="!!datos.data.value" @reintentar="datos.recargar">
     <EmptyState v-if="!datos.data.value?.encs.length" texto="No hay partidos programados para tus equipos"><template #icono><CalendarClock :size="40" /></template></EmptyState>
     <div v-else class="col gap-l">
-      <section v-if="proximo"><h2 style="margin-bottom: 10px">Próximo partido</h2><div class="card flat" style="border-color: rgba(198,255,61,.4)"><EncuentroItem :e="proximo" :mios="datos.data.value!.mios" /></div></section>
+      <section v-if="proximo"><h2 style="margin-bottom: 10px">Próximo partido</h2><div class="card flat" style="border-color: rgba(37, 99, 235, .4)"><EncuentroItem :e="proximo" :mios="datos.data.value!.mios" /></div></section>
       <section v-if="pendientes.length"><h2 style="margin-bottom: 10px">Pendientes</h2><div class="card flat list"><EncuentroItem v-for="e in pendientes" :key="e.encuentroId" :e="e" :mios="datos.data.value!.mios" /></div></section>
       <section v-if="jugados.length"><h2 style="margin-bottom: 10px">Últimos resultados</h2><div class="card flat list"><EncuentroItem v-for="e in jugados" :key="e.encuentroId" :e="e" :mios="datos.data.value!.mios" /></div></section>
     </div>

@@ -1,7 +1,7 @@
 # Ligaria IA · versión Vue
 
 Recreación de la app Flutter `apps/ligariaia` con **Vue 3.5 + Vite 8 + TypeScript + Pinia + Vue Router**.
-Usa la misma API .NET (`backend/ligariaia`) y el mismo diseño oscuro con lima eléctrico, sin librerías de UI.
+Usa la misma API .NET (`backend/ligariaia`) y un diseño claro en azul, a juego con la web de clubes, sin librerías de UI.
 
 ## Arrancar
 

@@ -18,7 +18,7 @@ const orden = computed(() => [...bloques].sort((a, b) => Number(mios.value.has(b
   <div class="pagina" style="padding-top: 26px">
     <PageHeader titulo="Tutorial" sub="Una guía rápida según tu papel en Ligaria." />
     <div class="grid c2">
-      <div v-for="b in orden" :key="b.rol" class="card col" :style="{ borderColor: mios.has(b.rol as any) ? 'rgba(198,255,61,.45)' : undefined }">
+      <div v-for="b in orden" :key="b.rol" class="card col" :style="{ borderColor: mios.has(b.rol as any) ? 'rgba(37, 99, 235, .45)' : undefined }">
         <div class="row"><span class="avatar"><component :is="b.icono" :size="20" /></span><h3 class="grow">{{ b.t }}</h3><span v-if="mios.has(b.rol as any)" class="chip"><ShieldCheck :size="12" /> Tu rol</span></div>
         <ol class="col gap-s" style="margin: 0; padding-left: 20px"><li v-for="p in b.pasos" :key="p" class="sub">{{ p }}</li></ol>
       </div>

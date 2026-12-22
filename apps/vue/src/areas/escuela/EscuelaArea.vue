@@ -32,13 +32,13 @@ const plegado = ref(false)
 
 <template>
   <div class="col gap-l">
-    <div v-if="pasos.length && hechos < pasos.length" class="card col aparece" style="border-color: rgba(198,255,61,.3)">
+    <div v-if="pasos.length && hechos < pasos.length" class="card col aparece" style="border-color: rgba(37, 99, 235, .3)">
       <button class="row" style="background: none; border: 0; padding: 0; text-align: left" @click="plegado = !plegado">
         <strong class="grow" style="font-size: 17px">Primeros pasos · {{ hechos }}/{{ pasos.length }}</strong><ChevronDown :size="20" :style="{ transform: plegado ? 'rotate(180deg)' : '', transition: '.2s' }" /></button>
       <div style="height: 8px; border-radius: 4px; background: var(--superficie-3); overflow: hidden"><div :style="{ width: (hechos / pasos.length) * 100 + '%', height: '100%', background: 'var(--lima)', transition: 'width .4s' }" /></div>
       <div v-if="!plegado" class="col gap-s">
         <button v-for="p in pasos" :key="p.t" class="row" style="background: none; border: 0; text-align: left; padding: 6px 0" @click="tab = p.tab">
-          <span class="avatar round" :style="{ width: '26px', height: '26px', background: p.hecho ? 'var(--lima)' : 'var(--cristal)', color: p.hecho ? 'var(--tinta)' : 'var(--texto-3)' }"><Check v-if="p.hecho" :size="15" /><Circle v-else :size="12" /></span>
+          <span class="avatar round" :style="{ width: '26px', height: '26px', background: p.hecho ? 'var(--lima)' : 'var(--cristal)', color: p.hecho ? 'var(--sobre-lima)' : 'var(--texto-3)' }"><Check v-if="p.hecho" :size="15" /><Circle v-else :size="12" /></span>
           <span :class="{ muted: p.hecho }" :style="{ textDecoration: p.hecho ? 'line-through' : 'none' }">{{ p.t }}</span>
         </button>
       </div>

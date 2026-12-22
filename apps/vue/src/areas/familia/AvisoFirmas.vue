@@ -27,7 +27,7 @@ void aceptado
 
 <template>
   <div v-if="lista.length" class="avisos row wrap aparece">
-    <span class="avatar" style="color: var(--naranja); background: rgba(255,138,61,.14); border-color: rgba(255,138,61,.4)"><FileSignature :size="20" /></span>
+    <span class="avatar" style="color: var(--naranja); background: rgba(217, 88, 43, .14); border-color: rgba(217, 88, 43, .4)"><FileSignature :size="20" /></span>
     <div class="grow"><div class="strong">Tienes {{ lista.length }} documento{{ lista.length > 1 ? 's' : '' }} pendiente{{ lista.length > 1 ? 's' : '' }} de firma</div><div class="small sub">Tu escuela necesita tu aceptación para continuar.</div></div>
     <button class="btn s" @click="abierto = true">Revisar y firmar</button>
   </div>

@@ -5,7 +5,7 @@ defineEmits<{ reintentar: [] }>()
 </script>
 <template>
   <div v-if="error && !tiene" class="estado">
-    <div class="medallon" style="color: var(--rojo); background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.3)"><AlertTriangle :size="36" /></div>
+    <div class="medallon" style="color: var(--rojo); background: rgba(217, 45, 45, .12); border-color: rgba(217, 45, 45, .3)"><AlertTriangle :size="36" /></div>
     <p>{{ error }}</p>
     <button class="btn outline" @click="$emit('reintentar')">Reintentar</button>
   </div>

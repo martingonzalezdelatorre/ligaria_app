@@ -20,12 +20,12 @@ function abrir() { router.push({ name: 'partido', params: { encuentroId: props.e
   <div class="list-item click" @click="abrir" style="flex-wrap: wrap">
     <div class="grow col gap-s" style="min-width: 220px">
       <div class="row" style="gap: 10px">
-        <span class="grow ellipsis" :class="{ strong: ganaLocal || miLocal }" :style="{ color: miLocal ? 'var(--lima)' : ganaLocal ? '#fff' : 'var(--texto-2)' }">{{ e.local }}</span>
-        <span class="marcador" :style="{ color: ganaLocal ? 'var(--lima)' : '#fff' }">{{ tieneMarcador(e) ? e.partidosLocal : '' }}</span>
+        <span class="grow ellipsis" :class="{ strong: ganaLocal || miLocal }" :style="{ color: miLocal ? 'var(--lima)' : ganaLocal ? 'var(--texto)' : 'var(--texto-2)' }">{{ e.local }}</span>
+        <span class="marcador" :style="{ color: ganaLocal ? 'var(--lima)' : 'var(--texto)' }">{{ tieneMarcador(e) ? e.partidosLocal : '' }}</span>
       </div>
       <div class="row" style="gap: 10px">
-        <span class="grow ellipsis" :class="{ strong: ganaVis || miVis }" :style="{ color: miVis ? 'var(--lima)' : ganaVis ? '#fff' : 'var(--texto-2)' }">{{ e.visitante }}</span>
-        <span class="marcador" :style="{ color: ganaVis ? 'var(--lima)' : '#fff' }">{{ tieneMarcador(e) ? e.partidosVisitante : '' }}</span>
+        <span class="grow ellipsis" :class="{ strong: ganaVis || miVis }" :style="{ color: miVis ? 'var(--lima)' : ganaVis ? 'var(--texto)' : 'var(--texto-2)' }">{{ e.visitante }}</span>
+        <span class="marcador" :style="{ color: ganaVis ? 'var(--lima)' : 'var(--texto)' }">{{ tieneMarcador(e) ? e.partidosVisitante : '' }}</span>
       </div>
     </div>
     <div class="col gap-s" style="align-items: flex-end; min-width: 120px">

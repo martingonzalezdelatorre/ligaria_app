@@ -21,7 +21,7 @@ async function enviar() {
 <template>
   <div class="fondo" style="min-height: 100dvh; display: grid; place-items: center; padding: 24px">
     <div style="position: absolute; top: 18px; right: 18px; width: 170px"><LanguageSelect compacto /></div>
-    <div class="card col aparece" style="width: min(100%, 440px); padding: 32px; gap: 18px; background: rgba(16,29,25,.8)">
+    <div class="card col aparece" style="width: min(100%, 440px); padding: 32px; gap: 18px">
       <LogoLigaria :tam="46" />
       <template v-if="!enviado">
         <div><h2 style="font-size: 26px">Recuperar contraseña</h2><p class="sub mt-s">Te enviaremos un enlace por correo para elegir una nueva.</p></div>

@@ -16,6 +16,6 @@ const aviso = computed(() => elegirAviso(data.value ?? []))
   </div>
 </template>
 <style scoped>
-.aviso { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; background: rgba(198, 255, 61, .12); color: var(--lima); border-bottom: 1px solid var(--borde); }
-.aviso.urgente { background: rgba(255, 90, 90, .16); color: #ffb4b4; }
+.aviso { display: flex; align-items: center; gap: 10px; padding: 10px 16px; font-weight: 600; font-size: 14px; background: rgba(37, 99, 235, .12); color: var(--lima); border-bottom: 1px solid var(--borde); }
+.aviso.urgente { background: rgba(217, 45, 45, .16); color: var(--rojo); }
 </style>
