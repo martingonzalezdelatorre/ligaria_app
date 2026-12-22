@@ -165,7 +165,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final perts = ref.watch(pertenenciasProvider);
     return perts.when(
-      loading: () => const PantallaCarga(nombre: 'Ligaria IA'),
+      loading: () =>
+          const PantallaCarga(nombre: 'Ligaria IA', paleta: PaletaClara.azul),
       error: (e, _) => Scaffold(
         appBar: _barra(context, 'Ligaria'),
         body: AsyncView<void>(

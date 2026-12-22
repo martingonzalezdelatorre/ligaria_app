@@ -32,7 +32,7 @@ class _DemoApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
     title: 'Ligaria (demo)',
     debugShowCheckedModeBanner: false,
-    theme: temaClaro(),
+    theme: temaClaro(paleta: PaletaClara.azul),
     darkTheme: temaOscuro(),
     themeMode: ref.watch(themeModeProvider),
     locale: ref.watch(idiomaProvider),

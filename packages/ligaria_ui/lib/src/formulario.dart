@@ -98,7 +98,7 @@ class HojaFormulario extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(icono, color: tinta, size: 28),
+                child: Icon(icono, color: sobreAcentoDe(context), size: 28),
               ),
               const SizedBox(width: 16),
               Expanded(

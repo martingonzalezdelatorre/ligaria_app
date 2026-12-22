@@ -138,11 +138,12 @@ class PestanasPildora extends StatelessWidget implements PreferredSizeWidget {
           color: Theme.of(context).colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(999),
           boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .3),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
+            if (!esPlana(context))
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .3),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
           ],
         ),
         child: TabBar(

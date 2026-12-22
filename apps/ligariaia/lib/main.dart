@@ -12,7 +12,7 @@ import 'core/router.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Pantalla de carga inmediata mientras se recupera la sesión guardada.
-  runApp(const AppCargaInicial(nombre: 'Ligaria IA'));
+  runApp(const AppCargaInicial(nombre: 'Ligaria IA', paleta: PaletaClara.azul));
   final api = ApiClient();
   await api.cargar();
   // Si venimos del enlace de «recuperar contraseña» (?email=…&token=…), lo recordamos.
@@ -45,7 +45,7 @@ class LigariaApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Ligaria',
       debugShowCheckedModeBanner: false,
-      theme: temaClaro(),
+      theme: temaClaro(paleta: PaletaClara.azul),
       darkTheme: temaOscuro(),
       themeMode: ref.watch(themeModeProvider),
       locale: ref.watch(idiomaProvider),

@@ -712,7 +712,7 @@ class _Cabecera extends StatelessWidget {
             ),
             child: Icon(
               edita ? Icons.edit_rounded : Icons.emoji_events_rounded,
-              color: tinta,
+              color: sobreAcentoDe(context),
               size: 30,
             ),
           ),

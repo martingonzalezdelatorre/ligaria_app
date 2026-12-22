@@ -105,11 +105,13 @@ class _AreaTabsState extends State<AreaTabs> {
         child: Container(
           margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
           decoration: BoxDecoration(
-            color: cs.surfaceContainerHigh,
+            color: esPlana(context) ? Colors.white : cs.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: .4),
+                color: Colors.black.withValues(
+                  alpha: esPlana(context) ? .12 : .4,
+                ),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -275,6 +277,7 @@ class _PildorasState extends State<_Pildoras> {
     final cs = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final plana = esPlana(context);
     final relleno = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -288,26 +291,28 @@ class _PildorasState extends State<_Pildoras> {
           scrollDirection: Axis.horizontal,
           child: Container(
             padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: oscuro
-                  ? cs.surfaceContainerHigh
-                  : Colors.white.withValues(alpha: .92),
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(
-                color: oscuro
-                    ? Colors.white.withValues(alpha: .08)
-                    : cs.primary.withValues(alpha: .12),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: oscuro
-                      ? Colors.black.withValues(alpha: .3)
-                      : cs.primary.withValues(alpha: .10),
-                  blurRadius: 22,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
+            decoration: plana
+                ? null
+                : BoxDecoration(
+                    color: oscuro
+                        ? cs.surfaceContainerHigh
+                        : Colors.white.withValues(alpha: .92),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: oscuro
+                          ? Colors.white.withValues(alpha: .08)
+                          : cs.primary.withValues(alpha: .12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: oscuro
+                            ? Colors.black.withValues(alpha: .3)
+                            : cs.primary.withValues(alpha: .10),
+                        blurRadius: 22,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
             child: Row(
               children: [
                 for (var i = 0; i < secciones.length; i++)
@@ -327,19 +332,32 @@ class _PildorasState extends State<_Pildoras> {
                             horizontal: 18,
                             vertical: 10,
                           ),
-                          decoration: BoxDecoration(
-                            gradient: i == indice ? relleno : null,
-                            borderRadius: BorderRadius.circular(999),
-                            boxShadow: i == indice
-                                ? [
-                                    BoxShadow(
-                                      color: cs.primary.withValues(alpha: .34),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 5),
+                          decoration: plana
+                              ? BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      width: 2,
+                                      color: i == indice
+                                          ? cs.primary
+                                          : Colors.transparent,
                                     ),
-                                  ]
-                                : null,
-                          ),
+                                  ),
+                                )
+                              : BoxDecoration(
+                                  gradient: i == indice ? relleno : null,
+                                  borderRadius: BorderRadius.circular(999),
+                                  boxShadow: i == indice
+                                      ? [
+                                          BoxShadow(
+                                            color: cs.primary.withValues(
+                                              alpha: .34,
+                                            ),
+                                            blurRadius: 14,
+                                            offset: const Offset(0, 5),
+                                          ),
+                                        ]
+                                      : null,
+                                ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -350,7 +368,7 @@ class _PildorasState extends State<_Pildoras> {
                                     : secciones[i].icono,
                                 size: 18,
                                 color: i == indice
-                                    ? cs.onPrimary
+                                    ? (plana ? cs.primary : cs.onPrimary)
                                     : cs.onSurfaceVariant,
                               ),
                               const SizedBox(width: 8),
@@ -361,7 +379,7 @@ class _PildorasState extends State<_Pildoras> {
                                       ? FontWeight.w800
                                       : FontWeight.w600,
                                   color: i == indice
-                                      ? cs.onPrimary
+                                      ? (plana ? cs.primary : cs.onPrimary)
                                       : cs.onSurfaceVariant,
                                 ),
                               ),

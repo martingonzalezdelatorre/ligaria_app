@@ -10,7 +10,15 @@ import 'theme.dart';
 ///
 /// Respeta «reducir movimiento» del sistema: en ese caso se muestra quieto.
 class Cargando extends StatefulWidget {
-  const Cargando({super.key, this.tam = 64, this.etiqueta = 'Cargando'});
+  const Cargando({
+    super.key,
+    this.tam = 64,
+    this.etiqueta = 'Cargando',
+    this.color,
+  });
+
+  /// Color único del aro; por defecto, el degradado de marca (o el primario en una paleta plana).
+  final Color? color;
 
   /// Lado del indicador (el aro ocupa todo el cuadrado).
   final double tam;
@@ -49,6 +57,9 @@ class _CargandoState extends State<Cargando>
   Widget build(BuildContext context) {
     final tam = widget.tam;
     final radioBola = tam * .19;
+    final unico =
+        widget.color ??
+        (esPlana(context) ? PaletaClara.de(context).primario : null);
     return Semantics(
       label: widget.etiqueta,
       liveRegion: true,
@@ -71,7 +82,10 @@ class _CargandoState extends State<Cargando>
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  CustomPaint(size: Size.square(tam), painter: _AroPainter(t)),
+                  CustomPaint(
+                    size: Size.square(tam),
+                    painter: _AroPainter(t, unico ?? menta, unico ?? lima),
+                  ),
                   CustomPaint(
                     size: Size.square(tam),
                     painter: _SombraPainter(
@@ -106,8 +120,9 @@ class _CargandoState extends State<Cargando>
 }
 
 class _AroPainter extends CustomPainter {
-  _AroPainter(this.t);
+  _AroPainter(this.t, this.medio, this.fin);
   final double t;
+  final Color medio, fin;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -130,7 +145,7 @@ class _AroPainter extends CustomPainter {
 
     final degradado = SweepGradient(
       endAngle: arco,
-      colors: [lima.withValues(alpha: 0), menta, lima],
+      colors: [fin.withValues(alpha: 0), medio, fin],
       stops: const [0, .6, 1],
       transform: GradientRotation(giro),
     ).createShader(rect);
@@ -146,7 +161,7 @@ class _AroPainter extends CustomPainter {
         ..strokeWidth = grosor * 1.7
         ..shader = degradado
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, grosor * .9)
-        ..color = lima.withValues(alpha: .6),
+        ..color = fin.withValues(alpha: .6),
     );
     // Trazo nítido.
     canvas.drawArc(
@@ -163,7 +178,8 @@ class _AroPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AroPainter old) => old.t != t;
+  bool shouldRepaint(_AroPainter old) =>
+      old.t != t || old.medio != medio || old.fin != fin;
 }
 
 class _SombraPainter extends CustomPainter {
@@ -201,7 +217,15 @@ const verdeCargaOscuro = Color(0xFF07503F);
 /// Necesita un `Theme` y `Directionality` por encima (cualquier `MaterialApp`); para usarla antes de
 /// que exista la app, véase [AppCargaInicial].
 class PantallaCarga extends StatefulWidget {
-  const PantallaCarga({super.key, this.nombre = 'Ligaria', this.mensaje});
+  const PantallaCarga({
+    super.key,
+    this.nombre = 'Ligaria',
+    this.mensaje,
+    this.paleta = PaletaClara.salvia,
+  });
+
+  /// Colores de la app: verde con destellos en salvia, azul liso en una paleta plana.
+  final PaletaClara paleta;
 
   /// Nombre de la app (p. ej. «Ligaria Friends»); el mensaje por defecto es «Cargando [nombre]».
   final String nombre;
@@ -241,17 +265,33 @@ class _PantallaCargaState extends State<PantallaCarga>
     final tema = Theme.of(context);
     final texto = widget.mensaje ?? 'Cargando ${widget.nombre}';
     return Scaffold(
-      backgroundColor: verdeCargaOscuro,
+      backgroundColor: widget.paleta.plana
+          ? widget.paleta.primarioFuerte
+          : verdeCargaOscuro,
       body: Stack(
         fit: StackFit.expand,
         children: [
-          RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (_, _) =>
-                  CustomPaint(painter: _FondoVerdePainter(_c.value)),
+          if (widget.paleta.plana)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    widget.paleta.primario,
+                    widget.paleta.primarioFuerte,
+                  ],
+                ),
+              ),
+            )
+          else
+            RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (_, _) =>
+                    CustomPaint(painter: _FondoVerdePainter(_c.value)),
+              ),
             ),
-          ),
           SafeArea(
             child: Center(
               child: Aparece(
@@ -261,7 +301,10 @@ class _PantallaCargaState extends State<PantallaCarga>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Cargando(tam: 140),
+                      Cargando(
+                        tam: 140,
+                        color: widget.paleta.plana ? Colors.white : null,
+                      ),
                       const SizedBox(height: 32),
                       Text(
                         texto,
@@ -276,7 +319,10 @@ class _PantallaCargaState extends State<PantallaCarga>
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _Puntos(animation: _c),
+                      _Puntos(
+                        animation: _c,
+                        color: widget.paleta.plana ? Colors.white : lima,
+                      ),
                     ],
                   ),
                 ),
@@ -291,7 +337,8 @@ class _PantallaCargaState extends State<PantallaCarga>
 
 /// Tres puntos lima que se encienden en onda bajo el mensaje.
 class _Puntos extends StatelessWidget {
-  const _Puntos({required this.animation});
+  const _Puntos({required this.animation, this.color = lima});
+  final Color color;
   final Animation<double> animation;
 
   @override
@@ -307,7 +354,7 @@ class _Puntos extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: lima.withValues(
+              color: color.withValues(
                 alpha:
                     .3 +
                     .7 *
@@ -383,7 +430,9 @@ class AppCargaInicial extends StatelessWidget {
     super.key,
     this.nombre = 'Ligaria',
     this.acento = acentoNaranja,
+    this.paleta = PaletaClara.salvia,
   });
+  final PaletaClara paleta;
   final String nombre;
   final Color acento;
 
@@ -393,6 +442,6 @@ class AppCargaInicial extends StatelessWidget {
     theme: temaOscuro(acento: acento),
     darkTheme: temaOscuro(acento: acento),
     themeMode: ThemeMode.dark,
-    home: PantallaCarga(nombre: nombre),
+    home: PantallaCarga(nombre: nombre, paleta: paleta),
   );
 }

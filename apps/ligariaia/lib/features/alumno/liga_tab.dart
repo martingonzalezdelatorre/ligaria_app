@@ -105,6 +105,9 @@ class _LigaTabState extends ConsumerState<LigaTab> {
                                 ? Icons.sports_tennis
                                 : Icons.sports_tennis_outlined,
                             size: 18,
+                            color: l.id == actual.id
+                                ? Theme.of(context).colorScheme.onPrimary
+                                : null,
                           ),
                           selectedColor: Theme.of(context).colorScheme.primary,
                           labelStyle: TextStyle(
@@ -509,11 +512,15 @@ class ResumenLiga extends ConsumerWidget {
           )
         : null;
 
+    // Texto sobre la tarjeta destacada: blanco en azul, tinta en salvia y en oscuro.
+    final sobre = tema.brightness == Brightness.light
+        ? PaletaClara.de(context).sobreAcento
+        : tinta;
     Widget dato(String valor, String etiqueta, {IconData? icono}) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: tinta.withValues(alpha: .12),
+          color: sobre.withValues(alpha: .12),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -522,7 +529,7 @@ class ResumenLiga extends ConsumerWidget {
             Text(
               etiqueta,
               style: tema.textTheme.labelSmall?.copyWith(
-                color: tinta.withValues(alpha: .7),
+                color: sobre.withValues(alpha: .7),
                 letterSpacing: .4,
               ),
             ),
@@ -532,7 +539,7 @@ class ResumenLiga extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: tema.textTheme.titleLarge?.copyWith(
-                color: tinta,
+                color: sobre,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -553,15 +560,16 @@ class ResumenLiga extends ConsumerWidget {
           colors: [
             acentoDe(context),
             tema.brightness == Brightness.light
-                ? acentoClaroSuave
+                ? PaletaClara.de(context).acentoSuave
                 : const Color(0xFF5FE08A),
           ],
         ),
         boxShadow: [
-          BoxShadow(
-            color: acentoDe(context).withValues(alpha: .28),
-            blurRadius: 36,
-          ),
+          if (!esPlana(context))
+            BoxShadow(
+              color: acentoDe(context).withValues(alpha: .28),
+              blurRadius: 36,
+            ),
         ],
       ),
       child: Stack(
@@ -581,7 +589,7 @@ class ResumenLiga extends ConsumerWidget {
                   children: [
                     Insignia(
                       etiquetaEstadoLiga(liga.estado),
-                      color: tinta,
+                      color: sobre,
                       icono: Icons.bolt,
                     ),
                     if (liga.deporte != null) ...[
@@ -589,7 +597,7 @@ class ResumenLiga extends ConsumerWidget {
                       Text(
                         nombreDeporte(liga.deporte),
                         style: tema.textTheme.labelLarge?.copyWith(
-                          color: tinta.withValues(alpha: .75),
+                          color: sobre.withValues(alpha: .75),
                         ),
                       ),
                     ],
@@ -600,7 +608,7 @@ class ResumenLiga extends ConsumerWidget {
                   Text(
                     liga.nombre,
                     style: tema.textTheme.headlineSmall?.copyWith(
-                      color: tinta,
+                      color: sobre,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
                     ),
@@ -637,7 +645,7 @@ class ResumenLiga extends ConsumerWidget {
                             miEquipo.equipo,
                             overflow: TextOverflow.ellipsis,
                             style: tema.textTheme.titleMedium?.copyWith(
-                              color: tinta,
+                              color: sobre,
                             ),
                           ),
                         ),
@@ -676,7 +684,7 @@ class ResumenLiga extends ConsumerWidget {
                           ),
                           decoration: BoxDecoration(
                             color: tema.brightness == Brightness.light
-                                ? primarioClaro
+                                ? PaletaClara.de(context).primarioFuerte
                                 : tinta,
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -776,7 +784,9 @@ class _FilaEquipo extends StatelessWidget {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: tema.brightness == Brightness.light ? primarioClaro : tinta,
+        color: tema.brightness == Brightness.light
+            ? PaletaClara.de(context).primarioFuerte
+            : tinta,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(

@@ -29,6 +29,12 @@ class AccionMenu {
   final Key? clave;
 }
 
+/// Texto e iconos del panel: oscuros sobre el panel blanco (paleta plana), blancos sobre el degradado.
+Color _sobrePanel(BuildContext c, double alfa) =>
+    (esPlana(c) ? PaletaClara.de(c).tinta : Colors.white).withValues(
+      alpha: alfa,
+    );
+
 /// Menú lateral de escritorio / web: un panel flotante con la marca, las áreas como tarjetas y, al pie,
 /// ayuda y cuenta. Con [extendido] muestra iconos y textos; sin él, solo los iconos (con tooltip).
 class MenuLateral extends StatelessWidget {
@@ -56,31 +62,39 @@ class MenuLateral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final radio = BorderRadius.circular(28);
+    final plana = esPlana(context);
+    final radio = BorderRadius.circular(plana ? 0 : 28);
     final arriba = Color.lerp(cs.primary, Colors.black, .38)!;
     final abajo = Color.lerp(cs.primary, Colors.black, .72)!;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+      padding: plana
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(12, 12, 0, 12),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
         width: extendido ? _anchoExtendido : _anchoCompacto,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [arriba, abajo],
-          ),
-          borderRadius: radio,
-          border: Border.all(color: Colors.white.withValues(alpha: .08)),
-          boxShadow: [
-            BoxShadow(
-              color: arriba.withValues(alpha: .35),
-              blurRadius: 34,
-              offset: const Offset(0, 14),
-            ),
-          ],
-        ),
+        decoration: plana
+            ? BoxDecoration(
+                color: Colors.white,
+                border: Border(right: BorderSide(color: cs.outlineVariant)),
+              )
+            : BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [arriba, abajo],
+                ),
+                borderRadius: radio,
+                border: Border.all(color: Colors.white.withValues(alpha: .08)),
+                boxShadow: [
+                  BoxShadow(
+                    color: arriba.withValues(alpha: .35),
+                    blurRadius: 34,
+                    offset: const Offset(0, 14),
+                  ),
+                ],
+              ),
         child: ClipRRect(
           borderRadius: radio,
           child: Column(
@@ -106,7 +120,7 @@ class MenuLateral extends StatelessWidget {
                           subtitulo: entradas[i].subtitulo,
                           seleccionado: i == seleccionada,
                           compacto: !extendido,
-                          sobreOscuro: true,
+                          sobreOscuro: !plana,
                           onTap: () => onSeleccion(i),
                         ),
                       ),
@@ -122,12 +136,12 @@ class MenuLateral extends StatelessWidget {
   }
 
   /// La campana hereda el color claro del panel oscuro.
-  Widget? get _campanaClara => campana == null
+  Widget? _campanaClara(BuildContext context) => campana == null
       ? null
       : IconButtonTheme(
           data: IconButtonThemeData(
             style: IconButton.styleFrom(
-              foregroundColor: Colors.white.withValues(alpha: .9),
+              foregroundColor: _sobrePanel(context, .9),
             ),
           ),
           child: campana!,
@@ -143,7 +157,7 @@ class MenuLateral extends StatelessWidget {
             const LogoLigaria(tam: 42),
             if (campana != null) ...[
               const SizedBox(height: 10),
-              _campanaClara!,
+              _campanaClara(context)!,
             ],
           ],
         ),
@@ -159,13 +173,13 @@ class MenuLateral extends StatelessWidget {
             child: Text(
               'Ligaria',
               style: tema.textTheme.titleLarge?.copyWith(
-                color: Colors.white,
+                color: _sobrePanel(context, 1),
                 fontWeight: FontWeight.w900,
                 letterSpacing: -.6,
               ),
             ),
           ),
-          ?_campanaClara,
+          ?_campanaClara(context),
         ],
       ),
     );
@@ -174,9 +188,7 @@ class MenuLateral extends StatelessWidget {
   Widget _pie(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: .12)),
-        ),
+        border: Border(top: BorderSide(color: _sobrePanel(context, .12))),
       ),
       padding: EdgeInsets.fromLTRB(
         extendido ? 12 : 10,
@@ -197,7 +209,7 @@ class MenuLateral extends StatelessWidget {
                       child: IconButton(
                         key: a.clave,
                         icon: Icon(a.icono),
-                        color: Colors.white.withValues(alpha: .85),
+                        color: _sobrePanel(context, .85),
                         onPressed: a.onTap,
                       ),
                     ),
@@ -219,7 +231,7 @@ class _AccionExtendida extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         key: accion.clave,
-        hoverColor: Colors.white.withValues(alpha: .08),
+        hoverColor: _sobrePanel(context, .08),
         borderRadius: BorderRadius.circular(16),
         onTap: accion.onTap,
         child: Padding(
@@ -228,8 +240,12 @@ class _AccionExtendida extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 17,
-                backgroundColor: Colors.white.withValues(alpha: .12),
-                child: Icon(accion.icono, size: 18, color: Colors.white),
+                backgroundColor: _sobrePanel(context, .08),
+                child: Icon(
+                  accion.icono,
+                  size: 18,
+                  color: _sobrePanel(context, .9),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -241,7 +257,9 @@ class _AccionExtendida extends StatelessWidget {
                       accion.etiqueta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: tema.labelLarge?.copyWith(color: Colors.white),
+                      style: tema.labelLarge?.copyWith(
+                        color: _sobrePanel(context, 1),
+                      ),
                     ),
                     if (accion.detalle != null)
                       Text(
@@ -249,7 +267,7 @@ class _AccionExtendida extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: tema.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: .62),
+                          color: _sobrePanel(context, .62),
                         ),
                       ),
                   ],
@@ -297,24 +315,30 @@ class ItemMenu extends StatelessWidget {
         Color.lerp(cs.primary, acentoSuaveDe(context), .35)!,
       ],
     );
+    final plana = !sobreOscuro && esPlana(context);
+    final sobreSeleccion = plana ? cs.primary : cs.onPrimary;
     final texto = sobreOscuro
         ? Colors.white.withValues(alpha: seleccionado ? 1 : .88)
-        : (seleccionado ? cs.onPrimary : cs.onSurface);
+        : (seleccionado ? sobreSeleccion : cs.onSurface);
     final tenue = sobreOscuro
         ? Colors.white.withValues(alpha: seleccionado ? .78 : .58)
         : (seleccionado
-              ? cs.onPrimary.withValues(alpha: .8)
+              ? sobreSeleccion.withValues(alpha: .8)
               : cs.onSurfaceVariant);
     final cajaColor = sobreOscuro
         ? (seleccionado ? menta : Colors.white.withValues(alpha: .1))
         : (seleccionado
-              ? cs.onPrimary.withValues(alpha: .2)
+              ? sobreSeleccion.withValues(alpha: plana ? .12 : .2)
               : (claro
-                    ? cs.primaryContainer.withValues(alpha: .65)
+                    ? (plana
+                          ? cs.surfaceContainerHigh
+                          : cs.primaryContainer.withValues(alpha: .65))
                     : cs.surfaceContainerHighest));
     final iconoColor = sobreOscuro
         ? (seleccionado ? tinta : Colors.white.withValues(alpha: .88))
-        : (seleccionado ? cs.onPrimary : cs.primary);
+        : (seleccionado
+              ? sobreSeleccion
+              : (plana ? cs.onSurfaceVariant : cs.primary));
     final caja = Container(
       width: 40,
       height: 40,
@@ -380,7 +404,8 @@ class ItemMenu extends StatelessWidget {
                   ? const EdgeInsets.symmetric(vertical: 8)
                   : const EdgeInsets.fromLTRB(8, 8, 12, 8),
               decoration: BoxDecoration(
-                gradient: seleccionado
+                color: plana && seleccionado ? cs.primaryContainer : null,
+                gradient: seleccionado && !plana
                     ? (sobreOscuro
                           ? LinearGradient(
                               begin: Alignment.topLeft,
@@ -396,7 +421,7 @@ class ItemMenu extends StatelessWidget {
                     ? Border.all(color: Colors.white.withValues(alpha: .22))
                     : null,
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: seleccionado && !sobreOscuro
+                boxShadow: seleccionado && !sobreOscuro && !plana
                     ? [
                         BoxShadow(
                           color: cs.primary.withValues(

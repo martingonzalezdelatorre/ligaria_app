@@ -22,16 +22,24 @@ class LogoLigaria extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [color, claro ? const Color(0xFF3FAF7E) : const Color(0xFF7BE36B)],
+          colors: [
+            color,
+            claro ? PaletaClara.de(context).logoFin : const Color(0xFF7BE36B),
+          ],
         ),
         boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: claro ? .35 : .45),
-            blurRadius: tam * .6,
-          ),
+          if (!esPlana(context))
+            BoxShadow(
+              color: color.withValues(alpha: claro ? .35 : .45),
+              blurRadius: tam * .6,
+            ),
         ],
       ),
-      child: Icon(icono, color: tinta, size: tam * .55),
+      child: Icon(
+        icono,
+        color: claro ? PaletaClara.de(context).sobreAcento : tinta,
+        size: tam * .55,
+      ),
     );
   }
 }

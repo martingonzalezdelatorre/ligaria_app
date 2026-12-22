@@ -422,25 +422,28 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 /// Colores de la pantalla de acceso según el modo: cristal blanco sobre fondo oscuro, o tarjeta
 /// blanca limpia sobre fondo claro.
 class _Tono {
-  const _Tono(this.claro);
+  const _Tono(this.claro, this.p);
   factory _Tono.de(BuildContext c) =>
-      _Tono(Theme.of(c).brightness == Brightness.light);
+      _Tono(Theme.of(c).brightness == Brightness.light, PaletaClara.de(c));
   final bool claro;
+  final PaletaClara p;
 
-  Color get texto => claro ? tintaClara : Colors.white;
-  Color get textoSuave => claro ? const Color(0xFF4F5A56) : Colors.white70;
-  Color get textoTenue => claro ? textoSecundarioClaro : Colors.white60;
-  Color get acento => claro ? primarioClaro : lima;
+  Color get texto => claro ? p.tinta : Colors.white;
+  Color get textoSuave => claro
+      ? (p.plana ? const Color(0xFF3F4858) : const Color(0xFF4F5A56))
+      : Colors.white70;
+  Color get textoTenue => claro ? p.textoSecundario : Colors.white60;
+  Color get acento => claro ? p.primario : lima;
   Color get error => claro ? const Color(0xFFB4473F) : const Color(0xFFFF8A80);
   Color get errorTexto =>
       claro ? const Color(0xFF8E342E) : const Color(0xFFFFB4AB);
-  Color get divisor => claro ? bordeClaro : Colors.white24;
-  Color get botonFondo => claro ? primarioClaro : lima;
+  Color get divisor => claro ? p.borde : Colors.white24;
+  Color get botonFondo => claro ? p.primario : lima;
   Color get botonTexto => claro ? Colors.white : tinta;
-  Color get botonBorde => claro ? const Color(0xFFC5CEC8) : Colors.white38;
-  Color get campoBorde => claro ? bordeClaro : const Color(0x24FFFFFF);
+  Color get botonBorde => claro ? p.contorno : Colors.white38;
+  Color get campoBorde => claro ? p.borde : const Color(0x24FFFFFF);
   Color get campoRelleno =>
-      claro ? const Color(0xFFF7F9F6) : Colors.white.withValues(alpha: .07);
+      claro ? p.superficieBaja : Colors.white.withValues(alpha: .07);
   Color get tarjetaBorde =>
       claro ? Colors.white : Colors.white.withValues(alpha: .16);
   List<Color> get tarjetaGradiente => claro
@@ -453,15 +456,14 @@ class _Tono {
           Colors.white.withValues(alpha: .04),
         ];
   Color get tarjetaSombra =>
-      claro ? tintaClara.withValues(alpha: .10) : const Color(0x66000000);
+      claro ? p.tinta.withValues(alpha: .10) : const Color(0x66000000);
   Color get chipFondo => claro
       ? Colors.white.withValues(alpha: .8)
       : Colors.white.withValues(alpha: .07);
-  Color get chipBorde =>
-      claro ? bordeClaro : Colors.white.withValues(alpha: .14);
+  Color get chipBorde => claro ? p.borde : Colors.white.withValues(alpha: .14);
   List<Color> get titular =>
-      claro ? const [tintaClara, primarioClaro] : const [Colors.white, lima];
-  Color get brillo => claro ? primarioClaro : lima;
+      claro ? [p.tinta, p.primario] : const [Colors.white, lima];
+  Color get brillo => claro ? p.primario : lima;
 }
 
 class _Marca extends StatelessWidget {

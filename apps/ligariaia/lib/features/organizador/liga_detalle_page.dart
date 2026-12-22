@@ -138,6 +138,9 @@ class _FondoSuave extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final claro = Theme.of(context).brightness == Brightness.light;
+    if (esPlana(context)) {
+      return ColoredBox(color: PaletaClara.de(context).fondo, child: child);
+    }
     return ColoredBox(
       color: claro ? fondoClaro : tinta,
       child: Stack(
@@ -460,13 +463,21 @@ class _TarjetaInvitacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final marca = Marca.de(context);
+    // Tonos más oscuros en claro, para que se lean sobre blanco.
+    final claro = t.brightness == Brightness.light;
     final (color, icono) = switch (i.estado) {
       'aceptada' => (
-        const Color(0xFF3DDC84),
+        claro ? const Color(0xFF166C49) : const Color(0xFF3DDC84),
         Icons.check_circle_outline_rounded,
       ),
-      'rechazada' => (const Color(0xFFFF8A80), Icons.cancel_outlined),
-      _ => (const Color(0xFFFFC857), Icons.schedule_rounded),
+      'rechazada' => (
+        claro ? const Color(0xFFAD2222) : const Color(0xFFFF8A80),
+        Icons.cancel_outlined,
+      ),
+      _ => (
+        claro ? const Color(0xFF8A5A00) : const Color(0xFFFFC857),
+        Icons.schedule_rounded,
+      ),
     };
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),

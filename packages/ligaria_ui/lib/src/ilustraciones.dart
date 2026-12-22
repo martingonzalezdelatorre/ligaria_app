@@ -224,11 +224,16 @@ class HeroPista extends StatelessWidget {
     child: Container(
       height: alto,
       width: double.infinity,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [verdePistaClaro, verdePista],
+          colors: esPlana(context)
+              ? [
+                  PaletaClara.de(context).acento,
+                  PaletaClara.de(context).primarioFuerte,
+                ]
+              : const [verdePistaClaro, verdePista],
         ),
       ),
       child: LayoutBuilder(
@@ -249,7 +254,12 @@ class HeroPista extends StatelessWidget {
                   curve: Curves.easeOutBack,
                   builder: (_, a, child) =>
                       Transform.rotate(angle: a, child: child),
-                  child: Raqueta(tam: h * .95),
+                  child: esPlana(context)
+                      ? Raqueta(
+                          tam: h * .95,
+                          color: PaletaClara.de(context).tinta,
+                        )
+                      : Raqueta(tam: h * .95),
                 ),
               ),
               Positioned(
@@ -394,14 +404,24 @@ class _PulsableState extends State<Pulsable> {
 }
 
 /// Fondo oscuro con auroras de color en movimiento y rejilla sutil (como Socio+).
-class FondoBlobs extends StatefulWidget {
+/// Con una paleta plana es un color liso, sin animación.
+class FondoBlobs extends StatelessWidget {
   const FondoBlobs({super.key, required this.child});
   final Widget child;
   @override
-  State<FondoBlobs> createState() => _FondoBlobsState();
+  Widget build(BuildContext context) => esPlana(context)
+      ? ColoredBox(color: PaletaClara.de(context).fondo, child: child)
+      : _FondoAnimado(child: child);
 }
 
-class _FondoBlobsState extends State<FondoBlobs>
+class _FondoAnimado extends StatefulWidget {
+  const _FondoAnimado({required this.child});
+  final Widget child;
+  @override
+  State<_FondoAnimado> createState() => _FondoAnimadoState();
+}
+
+class _FondoAnimadoState extends State<_FondoAnimado>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
@@ -472,9 +492,7 @@ class _AuroraPainter extends CustomPainter {
       aurora(0, .95, .4, verdeMarca.withValues(alpha: .6), 5.5);
     }
     final linea = Paint()
-      ..color = (claro ? tintaClara : Colors.white).withValues(
-        alpha: .035,
-      )
+      ..color = (claro ? tintaClara : Colors.white).withValues(alpha: .035)
       ..strokeWidth = 1;
     for (var x = 0.0; x < s.width; x += 48) {
       canvas.drawLine(Offset(x, 0), Offset(x, s.height), linea);
