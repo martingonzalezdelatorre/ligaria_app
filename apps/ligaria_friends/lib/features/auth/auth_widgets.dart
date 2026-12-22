@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/idioma.dart';
+import '../../core/theme/paleta.dart';
 
 /// Validadores compartidos.
 String? validarEmail(String? v) {
@@ -19,7 +20,7 @@ String? validarPassword(String? v) {
 }
 
 /// Armazón de las pantallas de acceso: fondo aurora + panel de marca (solo en pantallas anchas)
-/// y tarjeta de cristal con el formulario.
+/// y tarjeta blanca con el formulario.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({super.key, required this.child, this.atras = false});
   final Widget child;
@@ -84,14 +85,14 @@ class _Formulario extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: cristal,
+                  color: Paleta.blanco,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: bordeCristal),
+                  border: Border.all(color: Paleta.linea),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: .35),
-                      blurRadius: 40,
-                      offset: const Offset(0, 20),
+                      color: Paleta.verde.withValues(alpha: .10),
+                      blurRadius: 32,
+                      offset: const Offset(0, 12),
                     ),
                   ],
                 ),
@@ -107,7 +108,10 @@ class _Formulario extends StatelessWidget {
 }
 
 class _Marca extends StatelessWidget {
-  const _Marca();
+  const _Marca({this.color});
+
+  /// Color del nombre; sobre el panel verde va en blanco.
+  final Color? color;
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
@@ -121,7 +125,7 @@ class _Marca extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: Theme.of(
             context,
-          ).textTheme.titleLarge?.copyWith(letterSpacing: -.5),
+          ).textTheme.titleLarge?.copyWith(letterSpacing: -.5, color: color),
         ),
       ),
     ],
@@ -133,7 +137,6 @@ class _PanelMarca extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.all(32),
       child: ClipRRect(
@@ -143,7 +146,7 @@ class _PanelMarca extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF16301F), Color(0xFF0B1F18)],
+              colors: [Paleta.verde, Color(0xFF0A4430)],
             ),
           ),
           child: Stack(
@@ -151,8 +154,8 @@ class _PanelMarca extends StatelessWidget {
               Positioned.fill(
                 child: CustomPaint(
                   painter: const PistaPainter(
-                    linea: lima,
-                    opacidad: .16,
+                    linea: Paleta.blanco,
+                    opacidad: .14,
                     grosor: 2,
                   ),
                 ),
@@ -163,7 +166,7 @@ class _PanelMarca extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const _Marca(),
+                    const _Marca(color: Paleta.blanco),
                     const Spacer(),
                     Wrap(
                       spacing: 8,
@@ -172,26 +175,34 @@ class _PanelMarca extends StatelessWidget {
                         Insignia(
                           context.l10n.tenis,
                           icono: Icons.sports_tennis,
+                          color: Paleta.blanco,
                         ),
                         Insignia(
                           context.l10n.padel,
                           icono: Icons.sports_baseball,
+                          color: Paleta.blanco,
                         ),
                         Insignia(
                           context.l10n.pickleball,
                           icono: Icons.sports_cricket,
+                          color: Paleta.blanco,
                         ),
                       ],
                     ),
                     const SizedBox(height: 20),
                     Text(
                       context.l10n.tuLigaTusAmigos,
-                      style: t.displaySmall?.copyWith(height: 1.02),
+                      style: t.displaySmall?.copyWith(
+                        height: 1.02,
+                        color: Paleta.blanco,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Text(
                       context.l10n.organizaPartidos,
-                      style: t.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+                      style: t.bodyLarge?.copyWith(
+                        color: Paleta.blanco.withValues(alpha: .85),
+                      ),
                     ),
                   ],
                 ),
