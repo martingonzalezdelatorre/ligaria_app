@@ -110,7 +110,7 @@ watch(() => route.fullPath, () => route.path.startsWith('/tarifas/') && cargar()
     <p v-else-if="error && !t" class="error-text" role="alert">{{ error }}</p>
 
     <form v-if="t" class="card form" @submit.prevent="guardar(false)">
-      <div class="campos col">
+      <div class="campos">
         <div class="arriba">
           <div class="field grow">
             <label for="t-nombre">Nombre</label>
@@ -154,21 +154,16 @@ watch(() => route.fullPath, () => route.path.startsWith('/tarifas/') && cargar()
         <p class="resumen-final sub">{{ t.deporte ? `Pistas de ${t.deporte}; manda sobre las tarifas de todos los deportes` : 'Pistas de todos los deportes' }} · {{ resumenDias(t.dias) || 'sin días' }} · {{ t.desde }}–{{ t.hasta }}</p>
       </div>
 
-      <aside class="vista">
-        <span class="label">Así queda tu semana</span>
-        <SemanaTarifas :tarifas="[...resto, { ...t, id: ACTUAL }]" :px="0.42" :resaltar="ACTUAL" />
-      </aside>
-
-      <div class="avisos ancho-total" v-if="pisadas.length" role="alert">
+      <div class="avisos" v-if="pisadas.length" role="alert">
         <b>Se pisa con otra tarifa</b>
         <p class="sub">
           <template v-for="(o, i) in pisadas" :key="o.id"><RouterLink :to="`/tarifas/${o.id}`">{{ o.nombre }}</RouterLink> ({{ o.deporte ?? 'todos los deportes' }}, {{ resumenDias(o.dias) }}, {{ o.desde }}–{{ o.hasta }})<template v-if="i < pisadas.length - 1">, </template></template>.
           Cambia los días, las horas o el deporte para guardar.
         </p>
       </div>
-      <p v-if="error" class="error-text ancho-total" role="alert">{{ error }}</p>
+      <p v-if="error" class="error-text" role="alert">{{ error }}</p>
 
-      <div class="pie ancho-total">
+      <div class="pie">
         <button class="btn" :disabled="ocupado || !valida">{{ ocupado ? 'Guardando…' : 'Guardar' }}</button>
         <button v-if="pistas.length" type="button" class="btn ghost" :disabled="ocupado || !valida" @click="guardar(true)">Guardar y aplicar a las pistas</button>
         <RouterLink to="/tarifas" class="btn text">Cancelar</RouterLink>
@@ -182,6 +177,14 @@ watch(() => route.fullPath, () => route.path.startsWith('/tarifas/') && cargar()
         </template>
       </div>
     </form>
+
+    <section v-if="t" class="card semana" aria-labelledby="t-semana">
+      <div class="semana-cab">
+        <h2 id="t-semana">Así queda tu semana</h2>
+        <p class="sub">{{ resto.length ? 'En color pleno, esta tarifa; en suave, las demás.' : 'Se actualiza mientras editas.' }}</p>
+      </div>
+      <SemanaTarifas :tarifas="[...resto, { ...t, id: ACTUAL }]" :px="0.5" :resaltar="ACTUAL" />
+    </section>
   </main>
 </template>
 <style scoped>
@@ -191,16 +194,17 @@ watch(() => route.fullPath, () => route.path.startsWith('/tarifas/') && cargar()
 .plantillas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .atajo { border: 1px solid var(--borde-fuerte); background: var(--superficie); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 650; color: var(--texto-2); }
 .atajo:hover { border-color: var(--lima); color: var(--lima); background: var(--lima-suave); }
-.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px 32px; padding: 22px 24px; }
-.campos { gap: 16px; }
-.ancho-total { grid-column: 1 / -1; }
-.vista { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: var(--superficie-2); }
-@media (min-width: 900px) { .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.form { display: flex; flex-direction: column; gap: 20px; padding: 22px 24px; }
+.campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 32px; align-items: start; }
+@media (min-width: 760px) { .campos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.semana { display: flex; flex-direction: column; gap: 16px; padding: 22px 24px; }
+.semana-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+@media (max-width: 600px) { .form, .semana { padding: 18px 14px; } }
 .arriba { display: flex; gap: 14px; align-items: flex-end; }
 .arriba .grow { flex: 1 1 auto; min-width: 0; }
 .precio { width: 150px; }
 .con-unidad { position: relative; }
-.con-unidad .input { padding-right: 34px; font-size: 17px; font-weight: 800; }
+.con-unidad .input { height: 42px; padding-block: 0; padding-right: 34px; font-size: 17px; font-weight: 800; }
 .con-unidad span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--texto-3); font-weight: 650; }
 .dias { display: flex; gap: 6px; }
 .dia { flex: 1 1 0; max-width: 46px; height: 40px; border-radius: 10px; border: 1px solid var(--borde-fuerte); background: var(--superficie); font-weight: 750; color: var(--texto-3); transition: .15s; }
@@ -208,6 +212,6 @@ watch(() => route.fullPath, () => route.path.startsWith('/tarifas/') && cargar()
 .dia.on { background: var(--lima); border-color: var(--lima); color: #fff; }
 .horas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
 .interruptor { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-.resumen-final { margin: 0; }
+.resumen-final { margin: 0; grid-column: 1 / -1; }
 .pie { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--borde); }
 </style>
