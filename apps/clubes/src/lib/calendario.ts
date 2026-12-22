@@ -1,5 +1,5 @@
-import { api, type Pista, type Reserva, type Turno } from '../api'
-import { enZona, sumar } from '../fechas'
+import { api, type Excepcion, type Pista, type Reserva, type Turno } from '../api'
+import { enZona, reloj, sumar } from '../fechas'
 import type { Bloque } from '../tipos'
 
 export interface ReservaConFecha { r: Reserva; ini: { fecha: string; minutos: number }; fin: { fecha: string; minutos: number } }
@@ -23,6 +23,29 @@ export function bloquesDe(p: Pista, turnos: Turno[], reservas: ReservaConFecha[]
       .filter((x) => x.r.pistaId === p.id && x.ini.fecha === dia)
       .map((x) => ({ pista: p, fecha: dia, desde: x.ini.minutos, hasta: x.fin.minutos || 1440, reserva: x.r }) as Bloque),
   ].sort((a, b) => a.desde - b.desde)
+}
+
+/** Pone en los tramos cerrados el motivo que apuntó el club. Solo consulta las pistas que tienen alguno; si falla, se quedan en «Cerrado». */
+export async function ponerMotivos(bloques: Bloque[]) {
+  const cerrados = bloques.filter((b) => b.turno?.estado === 'NO_DISPONIBLE')
+  await Promise.all(
+    [...new Set(cerrados.map((b) => b.pista.id))].map(async (id) => {
+      const lista = await api.excepciones(id).catch(() => [] as Excepcion[])
+      for (const b of cerrados.filter((x) => x.pista.id === id))
+        b.motivo = lista.find((x) => !x.disponible && x.motivo && x.fecha === b.fecha && x.desde < reloj(b.hasta) && x.hasta > reloj(b.desde))?.motivo ?? undefined
+    }),
+  )
+}
+
+/** Reservas, ingresos, huecos y ocupación (en minutos: las pistas pueden tener turnos de distinta duración). */
+export function resumir(bloques: Bloque[]) {
+  let reservas = 0, app = 0, ingresos = 0, libres = 0, ocupados = 0, abiertos = 0
+  for (const b of bloques) {
+    const min = b.hasta - b.desde
+    if (b.reserva) { reservas++; ingresos += b.reserva.precio; ocupados += min; abiertos += min; if (b.reserva.origen === 'APP') app++ }
+    else if (b.turno && b.turno.estado !== 'NO_DISPONIBLE') { abiertos += min; if (b.turno.estado === 'LIBRE') libres++ }
+  }
+  return { reservas, app, ingresos, libres, ocupacion: abiertos ? Math.round((ocupados / abiertos) * 100) : 0 }
 }
 
 export interface DiaCargado {

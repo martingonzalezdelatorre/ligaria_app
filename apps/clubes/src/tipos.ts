@@ -8,6 +8,8 @@ export interface Bloque {
   hasta: number
   turno?: Turno
   reserva?: Reserva
+  /** Por qué está cerrado, si el club lo apuntó. */
+  motivo?: string
 }
 
 export type Estado = 'libre' | 'app' | 'club' | 'cerrado' | 'pasado'
