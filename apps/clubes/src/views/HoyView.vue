@@ -46,6 +46,8 @@ const pasos = computed(() => {
     { id: 'publicar', texto: 'Pistas publicadas con horarios', hecho: l.some((p) => p.activa), ruta: '', boton: 'Poner horarios y publicar' },
   ]
 })
+// Con una pista publicada ya se puede reservar: lo que falte es completar la ficha, no un requisito.
+const abierto = computed(() => (pistas.value ?? []).some((p) => p.activa))
 const siguiente = computed(() => pasos.value.find((p) => !p.hecho))
 const hechos = computed(() => pasos.value.filter((p) => p.hecho).length)
 const pendientes = computed(() => !!tarifas.value && !!pistas.value && hechos.value < pasos.value.length)
@@ -126,7 +128,7 @@ watch(cambios, cargar)
         <div class="progreso" role="progressbar" :aria-valuenow="hechos" aria-valuemin="0" :aria-valuemax="pasos.length" :aria-label="`${hechos} de ${pasos.length} pasos`">
           <i v-for="p in pasos" :key="p.id" :class="{ hecho: p.hecho }" />
         </div>
-        <p class="grow"><b>Para abrir reservas:</b> {{ siguiente.texto.charAt(0).toLowerCase() + siguiente.texto.slice(1) }}</p>
+        <p class="grow"><b>{{ abierto ? 'Completa tu club:' : 'Para abrir reservas:' }}</b> {{ siguiente.texto.charAt(0).toLowerCase() + siguiente.texto.slice(1) }}</p>
         <button v-if="siguiente.id === 'publicar'" class="btn s" :disabled="preparando || !pistas?.length || !tarifas?.length" @click="publicarTodo">{{ preparando ? 'Preparando…' : siguiente.boton }}</button>
         <RouterLink v-else :to="siguiente.ruta" class="btn s">{{ siguiente.boton }}</RouterLink>
         <button class="btn text s" :aria-expanded="verPasos" @click="verPasos = !verPasos">{{ hechos }}/{{ pasos.length }} <ChevronDown :size="15" class="giro" :class="{ abierto: verPasos }" /></button>
@@ -249,14 +251,14 @@ watch(cambios, cargar)
 .pasos li.hecho { color: var(--texto-3); font-weight: 500; }
 .pasos li.hecho .marca { background: var(--lima); border-color: var(--lima); }
 
-.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); padding: 0; }
+.cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
 .cifras-sk { height: 84px; border-radius: var(--radio); }
 .cifra { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
 .cifra + .cifra { border-left: 1px solid var(--borde); }
 .cifra > div:not(.anillo) { display: flex; flex-direction: column; min-width: 0; }
 .cifra b { font-size: 14.5px; }
 .cifra small { color: var(--texto-3); font-size: 13px; display: inline-flex; align-items: center; gap: 3px; }
-.cifra .gran { font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.cifra .gran { font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
 .hueco { cursor: pointer; transition: background .12s; border-radius: 0 var(--radio) var(--radio) 0; }
 .hueco:hover { background: var(--lima-suave); }
 .hueco .gran { color: var(--lima); }
@@ -311,8 +313,19 @@ watch(cambios, cargar)
 .proximas li.ahora { background: var(--lima-suave); border-radius: 10px; border-top-color: transparent; }
 .hora { width: 44px; font-size: 14.5px; }
 .precio { text-align: right; font-size: 14px; }
+/* Las cuatro cifras van en una fila, en 2 × 2 o apiladas; nunca 3 + 1. */
+@media (max-width: 1340px) {
+  .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cifra:nth-child(odd) { border-left: 0; }
+  .cifra:nth-child(n + 3) { border-top: 1px solid var(--borde); }
+  .hueco { border-radius: 0 0 var(--radio) 0; }
+}
+@media (max-width: 560px) {
+  .cifras { grid-template-columns: minmax(0, 1fr); }
+  .cifra + .cifra { border-left: 0; border-top: 1px solid var(--borde); }
+  .hueco { border-radius: 0 0 var(--radio) var(--radio); }
+}
 @media (max-width: 700px) {
-  .cifra + .cifra { border-left: 0; }
   .eje, .fila { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; }
   .nombre small { display: none; }
 }
