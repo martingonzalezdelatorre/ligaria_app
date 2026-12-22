@@ -1,37 +1,38 @@
 /* ───────── Ligaria Clubes · sistema de diseño ─────────
-   Una consola de trabajo para el club: papel frío, tinta verde y color solo donde hay información
-   (deporte, estado de la reserva, «ahora»). Los nombres de variable se mantienen por compatibilidad. */
+   Una consola de trabajo para el club: superficies claras, grises neutros, azul para lo que se puede pulsar
+   y color solo donde hay información (deporte, estado de la reserva, «ahora»).
+   Los nombres de variable se mantienen por compatibilidad: --lima es el color de marca. */
 :root {
-  --fondo: #f3f5f4;
+  --fondo: #f6f7f9;
   --superficie: #ffffff;
-  --superficie-2: #f3f5f4;
-  --superficie-3: #e3e9e5;
+  --superficie-2: #f6f7f9;
+  --superficie-3: #e8ebf0;
   --sobre-primario: #ffffff;
 
-  --tinta: #0c241c; /* barra lateral */
-  --tinta-2: #14352a;
-  --lima: #0f5c42; /* verde de marca */
-  --lima-hover: #0b4a35;
-  --lima-suave: rgba(15, 92, 66, 0.08);
-  --menta: #1f8a64;
+  --tinta: #0f172a; /* avisos, línea de «ahora» */
+  --lima: #2563eb; /* azul de marca */
+  --lima-hover: #1d4ed8;
+  --lima-suave: rgba(37, 99, 235, 0.08);
+  --menta: #1a7f56; /* estado correcto: publicada */
   --bola: #dcef4a; /* solo para «ahora» y señales en vivo */
+  --padel: #1f8a5b; /* pádel */
   --arcilla: #d9582b; /* tenis · apuntada por el club */
-  --laguna: #1c8e96; /* pickleball */
+  --laguna: #7c4dcc; /* pickleball */
   --naranja: #d9582b;
   --rojo: #cf3f3f;
 
-  --texto: #11251d;
-  --texto-2: #3b4a43;
-  --texto-3: #69756f;
+  --texto: #111827;
+  --texto-2: #3f4858;
+  --texto-3: #667085;
   --cristal: #ffffff;
-  --cristal-2: rgba(15, 92, 66, 0.05);
-  --borde: #e1e7e3;
-  --borde-fuerte: #c8d1cc;
+  --cristal-2: rgba(15, 23, 42, 0.05);
+  --borde: #e4e7ec;
+  --borde-fuerte: #cbd2dc;
 
   --radio: 14px;
   --radio-m: 10px;
-  --sombra: 0 18px 44px rgba(12, 36, 28, 0.18);
-  --sombra-tarjeta: 0 1px 2px rgba(12, 36, 28, 0.05), 0 2px 10px rgba(12, 36, 28, 0.04);
+  --sombra: 0 18px 44px rgba(15, 23, 42, 0.18);
+  --sombra-tarjeta: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 10px rgba(15, 23, 42, 0.04);
   --fuente: 'Inter', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --lateral: 248px;
   color-scheme: light;
@@ -115,7 +116,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn:hover:not(:disabled) { background: var(--lima-hover); text-decoration: none; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.outline { background: transparent; color: var(--lima); border-color: rgba(15, 92, 66, 0.4); }
+.btn.outline { background: transparent; color: var(--lima); border-color: rgba(37, 99, 235, 0.4); }
 .btn.outline:hover:not(:disabled) { background: var(--lima-suave); }
 .btn.ghost { background: var(--superficie); color: var(--texto); border-color: var(--borde-fuerte); }
 .btn.ghost:hover:not(:disabled) { background: var(--superficie-2); }
@@ -139,11 +140,11 @@ kbd { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 6px; bord
   outline: none; transition: border-color .15s, box-shadow .15s;
 }
 .textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
-.input::placeholder, .textarea::placeholder { color: #9aa5a0; }
-.input:hover, .select:hover, .textarea:hover { border-color: #aab5af; }
-.input:focus, .select:focus, .textarea:focus { border-color: var(--lima); box-shadow: 0 0 0 3px rgba(15, 92, 66, 0.14); }
+.input::placeholder, .textarea::placeholder { color: #98a2b3; }
+.input:hover, .select:hover, .textarea:hover { border-color: #aab2c0; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--lima); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
 .select { appearance: none; padding-right: 38px; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f5c42' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 12px center; }
 .select option { background: var(--superficie); color: var(--texto); }
 .hint { font-size: 12.5px; color: var(--texto-3); }
@@ -163,7 +164,7 @@ kbd { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 6px; bord
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--superficie-3); flex-wrap: wrap; }
 .seg button { border: 0; background: transparent; padding: 6px 14px; border-radius: 8px; color: var(--texto-2); font-weight: 650; font-size: 13.5px; transition: .15s; }
 .seg button:hover:not(.on) { color: var(--texto); }
-.seg button.on { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(12, 36, 28, 0.16); }
+.seg button.on { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16); }
 
 /* ───────── Chips ───────── */
 .chip {
@@ -171,12 +172,12 @@ kbd { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 6px; bord
   font-size: 12.5px; font-weight: 700; background: var(--lima-suave); color: var(--lima); white-space: nowrap;
 }
 .chip.gris { background: var(--superficie-3); color: var(--texto-2); }
-.chip.menta { background: rgba(31, 138, 100, .12); color: var(--menta); }
+.chip.menta { background: rgba(26, 127, 86, .12); color: var(--menta); }
 .chip.naranja { background: rgba(217, 88, 43, .12); color: var(--arcilla); }
 .chip.rojo { background: rgba(207, 63, 63, .11); color: var(--rojo); }
 .chip .punto, .punto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .avatar { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--lima-suave); color: var(--lima); }
-.avatar.menta { background: rgba(31, 138, 100, .13); color: var(--menta); }
+.avatar.menta { background: rgba(26, 127, 86, .13); color: var(--menta); }
 .avatar.round { border-radius: 50%; }
 .medallon { width: 80px; height: 80px; border-radius: 24px; display: grid; place-items: center; background: var(--lima-suave); color: var(--lima); }
 .icono { flex: none; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--lima-suave); color: var(--lima); }
@@ -186,7 +187,7 @@ kbd { font: inherit; font-size: 11.5px; font-weight: 700; padding: 1px 6px; bord
 .pildoras::-webkit-scrollbar { display: none; }
 .pildoras button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 16px; border-radius: 8px; color: var(--texto-2); font-weight: 650; font-size: 13.5px; white-space: nowrap; transition: .15s; }
 .pildoras button:hover:not(.on) { color: var(--texto); }
-.pildoras button.on { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(12, 36, 28, 0.16); }
+.pildoras button.on { background: var(--superficie); color: var(--texto); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16); }
 .pildoras.pequeno button { padding: 7px 14px; }
 
 /* ───────── Tablas ───────── */
@@ -200,13 +201,13 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 .estado { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 48px 20px; color: var(--texto-2); }
 .spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--superficie-3); border-top-color: var(--lima); animation: giro .8s linear infinite; }
 @keyframes giro { to { transform: rotate(360deg); } }
-.skeleton { background: linear-gradient(90deg, #e9eeeb 25%, #f4f7f5 37%, #e9eeeb 63%); background-size: 400% 100%; animation: brillo 1.4s ease infinite; border-radius: 12px; }
+.skeleton { background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 37%, #eceff3 63%); background-size: 400% 100%; animation: brillo 1.4s ease infinite; border-radius: 12px; }
 @keyframes brillo { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 .aparece { animation: aparece .3s ease both; }
 @keyframes aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* ───────── Modal ───────── */
-.modal-fondo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(12, 36, 28, .5); backdrop-filter: blur(2px); animation: fundido .2s; }
+.modal-fondo { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .5); backdrop-filter: blur(2px); animation: fundido .2s; }
 .modal { width: min(100%, 560px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; background: var(--superficie); border-radius: 20px; box-shadow: var(--sombra); animation: sube .25s cubic-bezier(.2, .8, .2, 1); }
 .modal-cab { display: flex; align-items: center; gap: 12px; padding: 20px 22px 6px; }
 .modal-cab h3 { flex: 1; font-size: 19px; }
@@ -218,7 +219,7 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
 /* Diálogo nativo (<dialog class="dialogo">) */
 dialog.dialogo { width: min(94vw, 460px); max-height: calc(100dvh - 32px); padding: 0; color: var(--texto); background: var(--superficie); border: 0; border-radius: 20px; box-shadow: var(--sombra); overflow: hidden; }
 dialog.dialogo[open] { display: flex; flex-direction: column; animation: sube .22s cubic-bezier(.2, .8, .2, 1); }
-dialog.dialogo::backdrop { background: rgba(12, 36, 28, 0.5); backdrop-filter: blur(2px); }
+dialog.dialogo::backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); }
 @media (max-width: 600px) {
   .modal-fondo { place-items: end center; padding: 0; }
   .modal { border-radius: 20px 20px 0 0; width: 100%; max-height: 92dvh; }
@@ -246,8 +247,8 @@ dialog.dialogo::backdrop { background: rgba(12, 36, 28, 0.5); backdrop-filter: b
 .vacio h3 { font-size: 17px; }
 .vacio p { max-width: 400px; color: var(--texto-3); }
 
-/* Resumen sobre fondo verde (cabecera de Mi club) */
-.hero { position: relative; overflow: hidden; border-radius: 18px; padding: 26px 28px; color: #fff; background: linear-gradient(135deg, #0a3f2e 0, #0f5c42 70%); }
+/* Resumen sobre fondo de marca (cabecera de Mi club) */
+.hero { position: relative; overflow: hidden; border-radius: 18px; padding: 26px 28px; color: #fff; background: linear-gradient(135deg, #1e3a9f 0, #2563eb 70%); }
 .hero h1 { color: #fff; font-size: clamp(26px, 3.4vw, 36px); }
 .hero .sub { color: rgba(255, 255, 255, 0.78); }
 .hero .sobre { display: none; }
@@ -258,6 +259,6 @@ dialog.dialogo::backdrop { background: rgba(12, 36, 28, 0.5); backdrop-filter: b
 
 .marcador { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 22px; letter-spacing: -.03em; }
 .avisos { border: 1px solid rgba(217, 88, 43, .4); background: rgba(217, 88, 43, .07); border-radius: 12px; padding: 12px 14px; }
-.info { border: 1px solid rgba(15, 92, 66, .25); background: var(--lima-suave); border-radius: 12px; padding: 12px 14px; }
+.info { border: 1px solid rgba(37, 99, 235, .25); background: var(--lima-suave); border-radius: 12px; padding: 12px 14px; }
 
 @media (max-width: 860px) { .solo-escritorio { display: none !important; } }

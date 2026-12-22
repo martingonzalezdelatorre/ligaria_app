@@ -88,5 +88,5 @@ onMounted(() => {
 .ico { vertical-align: -2px; margin-right: 2px; }
 .atajos { display: flex; flex-wrap: wrap; gap: 6px; }
 .atajo { border: 1px solid var(--borde); background: var(--superficie-2); border-radius: 999px; padding: 3px 11px; font-size: 12.5px; font-weight: 650; color: var(--texto-2); }
-.atajo:hover { background: var(--lima-suave); border-color: rgba(15, 92, 66, .3); color: var(--lima); }
+.atajo:hover { background: var(--lima-suave); border-color: rgba(37, 99, 235, .3); color: var(--lima); }
 </style>

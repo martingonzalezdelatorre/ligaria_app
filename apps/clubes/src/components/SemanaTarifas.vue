@@ -60,9 +60,9 @@ const precio = (t: Tarifa) => (t.disponible ? `${t.precioHora.toLocaleString('es
 .franja { position: absolute; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; overflow: hidden; padding: 4px 5px; border: 0; border-radius: 6px; text-align: left; line-height: 1.2; color: #fff; transition: filter .12s, box-shadow .12s; }
 .franja b { font-size: 12.5px; }
 .franja small { font-size: 10.5px; opacity: .85; max-width: 100%; }
-.franja:hover { filter: brightness(1.1); box-shadow: 0 4px 12px rgba(12, 36, 28, .3); z-index: 2; }
-.todos { background: var(--tinta-2); }
-.pitch { background: var(--lima); }
+.franja:hover { filter: brightness(1.1); box-shadow: 0 4px 12px rgba(15, 23, 42, .3); z-index: 2; }
+.todos { background: var(--lima); }
+.pitch { background: var(--padel); }
 .arcilla { background: var(--arcilla); }
 .laguna { background: var(--laguna); }
 .franja.carril { padding: 4px 0; align-items: center; justify-content: flex-start; writing-mode: vertical-rl; transform: rotate(180deg); flex-direction: row; gap: 6px; }
@@ -70,8 +70,8 @@ const precio = (t: Tarifa) => (t.disponible ? `${t.precioHora.toLocaleString('es
 .franja.carril small { font-size: 10px; max-width: none; }
 .franja.carril { z-index: 1; }
 .franja.atenuada { opacity: .38; }
-.franja.actual { outline: 3px solid var(--bola); outline-offset: 1px; z-index: 3; box-shadow: 0 6px 18px rgba(12, 36, 28, .35); }
-.franja.cerrada { background: repeating-linear-gradient(135deg, #cfd8d3 0 5px, #dfe6e2 5px 10px); color: var(--texto-3); }
+.franja.actual { outline: 3px solid var(--lima); outline-offset: 1px; z-index: 3; box-shadow: 0 6px 18px rgba(15, 23, 42, .35); }
+.franja.cerrada { background: repeating-linear-gradient(135deg, #d3d8e0 0 5px, #e4e8ee 5px 10px); color: var(--texto-3); }
 .leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; }
 .leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
 .vacia-s { margin-top: 10px; }

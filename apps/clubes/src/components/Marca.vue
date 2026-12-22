@@ -1,8 +1,5 @@
-<script setup lang="ts">
-defineProps<{ claro?: boolean }>()
-</script>
 <template>
-  <div class="row marca" :class="{ claro }">
+  <div class="row marca">
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="9" fill="currentColor" class="fondo" />
       <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
@@ -17,10 +14,7 @@ defineProps<{ claro?: boolean }>()
 <style scoped>
 .marca { gap: 10px; }
 .logo { width: 34px; height: 34px; color: var(--lima); flex: none; }
-.claro .logo { color: var(--tinta-2); }
-.claro .fondo { stroke: rgba(255, 255, 255, .22); }
 .bola { fill: var(--bola); }
 .nombre { font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
 .nombre b { font-weight: 800; }
-.claro .nombre { color: #fff; }
 </style>

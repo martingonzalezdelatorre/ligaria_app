@@ -47,7 +47,7 @@ onBeforeUnmount(() => removeEventListener('keydown', tecla))
 <template>
   <div class="shell">
     <aside class="lateral">
-      <RouterLink to="/" class="marca" aria-label="Ligaria Clubes"><Marca claro /></RouterLink>
+      <RouterLink to="/" class="marca" aria-label="Ligaria Clubes"><Marca /></RouterLink>
       <button class="buscador" @click="paletaAbierta = true">
         <Search :size="16" /><span class="grow">Buscar o ir a…</span><kbd>{{ mac ? '⌘' : 'Ctrl' }} K</kbd>
       </button>
@@ -69,7 +69,7 @@ onBeforeUnmount(() => removeEventListener('keydown', tecla))
     </aside>
 
     <header class="movil">
-      <RouterLink to="/" aria-label="Ligaria Clubes"><Marca claro /></RouterLink>
+      <RouterLink to="/" aria-label="Ligaria Clubes"><Marca /></RouterLink>
       <span class="spacer" />
       <button class="btn icon" aria-label="Buscar" @click="paletaAbierta = true"><Search :size="19" /></button>
       <button class="btn icon" aria-label="Cerrar sesión" @click="salir"><LogOut :size="19" /></button>
@@ -91,39 +91,36 @@ onBeforeUnmount(() => removeEventListener('keydown', tecla))
 </template>
 <style scoped>
 .shell { display: grid; grid-template-columns: var(--lateral) minmax(0, 1fr); min-height: 100dvh; }
-.lateral { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: 18px 14px 14px; background: var(--tinta); color: #b9cfc5; }
-.marca { padding: 2px 6px 6px; color: #fff; }
+.lateral { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 14px; padding: 18px 14px 14px; background: var(--superficie); border-right: 1px solid var(--borde); color: var(--texto-2); }
+.marca { padding: 2px 6px 6px; }
+.marca, .movil a { color: var(--texto); }
 .marca:hover { text-decoration: none; }
-.buscador { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .09); background: rgba(255, 255, 255, .05); color: #8fa89c; font-size: 13.5px; text-align: left; transition: .15s; }
-.buscador:hover { background: rgba(255, 255, 255, .09); color: #d6e6de; }
-.buscador kbd, .nueva kbd { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #9db5a9; }
+.buscador { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--borde); background: var(--superficie-2); color: var(--texto-3); font-size: 13.5px; text-align: left; transition: .15s; }
+.buscador:hover { border-color: var(--borde-fuerte); color: var(--texto); }
 nav { display: flex; flex-direction: column; gap: 2px; }
-.enlace { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: #b9cfc5; font-weight: 600; font-size: 14.5px; transition: background .15s, color .15s; }
-.enlace:hover { background: rgba(255, 255, 255, .06); color: #fff; text-decoration: none; }
-.enlace.activo { background: rgba(255, 255, 255, .1); color: #fff; }
-.enlace.activo::before { content: ''; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--bola); }
-.nueva { background: #fff; color: var(--tinta); justify-content: flex-start; padding: 0 12px; min-height: 42px; font-weight: 750; }
-.nueva:hover:not(:disabled) { background: #eaf4ef; }
-.nueva kbd { margin-left: auto; background: var(--superficie-3); border-color: var(--borde-fuerte); color: var(--texto-3); }
-.persona { display: flex; align-items: center; gap: 10px; padding: 10px 6px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
-.persona b { display: block; color: #fff; font-size: 13.5px; }
-.persona small { display: block; color: #7f9a8d; font-size: 12px; }
-.inicial { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--bola); color: var(--tinta); }
-.salir { border: 0; background: transparent; color: #8fa89c; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
-.salir:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.enlace { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: var(--texto-2); font-weight: 600; font-size: 14.5px; transition: background .15s, color .15s; }
+.enlace:hover { background: var(--cristal-2); color: var(--texto); text-decoration: none; }
+.enlace.activo { background: var(--lima-suave); color: var(--lima); }
+.enlace.activo::before { content: ''; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--lima); }
+.nueva { justify-content: flex-start; padding: 0 12px; min-height: 42px; font-weight: 750; }
+.nueva kbd { margin-left: auto; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); color: #fff; }
+.persona { display: flex; align-items: center; gap: 10px; padding: 10px 6px 0; border-top: 1px solid var(--borde); }
+.persona b { display: block; color: var(--texto); font-size: 13.5px; }
+.persona small { display: block; color: var(--texto-3); font-size: 12px; }
+.inicial { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: var(--lima-suave); color: var(--lima); }
+.salir { border: 0; background: transparent; color: var(--texto-3); width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; }
+.salir:hover { background: var(--cristal-2); color: var(--texto); }
 .contenido { min-width: 0; }
 .movil, .pestanas, .flota { display: none; }
 
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .lateral { display: none; }
-  .movil { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 8px 12px; background: var(--tinta); }
-  .movil .btn.icon { color: #cfe0d8; }
-  .movil .btn.icon:hover:not(:disabled) { background: rgba(255, 255, 255, .1); color: #fff; }
+  .movil { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 8px 12px; background: var(--superficie); border-bottom: 1px solid var(--borde); }
   .pestanas { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .94); backdrop-filter: blur(14px); border-top: 1px solid var(--borde); }
   .pestanas a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; color: var(--texto-3); font-size: 11px; font-weight: 650; }
   .pestanas a:hover { text-decoration: none; }
   .pestanas a.activo { color: var(--lima); background: var(--lima-suave); }
-  .flota { position: fixed; z-index: 41; right: 16px; bottom: 82px; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--lima); color: #fff; box-shadow: 0 10px 24px rgba(15, 92, 66, .4); }
+  .flota { position: fixed; z-index: 41; right: 16px; bottom: 82px; width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--lima); color: #fff; box-shadow: 0 10px 24px rgba(37, 99, 235, .4); }
 }
 </style>

@@ -237,15 +237,15 @@ watch(cambios, cargar)
 <style scoped>
 .fecha::first-letter { text-transform: uppercase; }
 
-.arranque { padding: 12px 16px; border-radius: var(--radio); background: var(--lima-suave); border: 1px solid rgba(15, 92, 66, .18); }
+.arranque { padding: 12px 16px; border-radius: var(--radio); background: var(--lima-suave); border: 1px solid rgba(37, 99, 235, .18); }
 .arranque-fila { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .arranque-fila p { margin: 0; min-width: 200px; font-size: 14.5px; }
 .progreso { display: flex; gap: 4px; }
-.progreso i { width: 22px; height: 6px; border-radius: 6px; background: rgba(15, 92, 66, .18); }
+.progreso i { width: 22px; height: 6px; border-radius: 6px; background: rgba(37, 99, 235, .18); }
 .progreso i.hecho { background: var(--lima); }
 .giro { transition: transform .15s; }
 .giro.abierto { transform: rotate(180deg); }
-.pasos { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(15, 92, 66, .15); display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.pasos { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid rgba(37, 99, 235, .15); display: grid; gap: 2px 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .pasos li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; font-weight: 600; }
 .pasos .marca { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--borde-fuerte); background: #fff; display: grid; place-items: center; color: #fff; }
 .pasos li.hecho { color: var(--texto-3); font-weight: 500; }
@@ -283,7 +283,7 @@ watch(cambios, cargar)
 .linea { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--borde); }
 .nombre { display: flex; flex-direction: column; justify-content: center; gap: 0; min-width: 0; padding-left: 12px; position: relative; color: var(--texto); font-weight: 750; line-height: 1.25; }
 .nombre:hover { text-decoration: none; color: var(--lima); }
-.nombre i { position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 4px; background: var(--lima); }
+.nombre i { position: absolute; left: 0; top: 4px; bottom: 4px; width: 4px; border-radius: 4px; background: var(--padel); }
 .nombre.arcilla i { background: var(--arcilla); }
 .nombre.laguna i { background: var(--laguna); }
 .nombre small { color: var(--texto-3); font-weight: 600; font-size: 12px; }
@@ -292,20 +292,20 @@ watch(cambios, cargar)
 .b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .b:hover:not(:disabled) { filter: brightness(.94); z-index: 2; }
 .b:disabled { cursor: default; }
-.b.libre { background: #fff; color: rgba(15, 92, 66, .75); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(15, 92, 66, .25); }
+.b.libre { background: #fff; color: var(--lima); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .25); }
 .b.libre:hover { background: var(--lima-suave); color: var(--lima); box-shadow: inset 0 0 0 1.5px var(--lima); }
 .b.app { background: var(--lima); color: #fff; }
 .b.club { background: var(--arcilla); color: #fff; }
-.b.cerrado { background: repeating-linear-gradient(135deg, #dfe5e1 0 5px, #eaefec 5px 10px); color: transparent; }
+.b.cerrado { background: repeating-linear-gradient(135deg, #e1e5eb 0 5px, #eef1f5 5px 10px); color: transparent; }
 .b.pasado { background: transparent; color: transparent; box-shadow: inset 0 0 0 1px var(--borde); }
 .ahora { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--tinta); z-index: 3; pointer-events: none; }
 .ahora::before { content: ''; position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--bola); box-shadow: 0 0 0 2px var(--tinta); }
 .leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
-.leyenda .libre { background: #fff; box-shadow: inset 0 0 0 1.5px rgba(15, 92, 66, .4); }
+.leyenda .libre { background: #fff; box-shadow: inset 0 0 0 1.5px rgba(37, 99, 235, .4); }
 .leyenda .app { background: var(--lima); }
 .leyenda .club { background: var(--arcilla); }
-.leyenda .cerrado { background: repeating-linear-gradient(135deg, #dfe5e1 0 3px, #eef2ef 3px 6px); }
+.leyenda .cerrado { background: repeating-linear-gradient(135deg, #e1e5eb 0 3px, #f1f3f6 3px 6px); }
 
 .proximas { list-style: none; margin: 0; padding: 0; }
 .proximas li { display: flex; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px; border-radius: 10px; }

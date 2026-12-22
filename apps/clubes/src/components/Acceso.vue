@@ -66,7 +66,7 @@ defineProps<{ titulo: string; subtitulo: string }>()
 
 /* ── panel de marca ── */
 .lado { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 56px; color: #fff;
-  background: radial-gradient(120% 90% at 0% 0%, #1a7a58 0%, rgba(26, 122, 88, 0) 55%), linear-gradient(155deg, #0f5c42 0%, #0a4430 55%, #062b21 100%); }
+  background: radial-gradient(120% 90% at 0% 0%, #2f6bed 0%, rgba(47, 107, 237, 0) 55%), linear-gradient(155deg, #1d4ed8 0%, #1e3a9f 55%, #172554 100%); }
 .pista { position: absolute; right: -80px; bottom: -60px; width: 420px; color: rgba(255, 255, 255, .09); transform: rotate(-12deg); }
 .orbe { position: absolute; border-radius: 50%; filter: blur(2px); }
 .o1 { width: 340px; height: 340px; right: -120px; top: -110px; background: rgba(255, 255, 255, .06); }
@@ -79,8 +79,8 @@ defineProps<{ titulo: string; subtitulo: string }>()
 .etiqueta { align-self: flex-start; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .03em;
   background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
 .lado h2 { color: #fff; font-size: clamp(30px, 3.2vw, 44px); font-weight: 900; letter-spacing: -.045em; line-height: 1.05; }
-.lado h2 em { font-style: normal; background: linear-gradient(90deg, #b9f3d6, #7be0b0); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lado p { color: rgba(255, 255, 255, .78); font-size: 15.5px; max-width: 400px; }
+.lado h2 em { font-style: normal; background: linear-gradient(90deg, #dbeafe, #93c5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lado p { color: rgba(255, 255, 255, .85); font-size: 15.5px; max-width: 400px; }
 
 /* tarjetas de cristal */
 .maqueta { padding: 16px 18px; border-radius: 20px; background: rgba(255, 255, 255, .11); border: 1px solid rgba(255, 255, 255, .2);
@@ -91,12 +91,12 @@ defineProps<{ titulo: string; subtitulo: string }>()
 .mq-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--lima); }
 .mq-ok { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: rgba(123, 224, 176, .2); color: #b9f3d6; }
 .mq-barra { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .16); overflow: hidden; }
-.mq-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7be0b0, #fff); }
+.mq-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #93c5fd, #fff); }
 .mq-pie { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
 .mq-pie b { color: #fff; }
 .maqueta.m2 { flex-direction: row; align-items: center; gap: 0; width: fit-content; padding: 10px 18px 10px 12px; margin-left: 36px; }
 .m2 small { margin-left: 12px; font-size: 12.5px; color: rgba(255, 255, 255, .85); }
-.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--lima); background: #d8f5e7; border: 2px solid #0f5c42; margin-left: -8px; }
+.av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; color: var(--lima); background: #dbeafe; border: 2px solid #1e3a9f; margin-left: -8px; }
 .av:first-child { margin-left: 0; }
 .av.a2 { background: #ffd9c9; color: #b94a22; }
 .av.a3 { background: #fff; }
@@ -104,7 +104,7 @@ defineProps<{ titulo: string; subtitulo: string }>()
 /* ── formulario ── */
 .panel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px 24px; }
 .caja { width: min(100%, 420px); display: flex; flex-direction: column; gap: 24px; background: var(--cristal); border-radius: 26px; padding: 36px 32px;
-  box-shadow: 0 24px 60px rgba(16, 42, 32, .12), 0 2px 6px rgba(16, 42, 32, .05); }
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .12), 0 2px 6px rgba(15, 23, 42, .05); }
 .cab { display: flex; flex-direction: column; gap: 8px; }
 .legal { position: absolute; bottom: 20px; font-size: 12px; color: var(--texto-3); }
 .marca-movil { display: none; }

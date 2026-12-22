@@ -35,7 +35,7 @@ withDefaults(defineProps<{ deporte: Deporte; cubierta?: boolean; /** Pintada = p
   </svg>
 </template>
 <style scoped>
-.cancha { --suelo: var(--lima); display: block; width: 100%; height: auto; }
+.cancha { --suelo: var(--padel); display: block; width: 100%; height: auto; }
 .arcilla { --suelo: var(--arcilla); }
 .laguna { --suelo: var(--laguna); }
 .suelo { fill: var(--suelo); fill-opacity: 0; transition: fill-opacity .25s; }

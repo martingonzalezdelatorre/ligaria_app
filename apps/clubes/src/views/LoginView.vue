@@ -63,7 +63,7 @@ async function entrar() {
 .pw .input:focus { background: #fff; border-color: var(--lima); }
 .ico { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--texto-3); pointer-events: none; transition: color .15s; }
 .pw:focus-within .ico { color: var(--lima); }
-.btn.block { min-height: 50px; font-size: 15px; background: linear-gradient(135deg, #14744f, #0f5c42); box-shadow: 0 8px 20px rgba(15, 92, 66, .28); }
+.btn.block { min-height: 50px; font-size: 15px; background: var(--lima); box-shadow: 0 8px 20px rgba(37, 99, 235, .28); }
 .ojo { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: transparent; color: var(--texto-3); border-radius: 10px; }
 .ojo:hover { color: var(--lima); background: var(--lima-suave); }
 .caja-error { background: rgba(214, 69, 69, .09); border: 1px solid rgba(214, 69, 69, .3); border-radius: 12px; padding: 10px 14px; }

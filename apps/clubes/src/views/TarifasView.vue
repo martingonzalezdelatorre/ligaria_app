@@ -133,7 +133,7 @@ onMounted(cargar)
 .fila:hover { background: var(--superficie-2); text-decoration: none; }
 .fila:hover .flecha { color: var(--lima); transform: translateX(2px); }
 .semana { display: flex; gap: 3px; flex: none; }
-.semana i { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-size: 10.5px; font-weight: 750; color: #a9b3ae; background: var(--superficie-2); }
+.semana i { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 6px; font-style: normal; font-size: 10.5px; font-weight: 750; color: #98a2b3; background: var(--superficie-2); }
 .semana i.on { background: var(--lima); color: #fff; }
 .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .texto b { font-size: 15.5px; }
