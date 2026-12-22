@@ -78,7 +78,7 @@ defineProps<{ titulo: string; subtitulo: string }>()
 .textos { display: flex; flex-direction: column; gap: 14px; }
 .etiqueta { align-self: flex-start; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .03em;
   background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); }
-.lado h2 { font-size: clamp(30px, 3.2vw, 44px); font-weight: 900; letter-spacing: -.045em; line-height: 1.05; }
+.lado h2 { color: #fff; font-size: clamp(30px, 3.2vw, 44px); font-weight: 900; letter-spacing: -.045em; line-height: 1.05; }
 .lado h2 em { font-style: normal; background: linear-gradient(90deg, #b9f3d6, #7be0b0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lado p { color: rgba(255, 255, 255, .78); font-size: 15.5px; max-width: 400px; }
 

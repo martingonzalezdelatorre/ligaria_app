@@ -63,7 +63,7 @@ watch(punto, pintar)
     <div ref="caja" class="mapa" />
     <div class="row wrap">
       <slot name="accion" />
-      <span class="sub grow">{{ punto ? `${punto.lat}, ${punto.lng}` : ayuda }}</span>
+      <span class="sub mapa-ayuda">{{ punto ? `${punto.lat}, ${punto.lng}` : ayuda }}</span>
       <button type="button" class="btn ghost s" @click="miPosicion">Usar mi posición</button>
       <button v-if="punto" type="button" class="btn text s" @click="punto = null">Quitar</button>
     </div>
@@ -72,5 +72,6 @@ watch(punto, pintar)
 </template>
 <style>
 .mapa { height: 300px; border-radius: var(--radio-m); border: 1px solid var(--borde); isolation: isolate; }
+.mapa-ayuda { flex: 1 1 200px; } /* con menos sitio salta de línea en vez de aplastarse */
 .pin { border-radius: 50%; background: var(--lima); border: 4px solid #fff; box-shadow: 0 0 0 2px var(--lima); }
 </style>
