@@ -30,6 +30,20 @@ abstract final class Formato {
     return '${diaCorto(d)} ${d.day} ${mesCorto(d)}';
   }
 
+  /// «Hoy», «Mié», «Sáb»: para las fichas de fecha.
+  static String diaBreve(DateTime d, [DateTime? ahora]) =>
+      fechaRelativa(d, ahora) == 'Hoy' ? 'Hoy' : _mayuscula(diaCorto(d));
+
+  /// «Hoy a las 19:30» o «Sábado 26 de diciembre a las 10:00».
+  static String cuando(DateTime d) {
+    final r = fechaRelativa(d);
+    return '${r == 'Hoy' || r == 'Mañana' ? r : _mayuscula(fechaLarga(d))} a las ${hora(d)}';
+  }
+
+  static String _mayuscula(String s) => s[0].toUpperCase() + s.substring(1);
+
+  static String nivelDe(Partido p) => 'Nivel ${nivel(p.nivelMin)} a ${nivel(p.nivelMax)}';
+
   static String distancia(double km) =>
       km < 1 ? '${(km * 1000).round()} m' : '${km.toStringAsFixed(1).replaceAll('.', ',')} km';
 

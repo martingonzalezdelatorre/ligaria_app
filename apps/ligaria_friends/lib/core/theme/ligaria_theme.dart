@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../routing/transicion.dart';
+import '../utils/responsive.dart';
 import 'paleta.dart';
 import 'tipo.dart';
 
@@ -17,6 +19,28 @@ abstract final class LigariaTheme {
     borderRadius: BorderRadius.all(Radius.circular(radioEditorial)),
   );
   static const _lineaFina = BorderSide(color: Paleta.linea);
+
+  /// Tema de las pantallas según el tamaño de la ventana.
+  static ThemeData para(BuildContext context) => Bp.esTablet(context) ? ancho : movil;
+
+  /// En tablet y ordenador los avisos no cruzan toda la ventana.
+  static ThemeData get ancho =>
+      movil.copyWith(snackBarTheme: movil.snackBarTheme.copyWith(width: 520));
+
+  /// Fondo blanco, igual en todos los tamaños.
+  static ThemeData get movil {
+    final base = claro;
+    return base.copyWith(
+      scaffoldBackgroundColor: Paleta.blanco,
+      canvasColor: Paleta.blanco,
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: Paleta.blanco),
+      dialogTheme: base.dialogTheme.copyWith(backgroundColor: Paleta.blanco),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: Paleta.blanco,
+        modalBackgroundColor: Paleta.blanco,
+      ),
+    );
+  }
 
   static ThemeData get claro {
     final cs = const ColorScheme.light(
@@ -72,15 +96,7 @@ abstract final class LigariaTheme {
       splashFactory: NoSplash.splashFactory,
       highlightColor: Paleta.verde.withValues(alpha: .04),
       dividerTheme: const DividerThemeData(color: Paleta.linea, thickness: 1, space: 1),
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
-          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-        },
-      ),
+      pageTransitionsTheme: TransicionLigaria.tema,
       appBarTheme: const AppBarTheme(
         backgroundColor: Paleta.crema,
         surfaceTintColor: Colors.transparent,

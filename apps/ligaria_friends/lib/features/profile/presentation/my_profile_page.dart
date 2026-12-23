@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/ligaria_theme.dart';
 import '../../../core/l10n/textos.dart';
 import '../../../core/routing/rutas.dart';
-import '../../../core/theme/paleta.dart';
-import '../../../core/theme/tipo.dart';
-import '../../../core/utils/formato.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/widgets/actividad_row.dart';
 import '../../../core/widgets/aviso.dart';
-import '../../../core/widgets/botones.dart';
 import '../../../core/widgets/estados.dart';
 import '../../../core/widgets/hoja_filtros.dart';
-import '../../../core/widgets/jugador_widgets.dart';
 import '../../../core/widgets/partido_widgets.dart';
 import '../../../core/widgets/texto.dart';
 import '../../community/application/scope.dart';
 import '../../community/domain/modelos.dart';
 import '../../community/presentation/acciones.dart';
-import '../../notifications/presentation/notifications_page.dart';
-import '../../players/presentation/perfil_secciones.dart';
+import '../../shell/marco_escritorio.dart';
+import 'perfil_ancho.dart';
 
 /// Perfil personal. Reúne lo nuevo (actividad, partidos, amigos, preferencias) y da acceso a
 /// las funciones que ya existían (grupos y ligas, Store, ranking, estadísticas, ajustes).
@@ -27,64 +21,13 @@ class MyProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.comunidad;
-    final yo = s.yo;
-    final l = context.legado;
-    return SingleChildScrollView(
-      key: const PageStorageKey('perfil'),
-      child: MarcoPagina(
-        max: 920,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 40, bottom: 56),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              PlayerProfileHeader(jugador: yo, esYo: true),
-              const SizedBox(height: 24),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  PrimaryButton(texto: T.editarPerfil, icono: Icons.edit_outlined, onPressed: () => _editar(context)),
-                  SecondaryButton(
-                    texto: 'Mi comunidad',
-                    icono: Icons.people_outline,
-                    onPressed: () => context.irAPestana(3),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SeccionSobreMi(bio: yo.bio, titulo: 'Biografía'),
-              const SeccionTitulo('Tu espacio'),
-              _Fila(Icons.show_chart, 'Mi actividad', 'Lo último de tu comunidad', () => Rutas.abrir<void>(context, const _MiActividadPage())),
-              _Fila(Icons.sports_tennis_outlined, 'Mis partidos', '${s.misPartidos.length} apuntados', () => Rutas.abrir<void>(context, const _MisPartidosPage())),
-              _Fila(Icons.people_outline, 'Mis amigos', '${s.amigos.length} jugadores', () => context.irAPestana(3)),
-              if (l.grupos != null) _Fila(Icons.groups_outlined, 'Mis grupos y ligas', 'Ligas, amistosos y marcador', () => l.grupos!(context)),
-              if (l.estadisticas != null) _Fila(Icons.bar_chart, 'Estadísticas', 'Tu rendimiento en detalle', () => l.estadisticas!(context)),
-              if (l.ranking != null) _Fila(Icons.emoji_events_outlined, 'Ranking', 'Clasificación de tus grupos', () => l.ranking!(context)),
-              if (l.store != null) _Fila(Icons.storefront_outlined, 'Store', 'Tiendas y reservas de pista', () => l.store!(context)),
-              _Fila(Icons.tune, 'Preferencias deportivas', _deportes(yo), () => _preferencias(context)),
-              const SizedBox(height: 8),
-              SeccionEstadisticas(jugador: yo),
-              const SeccionTitulo('Cuenta'),
-              if (l.ajustes != null) ...[
-                _Fila(Icons.settings_outlined, 'Configuración', 'Cuenta, idioma y contraseña', () => l.ajustes!(context)),
-                _Fila(Icons.lock_outline, 'Privacidad', 'Quién puede encontrarte', () => l.ajustes!(context)),
-              ],
-              _Fila(Icons.notifications_none, 'Notificaciones', s.avisosSinLeer > 0 ? '${s.avisosSinLeer} sin leer' : 'Estás al día', () => Rutas.abrir<void>(context, const NotificacionesPage())),
-              if (l.mensajes != null) _Fila(Icons.forum_outlined, 'Mensajes', 'Tus conversaciones', () => l.mensajes!(context)),
-              if (l.salir != null) ...[
-                const SizedBox(height: 32),
-                SecondaryButton(texto: 'Cerrar sesión', icono: Icons.logout, onPressed: l.salir),
-              ],
-            ],
-          ),
-        ),
-      ),
+    return PerfilAncho(
+      onEditar: () => _editar(context),
+      onPreferencias: () => _preferencias(context),
+      onActividad: () => Rutas.abrir<void>(context, const _MiActividadPage(), destino: Destino.perfil),
+      onPartidos: () => Rutas.abrir<void>(context, const _MisPartidosPage(), destino: Destino.perfil),
     );
   }
-
-  static String _deportes(Jugador j) => j.niveles.keys.map(Formato.deporte).join(' y ');
 
   Future<void> _editar(BuildContext context) {
     final store = context.comunidadAccion;
@@ -157,58 +100,6 @@ class MyProfilePage extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Título de grupo dentro del perfil.
-class SeccionTitulo extends StatelessWidget {
-  const SeccionTitulo(this.texto, {super.key});
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => SectionHeader(texto, padding: const EdgeInsets.only(top: 40));
-}
-
-class _Fila extends StatelessWidget {
-  const _Fila(this.icono, this.titulo, this.detalle, this.onTap);
-  final IconData icono;
-  final String titulo, detalle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Paleta.blanco,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: sombraTarjeta,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: Paleta.verde.withValues(alpha: .09), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icono, size: 22, color: Paleta.verde),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(titulo, style: Tipo.nombre),
-                const SizedBox(height: 2),
-                Text(detalle, style: Tipo.secundario),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right, size: 22, color: Paleta.grisTexto),
-        ],
-      ),
-    ),
-  );
 }
 
 class _SubPagina extends StatelessWidget {

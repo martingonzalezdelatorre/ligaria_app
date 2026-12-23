@@ -19,7 +19,8 @@ class PlayerProfilePage extends StatelessWidget {
   const PlayerProfilePage({super.key, required this.jugadorId});
   final String jugadorId;
 
-  Future<void> _mensaje(BuildContext context, Jugador j) {
+  /// Cuadro para escribir a un jugador (también se abre desde Amigos).
+  static Future<void> escribir(BuildContext context, Jugador j) {
     final texto = TextEditingController();
     final messenger = ScaffoldMessenger.of(context);
     return mostrarHojaFiltros<void>(
@@ -156,7 +157,7 @@ class PlayerProfilePage extends StatelessWidget {
                               onRechazar: () => Acciones.rechazar(context, j),
                             ),
                           ),
-                          SecondaryButton(texto: 'Enviar mensaje', icono: Icons.chat_bubble_outline, onPressed: () => _mensaje(context, j)),
+                          SecondaryButton(texto: 'Enviar mensaje', icono: Icons.chat_bubble_outline, onPressed: () => escribir(context, j)),
                           SecondaryButton(texto: 'Invitar a partido', icono: Icons.sports_tennis_outlined, onPressed: () => _invitar(context, j)),
                         ],
                       ),

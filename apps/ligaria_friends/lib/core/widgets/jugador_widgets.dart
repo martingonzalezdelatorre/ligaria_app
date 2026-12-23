@@ -9,13 +9,24 @@ import 'texto.dart';
 
 /// Avatar circular con foto o monograma en tonos de la paleta.
 class PlayerAvatar extends StatelessWidget {
-  const PlayerAvatar({super.key, required this.nombre, this.fotoUrl, this.tam = 56, this.disponible = false});
+  const PlayerAvatar({
+    super.key,
+    required this.nombre,
+    this.fotoUrl,
+    this.tam = 56,
+    this.disponible = false,
+    this.fondo,
+    this.tinta,
+  });
   final String nombre;
   final String? fotoUrl;
 
   /// Diámetro.
   final double tam;
   final bool disponible;
+
+  /// Colores fijos del monograma; sin ellos dependen del nombre.
+  final Color? fondo, tinta;
 
   static const _tonos = [
     (fondo: Paleta.verde, texto: Paleta.crema),
@@ -31,7 +42,8 @@ class PlayerAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tono = _tonos[nombre.codeUnits.fold<int>(0, (a, b) => a + b) % _tonos.length];
+    final base = _tonos[nombre.codeUnits.fold<int>(0, (a, b) => a + b) % _tonos.length];
+    final tono = (fondo: fondo ?? base.fondo, texto: tinta ?? base.texto);
     final alto = tam;
     return Semantics(
       label: 'Foto de $nombre',

@@ -10,11 +10,19 @@ class ComunidadScope extends InheritedNotifier<ComunidadStore> {
     required ComunidadStore store,
     required this.legado,
     required this.cambiarPestana,
+    this.pestana = 0,
     required super.child,
   }) : super(notifier: store);
 
   final AccesoLegado legado;
   final void Function(int) cambiarPestana;
+
+  /// Pestaña abierta (la marca el menú lateral).
+  final int pestana;
+
+  @override
+  bool updateShouldNotify(ComunidadScope oldWidget) =>
+      super.updateShouldNotify(oldWidget) || oldWidget.pestana != pestana;
 
   static ComunidadScope of(BuildContext context) {
     final s = context.dependOnInheritedWidgetOfExactType<ComunidadScope>();

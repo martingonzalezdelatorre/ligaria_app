@@ -4,6 +4,7 @@ import 'package:ligaria_friends/features/auth/auth_repositorio.dart';
 import 'package:ligaria_friends/features/jugador/amistosos/amistosos_repositorio.dart';
 import 'package:ligaria_friends/features/jugador/grupos/grupos_repositorio.dart';
 import 'package:ligaria_friends/features/jugador/ligas/ligas_repositorio.dart';
+import 'package:ligaria_friends/features/shell/marco_escritorio.dart';
 import 'package:ligaria_friends/main.dart';
 
 /// Recorrido de interfaz por rol (modo demo, sin red): visitante, jugador y cuenta Tienda.
@@ -15,7 +16,11 @@ Future<void> avanzar(WidgetTester tester, [int veces = 3]) async {
   }
 }
 
-Future<void> arrancar(WidgetTester tester) async {
+/// Tamaño de móvil por defecto; con [tam] se prueba la versión de ordenador.
+Future<void> arrancar(WidgetTester tester, {Size tam = const Size(390, 844)}) async {
+  tester.view.physicalSize = tam;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final grupos = GruposDemo();
   final amistosos = AmistososDemo(grupos);
   await sembrarDemo(grupos, amistosos);
@@ -44,17 +49,25 @@ Future<void> volver(WidgetTester tester) async {
 
 /// Va al Perfil y abre la entrada con ese texto (hace scroll si hace falta).
 Future<void> abrirDesdePerfil(WidgetTester tester, String texto) async {
-  await tester.tap(find.text('Perfil').first);
+  await tester.tap(find.bySemanticsLabel('Tu perfil').first);
   await avanzar(tester);
   final fila = find.text(texto);
   await tester.scrollUntilVisible(
     fila,
     200,
     scrollable: find
-        .descendant(of: find.byKey(const PageStorageKey('perfil')), matching: find.byType(Scrollable))
+        .descendant(of: find.byKey(const PageStorageKey('perfil-ancho')), matching: find.byType(Scrollable))
         .first,
   );
   await tester.tap(fila);
+  await avanzar(tester);
+}
+
+/// Abre una entrada del menú desplegable del móvil.
+Future<void> abrirDesdeMenu(WidgetTester tester, String texto) async {
+  await tester.tap(find.byTooltip('Menú'));
+  await avanzar(tester);
+  await tester.tap(find.descendant(of: find.byType(MenuLateral), matching: find.text(texto)));
   await avanzar(tester);
 }
 
@@ -77,11 +90,11 @@ void main() {
   ) async {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
-    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
+    expect(find.text('Juega esta semana'), findsOneWidget);
     // Un jugador no ve nada de la gestión de tienda.
     expect(find.text('Mis productos'), findsNothing);
 
-    await abrirDesdePerfil(tester, 'Store');
+    await abrirDesdeMenu(tester, 'Tienda');
     expect(tester.takeException(), isNull);
     await volver(tester);
 
@@ -108,7 +121,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await volver(tester);
 
-    await abrirDesdePerfil(tester, 'Mensajes');
+    await abrirDesdeMenu(tester, 'Mensajes');
     expect(tester.takeException(), isNull);
   });
 
@@ -136,12 +149,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final tam in const [Size(800, 900), Size(1366, 900)]) {
+    testWidgets('JUGADOR en ${tam.width.round()} px: el menú abre Grupos, Ranking, Tienda y Mensajes sin perderse', (
+      tester,
+    ) async {
+      await arrancar(tester, tam: tam);
+      await entrar(tester, 'demo@ligaria.es', 'demo1234');
+      expect(find.text('Juega esta semana'), findsOneWidget);
+      // Sin volver atrás entre una y otra: cada una sustituye a la anterior.
+      for (final icono in [
+        Icons.leaderboard_outlined,
+        Icons.storefront_outlined,
+        Icons.chat_bubble_outline,
+        Icons.shield_outlined,
+      ]) {
+        await tester.tap(find.descendant(of: find.byType(MenuLateral), matching: find.byIcon(icono)));
+        await avanzar(tester);
+        expect(find.byType(MenuLateral), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      expect(find.text('Pádel de los viernes'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(MenuLateral), matching: find.byIcon(Icons.home_outlined)));
+      await avanzar(tester);
+      expect(find.text('Juega esta semana'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('JUGADOR: cerrar sesión devuelve al login', (tester) async {
     await arrancar(tester);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
     await abrirDesdePerfil(tester, 'Cerrar sesión');
     expect(find.text('Iniciar sesión'), findsOneWidget);
-    expect(find.text('Encuentra tu comunidad.'), findsNothing);
+    expect(find.text('Juega esta semana'), findsNothing);
   });
 
   testWidgets('TIENDA: ve Productos y Pedidos, nunca Grupos/Store/Ranking', (
@@ -171,7 +211,7 @@ void main() {
     await avanzar(tester);
     expect(find.text('Iniciar sesión'), findsOneWidget);
     await entrar(tester, 'demo@ligaria.es', 'demo1234');
-    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
+    expect(find.text('Juega esta semana'), findsOneWidget);
     expect(find.text('Mis productos'), findsNothing);
   });
 

@@ -330,7 +330,7 @@ class _TarjetaInvitar extends StatelessWidget {
             children: [
               Icon(Icons.person_add_alt_1_outlined, color: cs.primary),
               const SizedBox(width: 10),
-              Text(context.l10n.pasoInvita, style: t.titleMedium),
+              Expanded(child: Text(context.l10n.pasoInvita, style: t.titleMedium)),
             ],
           ),
           const SizedBox(height: 6),

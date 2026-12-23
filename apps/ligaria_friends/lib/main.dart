@@ -9,6 +9,7 @@ import 'core/config.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/idioma.dart';
 import 'core/invitacion.dart';
+import 'core/routing/transicion.dart';
 import 'core/notificaciones.dart';
 import 'features/auth/api_auth.dart';
 import 'features/auth/registro_page.dart';
@@ -151,7 +152,7 @@ class LigariaFriendsApp extends StatelessWidget {
     builder: (context, locale, _) => MaterialApp(
       title: 'Ligaria Friends',
       debugShowCheckedModeBanner: false,
-      theme: temaClaro(acento: acentoFriends),
+      theme: temaClaro(acento: acentoFriends).copyWith(pageTransitionsTheme: TransicionLigaria.tema),
       darkTheme: temaOscuro(acento: acentoFriends),
       themeMode: ThemeMode.light,
       locale: locale,

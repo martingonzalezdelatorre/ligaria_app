@@ -4,9 +4,11 @@ import 'package:ligaria_ui/ligaria_ui.dart';
 import '../../core/deporte.dart';
 import '../../core/idioma.dart';
 import '../../core/notificaciones.dart';
+import '../../core/routing/rutas.dart';
 import '../auth/auth_repositorio.dart';
 import '../shell/acceso_legado.dart';
 import '../shell/comunidad_shell.dart';
+import '../shell/marco_escritorio.dart';
 import 'ajustes/ajustes_page.dart';
 import 'amistosos/amistosos_repositorio.dart';
 import 'estadisticas/estadisticas_page.dart';
@@ -43,28 +45,33 @@ class JugadorShell extends StatelessWidget {
   /// Sin servicio (modo demo) no hay bandeja de avisos reales.
   final NotificacionesServicio? notificaciones;
 
-  /// Abre una pantalla anterior con su aspecto original (tema oscuro de `ligaria_ui`).
-  static void _cuerpo(BuildContext c, String titulo, Widget cuerpo, {bool deporte = false}) =>
-      Navigator.of(c).push(
-        MaterialPageRoute<void>(
-          builder: (_) => Scaffold(
-            extendBodyBehindAppBar: true,
-            appBar: AppBar(title: Text(titulo), bottom: deporte ? const SelectorDeporte() : null),
-            body: FondoBlobs(child: SafeArea(child: ContenidoCentrado(child: cuerpo))),
-          ),
-        ),
-      );
+  /// Abre una pantalla anterior con su aspecto original (tema de `ligaria_ui`), con el menú
+  /// lateral al lado en tablet y ordenador.
+  static void _abrir(BuildContext c, Destino destino, Widget pagina) =>
+      Rutas.abrirAnterior(c, pagina, destino: destino);
+
+  static void _cuerpo(BuildContext c, Destino destino, String titulo, Widget cuerpo, {bool deporte = false}) => _abrir(
+    c,
+    destino,
+    Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(title: Text(titulo), bottom: deporte ? const SelectorDeporte() : null),
+      body: FondoBlobs(child: SafeArea(child: ContenidoCentrado(child: cuerpo))),
+    ),
+  );
 
   AccesoLegado _legado() => AccesoLegado(
     grupos: (c) => _cuerpo(
       c,
+      Destino.grupos,
       c.l10n.grupos,
       GruposPage(repo: grupos, ligas: ligas, amistosos: amistosos),
       deporte: true,
     ),
-    store: (c) => _cuerpo(c, c.l10n.store, const StorePage()),
+    store: (c) => _cuerpo(c, Destino.tienda, c.l10n.store, const StorePage()),
     ranking: (c) => _cuerpo(
       c,
+      Destino.ranking,
       c.l10n.ranking,
       RankingPage(
         grupos: grupos,
@@ -72,16 +79,12 @@ class JugadorShell extends StatelessWidget {
       ),
       deporte: true,
     ),
-    estadisticas: (c) => _cuerpo(c, c.l10n.estadisticas, EstadisticasPage(grupos: grupos), deporte: true),
-    ajustes: (c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => AjustesPage(auth: auth))),
-    mensajes: (c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const ConversacionesPage())),
+    estadisticas: (c) => _cuerpo(c, Destino.perfil, c.l10n.estadisticas, EstadisticasPage(grupos: grupos), deporte: true),
+    ajustes: (c) => _abrir(c, Destino.perfil, AjustesPage(auth: auth)),
+    mensajes: (c) => _abrir(c, Destino.mensajes, const ConversacionesPage()),
     bandeja: notificaciones == null
         ? null
-        : (c) => Navigator.of(c).push(
-            MaterialPageRoute<void>(
-              builder: (_) => BandejaNotificacionesPage(servicio: notificaciones!, tipos: tiposNotificacion),
-            ),
-          ),
+        : (c) => _abrir(c, Destino.avisos, BandejaNotificacionesPage(servicio: notificaciones!, tipos: tiposNotificacion)),
     salir: onSalir,
     avisosSinLeer: notificaciones?.noLeidas,
   );

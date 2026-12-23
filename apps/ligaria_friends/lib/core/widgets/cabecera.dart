@@ -22,7 +22,7 @@ class NotificationIndicator extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Icon(Icons.notifications_none_rounded, size: 24, color: Paleta.verde),
+            const Icon(Icons.notifications_none_rounded, size: 24, color: Paleta.blanco),
             Positioned(
               top: 9,
               right: 9,
@@ -52,7 +52,7 @@ class NotificationIndicator extends StatelessWidget {
 
 /// Marca tipográfica «Ligaria. FRIENDS».
 class Wordmark extends StatelessWidget {
-  const Wordmark({super.key, this.tam = 24});
+  const Wordmark({super.key, this.tam = 20});
   final double tam;
 
   @override
@@ -64,18 +64,18 @@ class Wordmark extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        Text(T.marca, style: Tipo.titulo(tam * 1.2)),
+        Text(T.marca, style: Tipo.titulo(tam, color: Paleta.blanco)),
         const SizedBox(width: 5),
         Text(
           T.marcaSub,
-          style: Tipo.titulo(tam * 1.2, color: Paleta.verdeSecundario).copyWith(fontWeight: FontWeight.w500),
+          style: Tipo.titulo(tam, color: Paleta.blanco).copyWith(fontWeight: FontWeight.w400),
         ),
       ],
     ),
   );
 }
 
-/// Cabecera de aplicación: marca, notificaciones y avatar. Filete fino debajo.
+/// Cabecera verde del móvil: menú, marca, notificaciones y avatar.
 class AppHeader extends StatelessWidget {
   const AppHeader({
     super.key,
@@ -83,18 +83,25 @@ class AppHeader extends StatelessWidget {
     required this.avisos,
     required this.onNotificaciones,
     required this.onPerfil,
+    required this.onMenu,
     this.fotoUrl,
   });
   final String nombreUsuario;
   final String? fotoUrl;
   final int avisos;
-  final VoidCallback onNotificaciones, onPerfil;
+  final VoidCallback onNotificaciones, onPerfil, onMenu;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 64,
+    height: 56,
     child: Row(
       children: [
+        IconButton(
+          tooltip: 'Menú',
+          onPressed: onMenu,
+          icon: const Icon(Icons.menu, color: Paleta.blanco),
+        ),
+        const SizedBox(width: 4),
         const Expanded(
           child: Align(
             alignment: Alignment.centerLeft,
@@ -106,9 +113,11 @@ class AppHeader extends StatelessWidget {
         Semantics(
           button: true,
           label: 'Tu perfil',
+          excludeSemantics: true,
+          onTap: onPerfil,
           child: InkWell(
             onTap: onPerfil,
-            child: PlayerAvatar(nombre: nombreUsuario, fotoUrl: fotoUrl, tam: 32),
+            child: PlayerAvatar(nombre: nombreUsuario, fotoUrl: fotoUrl, tam: 34, fondo: Paleta.blanco, tinta: Paleta.verde),
           ),
         ),
       ],

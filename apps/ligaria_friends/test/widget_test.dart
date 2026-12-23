@@ -48,7 +48,8 @@ void main() {
     await avanzar(tester);
     await avanzar(tester);
     await avanzar(tester);
-    expect(find.text('Encuentra tu comunidad.'), findsOneWidget);
+    // La ventana de prueba mide 800 px: diseño de tablet.
+    expect(find.text('Juega esta semana'), findsOneWidget);
   });
 
   testWidgets('una cuenta Tienda entra a su panel de productos y pedidos', (

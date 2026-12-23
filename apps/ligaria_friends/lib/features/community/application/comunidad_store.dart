@@ -297,6 +297,9 @@ class ComunidadStore extends ChangeNotifier {
     return null;
   }
 
+  /// Inscritos de [p], en orden de llegada.
+  List<Jugador> jugadoresDe(Partido p) => [for (final id in p.inscritos) ?jugador(id)];
+
   bool inscrito(Partido p) => p.inscritos.contains(yo.id);
   bool avisarme(String id) => _avisarme.contains(id);
 

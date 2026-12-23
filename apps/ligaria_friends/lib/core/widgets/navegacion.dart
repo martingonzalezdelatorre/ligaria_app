@@ -1,153 +1,98 @@
 import 'package:flutter/material.dart';
 import '../l10n/textos.dart';
-import '../theme/ligaria_theme.dart';
 import '../theme/paleta.dart';
-import '../theme/tipo.dart';
+import 'ancho.dart';
 
-class DestinoNav {
-  const DestinoNav(this.texto, this.icono, this.activo);
-  final String texto;
-  final IconData icono, activo;
-}
-
-const destinosNav = [
-  DestinoNav(T.navInicio, Icons.home_outlined, Icons.home_rounded),
-  DestinoNav(T.navDescubrir, Icons.explore_outlined, Icons.explore),
-  DestinoNav(T.navPartidos, Icons.sports_tennis_outlined, Icons.sports_tennis),
-  DestinoNav(T.navAmigos, Icons.people_outline, Icons.people_alt),
-  DestinoNav(T.navPerfil, Icons.person_outline, Icons.person),
-];
-
-/// Barra de navegación inferior fija: icono dentro de una «píldora» que se rellena al activarse.
+/// Barra inferior del móvil: los apartados del menú de la web, en el mismo orden, con «Crear»
+/// en el centro.
 class BottomNavigation extends StatelessWidget {
-  const BottomNavigation({super.key, required this.indice, required this.onChanged});
+  const BottomNavigation({super.key, required this.indice, required this.onChanged, required this.onCrear});
+
+  /// Pestaña abierta; el perfil (4) no está en la barra y no marca ninguna.
   final int indice;
   final ValueChanged<int> onChanged;
+  final VoidCallback? onCrear;
 
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(
       color: Paleta.blanco,
-      border: Border(top: BorderSide(color: Paleta.linea)),
+      border: Border(top: BorderSide(color: Ancho.linea)),
     ),
     child: SafeArea(
       top: false,
       child: SizedBox(
-        height: 68,
+        height: 64,
         child: Row(
           children: [
-            for (var i = 0; i < destinosNav.length; i++)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == indice,
-                  label: destinosNav[i].texto,
-                  child: InkWell(
-                    onTap: () => onChanged(i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOut,
-                          width: 56,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: i == indice ? Paleta.verde.withValues(alpha: .12) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Icon(
-                            i == indice ? destinosNav[i].activo : destinosNav[i].icono,
-                            size: 24,
-                            color: i == indice ? Paleta.verde : Paleta.grisTexto,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          destinosNav[i].texto,
-                          style: Tipo.boton.copyWith(
-                            fontSize: 11,
-                            fontWeight: i == indice ? FontWeight.w700 : FontWeight.w500,
-                            color: i == indice ? Paleta.verde : Paleta.grisTexto,
-                          ),
-                        ),
-                      ],
-                    ),
+            _destino(0, T.navInicio, Icons.home_outlined),
+            _destino(2, T.navPartidos, Icons.sports_tennis_outlined),
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: T.crearPartido,
+                excludeSemantics: true,
+                onTap: onCrear,
+                child: InkWell(
+                  onTap: onCrear,
+                  child: _columna(
+                    const Icon(Icons.add, size: 22, color: Ancho.sobreNaranja),
+                    'Crear',
+                    fondo: Paleta.terracota,
+                    color: Ancho.tinta,
                   ),
                 ),
               ),
+            ),
+            _destino(1, T.navDescubrir, Icons.search),
+            _destino(3, T.navAmigos, Icons.people_outline),
           ],
         ),
       ),
     ),
   );
-}
 
-/// Navegación lateral para tablet y escritorio: elementos con fondo relleno al activarse.
-class SideNavigation extends StatelessWidget {
-  const SideNavigation({super.key, required this.indice, required this.onChanged});
-  final int indice;
-  final ValueChanged<int> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 236,
-    decoration: const BoxDecoration(
-      color: Paleta.blanco,
-      border: Border(right: BorderSide(color: Paleta.linea)),
-    ),
-    padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 0, 12),
-          child: Text('MENÚ', style: Tipo.sobretitulo),
-        ),
-        for (var i = 0; i < destinosNav.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Semantics(
-              button: true,
-              selected: i == indice,
-              label: destinosNav[i].texto,
-              child: InkWell(
-                onTap: () => onChanged(i),
-                borderRadius: BorderRadius.circular(radioEditorial),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: i == indice ? Paleta.verde.withValues(alpha: .1) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(radioEditorial),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        i == indice ? destinosNav[i].activo : destinosNav[i].icono,
-                        size: 22,
-                        color: i == indice ? Paleta.verde : Paleta.grisTexto,
-                      ),
-                      const SizedBox(width: 14),
-                      Flexible(
-                        child: Text(
-                          destinosNav[i].texto,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Tipo.nombre.copyWith(
-                            fontSize: 15,
-                            fontWeight: i == indice ? FontWeight.w700 : FontWeight.w500,
-                            color: i == indice ? Paleta.verde : Paleta.grisTexto,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+  Widget _destino(int i, String texto, IconData icono) {
+    final activo = i == indice;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: activo,
+        label: texto,
+        excludeSemantics: true,
+        onTap: () => onChanged(i),
+        child: InkWell(
+          onTap: () => onChanged(i),
+          child: _columna(
+            Icon(icono, size: 22, color: activo ? Colors.white : Ancho.gris),
+            texto,
+            fondo: activo ? Paleta.verde : Paleta.verde.withValues(alpha: 0),
+            color: activo ? Paleta.verde : Ancho.gris,
+            negrita: activo,
           ),
-      ],
-    ),
-  );
+        ),
+      ),
+    );
+  }
+
+  static Widget _columna(Widget icono, String texto, {required Color fondo, required Color color, bool negrita = false}) =>
+      Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            width: 50,
+            height: 30,
+            decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(15)),
+            child: icono,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            texto,
+            maxLines: 1,
+            style: Ancho.texto(11, peso: negrita ? FontWeight.w700 : FontWeight.w500, color: color, alto: 1.2),
+          ),
+        ],
+      );
 }

@@ -110,7 +110,10 @@ class _CreateMatchPageState extends State<CreateMatchPage> {
         ),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(color: Paleta.crema, border: Border(top: BorderSide(color: Paleta.linea))),
+        decoration: BoxDecoration(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          border: const Border(top: BorderSide(color: Paleta.linea)),
+        ),
         child: SafeArea(
           top: false,
           child: MarcoPagina(

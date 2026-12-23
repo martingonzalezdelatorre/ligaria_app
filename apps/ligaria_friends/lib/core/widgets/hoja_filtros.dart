@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/textos.dart';
 import '../theme/paleta.dart';
 import '../theme/tipo.dart';
+import '../utils/responsive.dart';
 import 'botones.dart';
 import 'entradas.dart';
 import 'texto.dart';
@@ -65,15 +66,29 @@ class FilterBottomSheet extends StatelessWidget {
   );
 }
 
-/// Abre un panel inferior con el tema editorial.
-Future<R?> mostrarHojaFiltros<R>(BuildContext context, {required WidgetBuilder builder}) =>
-    showModalBottomSheet<R>(
+/// Abre un panel inferior en móvil o un diálogo centrado en tablet y ordenador.
+Future<R?> mostrarHojaFiltros<R>(BuildContext context, {required WidgetBuilder builder}) {
+  final velo = Paleta.verde.withValues(alpha: .35);
+  if (Bp.esTablet(context)) {
+    return showDialog<R>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      barrierColor: Paleta.verde.withValues(alpha: .35),
-      builder: builder,
+      barrierColor: velo,
+      builder: (_) => Dialog(
+        constraints: const BoxConstraints(maxWidth: 560),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        child: Builder(builder: builder),
+      ),
     );
+  }
+  return showModalBottomSheet<R>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    barrierColor: velo,
+    builder: builder,
+  );
+}
 
 /// Grupo de opciones con título (sobretítulo) y chips de selección.
 class OptionGroup<V> extends StatelessWidget {
